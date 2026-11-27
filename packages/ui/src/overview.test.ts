@@ -10,15 +10,15 @@ import standardfallData from "../../../fixtures/4-ende/standardfall.json" with {
 const ablehnungskandidat = ablehnungskandidatData as unknown as Claim;
 const standardfall = standardfallData as unknown as Claim;
 
-test("[T5-REQ-003] Vorgangsübersicht zeigt Ablehnung mit Grund \"Keine Deckung\"", () => {
+test("[T5-REQ-003] Vorgangsübersicht zeigt Abgelehnt mit Grund \"Keine Deckung\"", () => {
   const html = run(ablehnungskandidat);
   assert(
-    html.includes("Ablehnung – Keine Deckung"),
+    html.includes("Abgelehnt – Keine Deckung"),
     `Expected HTML to contain "Ablehnung – Keine Deckung" for rejection case, but got: ${html}`
   );
 });
 
-test("[T5-REQ-003] Abgewandelte Kopie mit anderem Schadenbetrag zeigt auch Ablehnung an", () => {
+test("[T5-REQ-003] Abgewandelte Kopie mit anderem Schadenbetrag zeigt auch Abgelehnt an", () => {
   const modifiedClaim: Claim = {
     ...ablehnungskandidat,
     stage1: {
@@ -29,15 +29,15 @@ test("[T5-REQ-003] Abgewandelte Kopie mit anderem Schadenbetrag zeigt auch Ableh
   };
   const html = run(modifiedClaim);
   assert(
-    html.includes("Ablehnung – Keine Deckung"),
+    html.includes("Abgelehnt – Keine Deckung"),
     `Expected HTML to contain "Ablehnung – Keine Deckung" even with different claim amount, but got: ${html}`
   );
 });
 
-test("[T5-REQ-003] Standardfall zeigt keine Ablehnung", () => {
+test("[T5-REQ-003] Standardfall zeigt keine Abgelehnt", () => {
   const html = run(standardfall);
   assert(
-    !html.includes("Ablehnung"),
+    !html.includes("Abgelehnt"),
     `Expected HTML to NOT contain "Ablehnung" for approved case, but got: ${html}`
   );
 });
@@ -52,7 +52,7 @@ test("[T5-REQ-003] Ablehnungsfall mit Deckung zeigt nicht \"Keine Deckung\"", ()
   };
   const html = run(modifiedClaim);
   assert(
-    !html.includes("Ablehnung – Keine Deckung"),
+    !html.includes("Abgelehnt – Keine Deckung"),
     `Expected HTML to NOT contain "Ablehnung – Keine Deckung" when coverageDecision is "gedeckt", but got: ${html}`
   );
 });
