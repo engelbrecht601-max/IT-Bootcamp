@@ -3,13 +3,13 @@ import type { Claim } from "./claim.js";
 export type { Claim } from "./claim.js";
 
 // T3-REQ-002: Tabelle für Personenschäden nach Verletzungsart (in EUR)
+// T3-REQ-005: Nur Interview-Einträge
 const injuryAmounts: Record<string, number> = {
   "Handgelenk gebrochen": 3000,
   "gebrochener Arm": 3000,
   "gebrochenes Handgelenk": 3000,
   "Prellung": 500,
   "Prellungen": 500,
-  "Schädigung durch Sturz": 3000,
 };
 
 function getInjuryAmount(injury: string | undefined): number | null {
