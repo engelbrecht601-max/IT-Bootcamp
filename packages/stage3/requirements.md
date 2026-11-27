@@ -70,7 +70,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich Personenschäden bei Mitverantwortung nach der korrekten Rechnungslogik bewerten (Quote → Forderungs-Deckel → Selbstbehalt), damit der Betrag immer stimmt.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Personenschaden mit Schmerzensgeld 3.000 €, Haftungsquote 50 %, Forderung 1.200 € und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann wird der Versicherungsanteil mit 950 € berechnet und die Berechnung aufgezeichnet als „3.000,00 € Schmerzensgeld × 50 % Haftungsquote = 1.500,00 € → gedeckelt auf Forderung 1.200,00 € − 250,00 € SB = 950,00 €".
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
