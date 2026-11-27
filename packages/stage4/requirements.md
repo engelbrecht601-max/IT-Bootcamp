@@ -87,6 +87,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage4/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T4-REQ-005 grün (3 Tests, prüfen jetzt Fehlertext Doppelverarbeitung, unveränderten stage4-Block und unveränderten Verlauf). pnpm conformance 4 grün. Gegenprobe mit abgeänderter Akte (andere Schadennummer, Name, Betrag 777): Fehler bei vorhandenem Block ohne Änderung; ohne Block entsteht Zahlung 777 an den neuen Namen mit genau einem Verlaufseintrag. Keine festen Werte gefunden.
 
+### T4-REQ-006: Regress dokumentieren
+
+- **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich dokumentieren, wenn Regress gegenüber Dritten geprüft werden muss (z.B. weil ein Service wie Winterdienst vertraglich auf die Mieter übertragen war), damit wir den Betrag von der richtigen Person zurückfordern können.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Fall (SCH-2026-00102) mit Deckung "unter Vorbehalt", bewerteter Betrag 1.250€, und stage2.hints enthält Hinweis auf übertragenes Winterdienstes; Wenn die Regulierung den Fall prüft; Dann wird dokumentiert, dass Regress gegenüber den Mietern zu prüfen ist.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
