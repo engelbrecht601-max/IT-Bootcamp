@@ -19,15 +19,24 @@ export interface Report {
 }
 
 export interface Stage1 {
+  completedAt?: string;
   costEstimate?: number;
   damagedItem?: string;
   injury?: string;
   lossOfEarnings?: number;
   painAndSuffering?: number;
+  policyNumber?: string;
+  incidentDate?: string;
+  reportedAt?: string;
+  damageType?: string;
+  description?: string;
+  claimant?: { name?: string; contact?: string };
 }
 
 export interface Stage2 {
+  completedAt?: string;
   coverageDecision?: string;
+  reasoning?: string;
   deductible?: number;
   hints?: string[];
   liabilityQuota?: number;
