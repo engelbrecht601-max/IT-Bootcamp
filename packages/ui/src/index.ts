@@ -114,8 +114,10 @@ export function run(claim: Claim): string {
       `;
     }
 
+    // T5-REQ-005: Show claim number and all processing steps in detail view
     detailSection = `
       <h2>Details</h2>
+      <p><strong>Vorgangsnummer:</strong> ${claim.claimId}</p>
       ${rejectionDisplay}
       ${datesHtml}
       ${traceHtml}
@@ -147,12 +149,13 @@ export function run(claim: Claim): string {
             </tr>
           </thead>
           <tbody>
-            <tr style="${rowStyle}" class="clickable" onclick="document.getElementById('detail-section').classList.toggle('visible')">
+            <tr style="${rowStyle}">
               <td>${claim.claimId}</td>
               <td>${claim.stage1?.claimant?.name || 'N/A'}</td>
               <td>${claim.stage1?.damageType || 'N/A'}</td>
               <td>${claim.meta.currentStage}</td>
               <td>${statusMessage}</td>
+              <td><button onclick="document.getElementById('detail-section').classList.toggle('visible')">Details</button></td>
             </tr>
           </tbody>
         </table>
