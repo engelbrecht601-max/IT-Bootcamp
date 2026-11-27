@@ -69,6 +69,20 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage1/src/index.ts (bereits in T1-REQ-001 implementiert)
 - **Verifiziert:** 2026-11-27, pnpm test:req T1-REQ-003 grün (3 Tests, prüfen das Ergebnis, den Namen und den Hinweis Eigenschaden). Abgewandelt geprüft über alle vier Übungsverträge: Versicherungsnehmer und Hausverwaltung werden je Police markiert, Anwalt Emre Yıldız nicht, Heinrich Kramer auf fremder Police nicht, Hausverwaltung ohne Eintrag nie. Nichts fest eingetragen, Entscheidung kommt aus den Stammdaten. pnpm conformance 1 grün. Lücke: Namen werden nur ohne Rücksicht auf Groß-/Kleinschreibung verglichen, nicht bei anderer Schreibweise (z. B. Kramer, Heinrich).
 
+### T1-REQ-004: Meldungen mit mehrdeutigen oder unvollständigen Schadendaten ablehnen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich Meldungen mit mehrdeutigen oder unvollständigen Schadendaten sofort ablehnen, damit nur valide Vorgänge angelegt werden.
+- **Akzeptanzkriterien:**
+  1. Gegeben eine Meldung mit einem Schadentag ohne Jahr (z. B. "1.11"), wenn ich sie verarbeite, dann wird die Meldung nicht angelegt und erhält den Fehlercode UNVOLLSTAENDIGE_MELDUNG.
+  2. Gegeben eine Meldung mit einem Schadentag ohne Tag (z. B. "11.2026"), wenn ich sie verarbeite, dann wird die Meldung nicht angelegt und erhält den Fehlercode UNVOLLSTAENDIGE_MELDUNG.
+  3. Gegeben eine Meldung ohne Schadentag-Angabe, wenn ich sie verarbeite, dann wird die Meldung nicht angelegt und erhält den Fehlercode UNVOLLSTAENDIGE_MELDUNG.
+  4. Gegeben eine Meldung mit einem Tag, der nicht existiert (z. B. "31.11.2026"), wenn ich sie verarbeite, dann wird die Meldung nicht angelegt und erhält den Fehlercode UNVOLLSTAENDIGE_MELDUNG.
+  5. Gegeben eine Meldung mit einem Schadentag in zweistelligem Jahresformat (z. B. "01.11.26"), wenn ich sie verarbeite, dann wird die Meldung akzeptiert und das Jahr als 2026 interpretiert.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
