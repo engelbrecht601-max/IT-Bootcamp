@@ -29,8 +29,8 @@ export interface Claim {
   trace: TraceEntry[];
   error?: { stage: StageNumber; code: string; message: string };
   report?: Report;
-  stage1?: Record<string, unknown>;
-  stage2?: Record<string, unknown>;
-  stage3?: Record<string, unknown>;
-  stage4?: Record<string, unknown>;
+  stage1?: any;
+  stage2?: any;
+  stage3?: any;
+  stage4?: any;
 }

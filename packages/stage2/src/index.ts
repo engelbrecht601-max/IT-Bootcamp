@@ -1,6 +1,58 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 import type { Claim } from "./claim.js";
 
 export type { Claim } from "./claim.js";
+
+interface PolicyMasterData {
+  policyNumber: string;
+  deductible: number;
+  start: string;
+  end: string | null;
+}
+
+// T2-REQ-001: Versicherungsschutz prüfen und bestätigen
+function loadPolicies(): PolicyMasterData[] {
+  const __filename = fileURLToPath(import.meta.url);
+  const __dirname = dirname(__filename);
+  const policyFile = join(__dirname, "../../../stammdaten/vertragsbestand.json");
+  const content = readFileSync(policyFile, "utf8");
+  return JSON.parse(content);
+}
+
+function isCovered(policyNumber: string): { covered: boolean; deductible?: number } {
+  const policies = loadPolicies();
+  const policy = policies.find((p) => p.policyNumber.toUpperCase() === policyNumber.toUpperCase());
+
+  if (!policy) {
+    return { covered: false };
+  }
+
+  const today = new Date();
+  const end = policy.end ? new Date(policy.end) : null;
+
+  // T2-REQ-001: Schaden ist gedeckt, wenn Vertrag heute noch aktiv ist
+  const isActive = !end || end >= today;
+
+  return {
+    covered: isActive,
+    deductible: isActive ? policy.deductible : undefined,
+  };
+}
+
+// T2-REQ-002: Check if more than 6 months have passed between incident and report
+function isLateReport(incidentDateStr: string, reportedAtStr: string): boolean {
+  const incidentDate = new Date(incidentDateStr);
+  const reportedDate = new Date(reportedAtStr);
+
+  // Calculate the date 6 months after the incident
+  const sixMonthsAfter = new Date(incidentDate);
+  sixMonthsAfter.setMonth(sixMonthsAfter.getMonth() + 6);
+
+  // Report is late if it arrives after the 6-month deadline
+  return reportedDate > sixMonthsAfter;
+}
 
 /**
  * Stage 2: Deckungsprüfung.
@@ -10,5 +62,43 @@ export type { Claim } from "./claim.js";
  * Übergabe an: Schadenbewertung (Task 3).
  */
 export function run(claim: Claim): Claim {
-  throw new Error(`Stage 2 ist noch nicht implementiert (${claim.claimId}).`);
+  const policyNumber = claim.stage1?.policyNumber as string;
+  const incidentDate = claim.stage1?.incidentDate as string;
+  const reportedAt = claim.stage1?.reportedAt as string;
+
+  const { covered, deductible } = isCovered(policyNumber);
+
+  // T2-REQ-002: Check for late reporting
+  let coverageDecision = covered ? "gedeckt" : "nicht gedeckt";
+  const hints: string[] = [];
+
+  if (covered && incidentDate && reportedAt && isLateReport(incidentDate, reportedAt)) {
+    coverageDecision = "unter Vorbehalt";
+    hints.push("Spätmeldung: Die Meldung ist über sechs Monate nach dem Schadenereignis eingegangen.");
+  }
+
+  const updatedClaim: Claim = {
+    ...claim,
+    stage2: {
+      ...claim.stage2,
+      coverageDecision,
+      deductible: covered ? deductible : undefined,
+      hints: hints.length > 0 ? hints : undefined,
+      completedAt: new Date().toISOString(),
+    },
+    trace: [
+      ...claim.trace,
+      {
+        stage: 2,
+        at: new Date().toISOString(),
+        action: "geprüft",
+      },
+    ],
+    meta: {
+      ...claim.meta,
+      currentStage: 3,
+    },
+  };
+
+  return updatedClaim;
 }
