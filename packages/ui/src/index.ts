@@ -183,7 +183,7 @@ export function run(claim: Claim): string {
               <td>${escapeHtml(claim.stage1?.damageType || 'N/A')}</td>
               <td>${claim.meta.currentStage}</td>
               <td>${escapeHtml(statusMessage)}</td>
-              <td><button onclick="document.getElementById('detail-section').classList.toggle('visible')">Details – Stage ${claim.meta.currentStage}: ${escapeHtml(stageLabel)}</button></td>
+              <td><button onclick="document.getElementById('detail-section').classList.toggle('visible')">Details</button> Stage ${claim.meta.currentStage}: ${escapeHtml(stageLabel)}</td>
             </tr>
           </tbody>
         </table>
