@@ -48,7 +48,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Reguliererin möchte ich einen Vorgang mit „Deckung unter Vorbehalt" freigeben zur Zahlung, wenn Bewertung und Betrag passen, damit wir auch in schwierigen Fällen fair zahlen.
 - **Akzeptanzkriterien:**
   1. Gegeben: Deckung ist „unter Vorbehalt", Bewertung ist abgeschlossen und nicht vorläufig, berechneter Betrag nach Selbstbehalt ist 1.250 €. Wenn: Ich den Vorgang reguliere. Dann: Der Vorgang wird freigegeben zur Zahlung (Status „reguliert") und der Zahlungsempfänger „Kanzlei Vogt" ist dokumentiert.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
