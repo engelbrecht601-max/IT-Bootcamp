@@ -7,3 +7,9 @@
 Ich kann euch sagen, was ich auf dem Bildschirm brauche. In der Liste will ich pro Vorgang Schadennummer, Anspruchsteller, Schadenart, aktuelle Stage und das Ergebnis sehen, wenn es schon eins gibt. In der Detailansicht will ich den Verlauf sehen, also wer wann was gemacht hat.
 
 Welchen Teil meiner Arbeit meint ihr genau, die Liste, die Detailansicht oder den Verlauf?
+
+**Gruppe:** Was soll passieren, wenn Nutzer einen Fehler in der Akte finden oder Änderungen vornehmen wollen?
+
+**Fachperson:** Das Team ändert in dieser Oberfläche nichts, es schaut nur. Wer in der Akte einen Fehler findet, korrigiert ihn also nicht hier. Die Oberfläche muss ihn nur gut sichtbar machen. Bei einem abgebrochenen Vorgang steht der Grund groß in der Detailansicht. Abgelehnte Vorgänge sind rot markiert und zusätzlich mit Text beschriftet.
+
+Eine Bearbeitungsfunktion oder einen Knopf zum Ändern braucht ihr also nicht. Was meint ihr genau mit Fehler: einen falschen Eintrag in der Akte oder einen abgebrochenen Vorgang?
