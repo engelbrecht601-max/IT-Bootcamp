@@ -83,8 +83,8 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 - **User Story:** Als Sachbearbeiter:in möchte ich aus der Vorgangsliste einen Vorgang anklicken und die Detailansicht öffnen, damit ich schnell sehe, wie der Vorgang bearbeitet wurde.
 - **Akzeptanzkriterien:**
-  1. Gegeben die Vorgangsliste mit Vorgang SCH-2026-00101 (Jonas Albers, Sachschaden, Stage 2). Wenn ich auf diese Listenzeile klicke, dann sehe ich die Detailansicht für SCH-2026-00101 mit allen Bearbeitungsschritten.
-  2. Gegeben ein abgelehnter Vorgang in der Liste. Wenn ich auf die rote Listenzeile klicke, dann erscheint die Detailansicht rot mit dem Ablehnungsgrund.
+  1. Gegeben die Vorgangsliste mit Vorgang SCH-2026-00101 (Jonas Albers, Sachschaden, Stage 2). Wenn ich auf den "Details"-Button klicke, dann sehe ich die Detailansicht mit der Vorgangsnummer SCH-2026-00101 und allen Bearbeitungsschritten.
+  2. Gegeben ein abgelehnter Vorgang SCH-2026-00103 in der Liste. Wenn ich auf den "Details"-Button klicke, dann ist die Detailansicht rot hinterlegt und zeigt den Ablehnungsgrund.
 - **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
