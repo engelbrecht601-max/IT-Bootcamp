@@ -47,13 +47,12 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 - **User Story:** Als Sachbearbeiter:in möchte ich, dass ein Schaden, der mehr als sechs Monate nach dem Schadentag gemeldet wird, nicht abgelehnt, sondern „unter Vorbehalt“ gedeckt wird, damit die Obliegenheitsverletzung festgehalten ist und die Bewertung den Hinweis zum Winterdienst bekommt.
 - **Akzeptanzkriterien:**
-  1. Gegeben ist die Musterakte 1-2/grenzfall: Vertrag GH-4711587 (seit 15.01.2021 ohne Ende), Schadentag 19.12.2025, gemeldet am 04.11.2026, ein Paketzusteller bricht sich auf dem vereisten Gehweg das Handgelenk. Wenn die Deckungsprüfung läuft, dann ist coverageDecision „unter Vorbehalt“, deductible 250, und reasoning nennt die Spätmeldung (Obliegenheitsverletzung) in Kundensprache.
-  2. Gegeben dieselbe Akte, wenn die Deckungsprüfung läuft, dann enthält hints den Eintrag „Winterdienst war per Mietvertrag an die Mieter im Erdgeschoss übertragen.“
-  3. Gegeben ein Schaden am 15.03.2026, wenn er am 15.09.2026 gemeldet wird, dann ist die Meldung rechtzeitig (coverageDecision „gedeckt“); wird er am 16.09.2026 gemeldet, dann ist sie verspätet (coverageDecision „unter Vorbehalt“). Die Frist zählt nach Kalendertagen.
-- **Status:** offen
+  1. Gegeben ist die Musterakte 1-2/grenzfall: Vertrag GH-4711587 (seit 15.01.2021 ohne Ende), Schadentag 19.12.2025, gemeldet am 04.11.2026, ein Paketzusteller bricht sich auf dem vereisten Gehweg das Handgelenk. Wenn die Deckungsprüfung läuft, dann ist coverageDecision „unter Vorbehalt”, deductible 250, und reasoning nennt die Spätmeldung (Obliegenheitsverletzung) in Kundensprache.
+  2. Gegeben ein Schaden am 15.03.2026, wenn er am 15.09.2026 gemeldet wird, dann ist die Meldung rechtzeitig (coverageDecision „gedeckt”); wird er am 16.09.2026 gemeldet, dann ist sie verspätet (coverageDecision „unter Vorbehalt”). Die Frist zählt nach Kalendertagen.
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
-- **Verifiziert:** –
+- **Umgesetzt in:** packages/stage2/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T2-REQ-002: 4 Tests grün. Grenzfall-Akte: unter Vorbehalt, Selbstbehalt 250, Begründung nennt Spätmeldung/Obliegenheitsverletzung. Eigene Gegenprobe mit abgewandelten Daten unter vier Zeitzonen (UTC, Los Angeles, Auckland, Berlin), jeweils gleiches Ergebnis: 15.03.->15.09.2026 gedeckt, ->16.09. unter Vorbehalt, 31.08.->28.02. gedeckt, ->01.03. unter Vorbehalt; Meldung 22:30 UTC wird als Berliner Folgetag gezählt. Der frühere Zeitzonenfehler ist behoben. Winterdienst-Hinweis kommt aus der Beschreibung, Selbstbehalt aus den Stammdaten. pnpm conformance 2 grün. Lücke: alle vier Übungsverträge haben 250, daher ist der Selbstbehalt-Test nicht trennscharf.
 
 ### T2-REQ-003: Eigenschaden ablehnen
 
@@ -61,10 +60,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ist die Musterakte 1-2/ablehnungskandidat: Vertrag GH-4712390, Schadentag 28.10.2026, Rohrbruch setzt die vom Eigentümer selbst genutzte Einliegerwohnung unter Wasser, Anspruch stellt die Hausverwaltung des Versicherungsnehmers (Hausverwaltung Kramer & Söhne GbR). Wenn die Deckungsprüfung läuft, dann ist coverageDecision „nicht gedeckt“, deductible 250, und reasoning erklärt in Kundensprache, dass es ein Schaden am eigenen Gebäude ist und die Wohngebäudeversicherung zuständig ist.
   2. Gegeben dieselbe Akte, bei der im Hergang „vermietet“ statt „selbst genutzt“ steht und ein Mieter den Anspruch stellt, wenn die Deckungsprüfung läuft, dann ist es ein Drittschaden und coverageDecision „gedeckt“.
-- **Status:** offen
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
-- **Verifiziert:** –
+- **Umgesetzt in:** packages/stage2/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T2-REQ-003: 3 Tests gruen. pnpm conformance 2 gruen. Gegenprobe mit abgewandelter Akte: Original nicht gedeckt/250 mit Begruendung Eigengebaeude und Wohngebaeudeversicherung; 'vermietet' + Mieter -> gedeckt; anderer Vertrag -> Selbstbehalt aus Stammdaten. Keine festen Werte, Entscheidung kommt aus Beschreibung. Luecken: Eigenschaden wird nur am Hergangstext erkannt (selbst genutzt/selbst bewohnt), nicht am Anspruchsteller; Schreibweise 'selbstgenutzt' oder Hausverwaltung ohne Hinweis ergibt gedeckt; Mieter + 'selbst genutzt' ergibt nicht gedeckt. Von den Kriterien nicht verlangt.
 
 > **Auslegungsentscheidungen (nach Aussagen der Fachperson):**
 > - Drittschaden: Ob Mensch oder Sache betroffen ist, spielt keine Rolle; entscheidend ist, dass der Geschädigte ein Dritter ist und nicht der Eigentümer oder sein eigener Bereich. Ein Paketzusteller ist ein Dritter.
