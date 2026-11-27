@@ -87,9 +87,8 @@ export function run(claim: Claim): Claim {
   const claimantNameLower = claimant?.name?.toLowerCase() || "";
   const isClaimantThirdParty =
     policyHolder &&
-    propertyManager &&
     claimantNameLower !== policyHolder.toLowerCase() &&
-    !claimantNameLower.includes(propertyManager.toLowerCase());
+    (!propertyManager || !claimantNameLower.includes(propertyManager.toLowerCase()));
 
   const isOwnPropertyDamage =
     covered &&
