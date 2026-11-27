@@ -493,3 +493,239 @@ test("[T5-REQ-004] Bearbeitungshistorie zeigt sich auch ohne Notiz", async () =>
   // Check that the trace entry exists (can be identified by the stage and date)
   assert.match(html, /Stage 1/i);
 });
+
+test("[T5-REQ-006] Abgelehnte Vorgänge zeigen rote Ablehnungsanzeige auch ohne Daten", async () => {
+  // T5-REQ-006 Criterion 1: Given a rejected case SCH-2026-00103 with reason "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung."
+  // When I open the detail view, then I see the red rejection notice with this reason.
+  // Specifically, the red notice should appear even if there are no dates (bug fix for T5-REQ-003).
+  const rejectedWithoutDates: Claim = {
+    claimId: "SCH-2026-00103",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-05T09:47:00Z",
+      currentStage: 2,
+      testCase: "Ablehnungskandidat",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-05T10:02:00Z",
+        action: "erfasst",
+        note: "Möglicher Eigenschaden.",
+      },
+      {
+        stage: 2,
+        at: "2026-11-05T14:45:00Z",
+        action: "geprüft",
+        note: "Keine Deckung: Eigenschaden.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-05T09:47:00Z",
+      channel: "Telefon",
+      answers: {
+        policyNumber: "GH-4712390",
+        incidentDate: "28.10.2026",
+        description: "Durch einen Rohrbruch im Keller ist Wasser in die vom Eigentümer selbst genutzte Einliegerwohnung gelaufen.",
+        claimantName: "Hausverwaltung Kramer & Söhne GbR",
+        claimantContact: "info@kramer-soehne.example.org",
+        claimedAmount: "8.900 €",
+        costEstimate: "8.900 €",
+        damagedItem: "Parkett und Einbauküche",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-05T10:02:00Z",
+      policyNumber: "GH-4712390",
+      incidentDate: undefined,
+      reportedAt: undefined,
+      damageType: "Sachschaden",
+      description: "Durch einen Rohrbruch im Keller ist Wasser in die vom Eigentümer selbst genutzte Einliegerwohnung gelaufen.",
+      claimant: {
+        name: "Hausverwaltung Kramer & Söhne GbR",
+        contact: "info@kramer-soehne.example.org",
+      },
+      claimedAmount: 8900.0,
+      costEstimate: 8900.0,
+      damagedItem: {
+        kind: "Einrichtungsgegenstand",
+        ageYears: 7,
+        label: "Einbauküche und Parkett",
+      },
+    },
+    stage2: {
+      completedAt: "2026-11-05T14:45:00Z",
+      coverageDecision: "nicht gedeckt",
+      reasoning: "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung.",
+      deductible: 250.0,
+    },
+  };
+
+  const html = run(rejectedWithoutDates);
+
+  // Check that red styling is present for the rejection notice
+  assert.match(html, /background-color:\s*red|background.*red/i);
+
+  // Check that the exact rejection reason is visible in the HTML
+  assert.match(html, /Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung/);
+
+  // Check that "Ablehnung" label is present
+  assert.match(html, /Ablehnung/i);
+
+  // Check that the claim ID is correct
+  assert.match(html, /SCH-2026-00103/);
+});
+
+test("[T5-REQ-006] Bearbeitungsschritte zeigen kein 'undefined' statt leerer Notiz", async () => {
+  // T5-REQ-006 Criterion 3: Given a processing step without note.
+  // When I open the detail view, then I see no text "undefined" but a space or "–".
+  // This is a stress test with an empty string note.
+  const emptyNoteCase: Claim = {
+    claimId: "SCH-2026-00108",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-07T10:00:00Z",
+      currentStage: 1,
+      testCase: "Standardfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-07T10:30:00Z",
+        action: "erfasst",
+        note: "",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-07T10:00:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "gh 4711028",
+        incidentDate: "6.11.2026",
+        description: "Rohrbuch in Wohnung.",
+        claimantName: "Robert Wagner",
+        claimantContact: "robert@example.org",
+        claimedAmount: "2.500 €",
+        costEstimate: "2.500,00 €",
+        damagedItem: "Wohnung",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-07T10:30:00Z",
+      policyNumber: "GH-4711028",
+      incidentDate: "2026-11-06",
+      reportedAt: "2026-11-07T10:00:00Z",
+      damageType: "Wasserschaden",
+      description: "Rohrbuch in Wohnung.",
+      claimant: {
+        name: "Robert Wagner",
+        contact: "robert@example.org",
+      },
+      claimedAmount: 2500.0,
+      costEstimate: 2500.0,
+      damagedItem: {
+        kind: "Wohnung",
+        ageYears: 12,
+        label: "Wohnraum",
+      },
+    },
+  };
+
+  const html = run(emptyNoteCase);
+
+  // Check that "undefined" does NOT appear in the HTML
+  assert.doesNotMatch(html, /undefined/i);
+
+  // Check that the trace entry with empty note is still visible
+  assert.match(html, /Stage 1/i);
+  assert.match(html, /erfasst/);
+
+  // Check that the claim ID is present
+  assert.match(html, /SCH-2026-00108/);
+});
+
+test("[T5-REQ-006] Ablehnungsgründe mit Sonderzeichen werden korrekt angezeigt", async () => {
+  // T5-REQ-006 Criterion 4: Given a rejection reason with special characters like "<", ">", or "&".
+  // When I open the detail view, then these characters are displayed correctly and do not break the page.
+  const specialCharsCase: Claim = {
+    claimId: "SCH-2026-00109",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-08T09:00:00Z",
+      currentStage: 2,
+      testCase: "Ablehnungskandidat",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-08T09:30:00Z",
+        action: "erfasst",
+        note: "Schaden erfasst.",
+      },
+      {
+        stage: 2,
+        at: "2026-11-08T13:45:00Z",
+        action: "geprüft",
+        note: "Ausschluss & Klausel prüfen.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-08T09:00:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "gh 4711029",
+        incidentDate: "7.11.2026",
+        description: "Schaden mit < und > und & Zeichen.",
+        claimantName: "Lisa Fischer",
+        claimantContact: "lisa@example.org",
+        claimedAmount: "1.200 €",
+        costEstimate: "1.200,00 €",
+        damagedItem: "Möbel",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-08T09:30:00Z",
+      policyNumber: "GH-4711029",
+      incidentDate: "2026-11-07",
+      reportedAt: "2026-11-08T09:00:00Z",
+      damageType: "Sachschaden",
+      description: "Schaden mit < und > und & Zeichen.",
+      claimant: {
+        name: "Lisa Fischer",
+        contact: "lisa@example.org",
+      },
+      claimedAmount: 1200.0,
+      costEstimate: 1200.0,
+      damagedItem: {
+        kind: "Möbel",
+        ageYears: 5,
+        label: "Schrank",
+      },
+    },
+    stage2: {
+      completedAt: "2026-11-08T13:45:00Z",
+      coverageDecision: "nicht gedeckt",
+      reasoning: "Ausgeschlossen unter Klausel 2.3: <nicht versichert> ist alles, was < bestimmte Höhe & Schäden betrifft.",
+      deductible: 250.0,
+    },
+  };
+
+  const html = run(specialCharsCase);
+
+  // Check that the HTML is valid and contains the rejection notice
+  assert.match(html, /background-color:\s*red|background.*red/i);
+
+  // Check that special characters are properly escaped as HTML entities
+  // "<" should be escaped as &lt;, ">" as &gt;, "&" as &amp;
+  assert.match(html, /&lt;nicht versichert&gt;/);
+  assert.match(html, /&amp;/);
+
+  // Check that the HTML still contains expected structure elements
+  assert.match(html, /Ablehnung/i);
+
+  // Check that the claim ID is correct
+  assert.match(html, /SCH-2026-00109/);
+
+  // Check that the HTML is not broken by parsing the entire structure
+  assert.match(html, /<\/html>/);
+});
