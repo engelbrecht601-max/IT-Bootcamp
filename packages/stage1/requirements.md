@@ -66,7 +66,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" (Versicherungsnehmer: Heinrich Kramer) und Anspruchsteller "Hausverwaltung Kramer & Söhne GbR" (die eingetragene Hausverwaltung), wenn die Meldung verarbeitet wird, dann wird im `stage1`-Block ein Feld `potentialSelfDamage` auf `true` gesetzt und eine Note "Möglicher Eigenschaden: Die Hausverwaltung des Versicherungsnehmers meldet." hinzugefügt.
   2. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" und Anspruchsteller "Heinrich Kramer" (der Versicherungsnehmer selbst), wenn die Meldung verarbeitet wird, dann wird `potentialSelfDamage` auf `true` gesetzt und die Note "Möglicher Eigenschaden: Der Versicherungsnehmer selbst ist Anspruchsteller." hinzugefügt.
   3. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" und Anspruchsteller "Max Müller" (Nachbar, nicht im Bestand), wenn die Meldung verarbeitet wird, dann wird `potentialSelfDamage` auf `false` gesetzt und keine Note hinzugefügt.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
