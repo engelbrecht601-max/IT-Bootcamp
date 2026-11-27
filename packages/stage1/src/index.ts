@@ -74,7 +74,13 @@ export function run(claim: Claim): Claim {
 
   // Hilfsfunktionen für die Transformation
   const normalizePolicyNumber = (input: string): string => {
-    return input.replace(/\s+/g, "-").toUpperCase();
+    // Remove whitespace, uppercase, then insert hyphen between letters and digits
+    const cleaned = input.replace(/\s+/g, "").toUpperCase();
+    const match = cleaned.match(/^([A-Z]+)(\d+)$/);
+    if (match) {
+      return `${match[1]}-${match[2]}`;
+    }
+    return cleaned;
   };
 
   const parseDate = (input: string): string => {
