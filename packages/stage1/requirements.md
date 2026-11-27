@@ -42,7 +42,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Bei der Musterakte (Standardfall) fehlt nach der Aufnahme die Schadensart, weil sie nur aus einem Meldefeld übernommen wird, das in den Musterakten nicht vorkommt. Die Prüfung der Akte gegen den Contract (pnpm conformance 1) ist deshalb rot. Außerdem wird 'GH4711587' (Grenzfall) nicht zu 'GH-4711587' normalisiert.
+- **Verifiziert:** nein, 2026-11-27: Prüfung gegen die offiziellen Musterakten (pnpm conformance 1) ist rot: In allen drei Akten aus fixtures/1-2 fehlt im Meldetext die Schadensart, die Stage übernimmt sie nur aus answers.damageType, und stage1.damageType fehlt dann in der Ausgabe (Contract: /stage1 must have required property 'damageType'). Die Tests verwenden eigene Akten mit Schadensart und decken das nicht ab.
 
 ## Offene Fragen an die Fachperson
 
