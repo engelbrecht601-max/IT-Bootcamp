@@ -13,7 +13,7 @@ export function run(claim: Claim): Claim {
   // T1-REQ-001: Prüfe Pflichtangaben und lege den Vorgang an
   const answers = claim.report?.answers ?? {};
 
-  const requiredFields = ["policyNumber", "claimantName", "incidentDate", "description", "damageType"];
+  const requiredFields = ["policyNumber", "claimantName", "incidentDate", "description"];
 
   // Prüfe ob alle Pflichtangaben vorhanden und nicht nur Leerzeichen sind
   const isValidValue = (value: unknown): boolean => {
@@ -48,8 +48,8 @@ export function run(claim: Claim): Claim {
     };
   }
 
-  // Prüfe auf Personenschaden-spezifische Anforderungen
-  const damageType = answers.damageType;
+  // Leite damageType ab: Bei injury-Details → Personenschaden, sonst Sachschaden
+  const damageType = answers.damageType || (isValidValue(answers.injury) ? "Personenschaden" : "Sachschaden");
   if (damageType === "Personenschaden" && !isValidValue(answers.injury)) {
     return {
       ...claim,
@@ -146,7 +146,6 @@ export function run(claim: Claim): Claim {
     isValidValue(answers.claimantName) &&
     isValidValue(answers.incidentDate) &&
     isValidValue(answers.description) &&
-    isValidValue(answers.damageType) &&
     (damageType === "Sachschaden" || (damageType === "Personenschaden" && isValidValue(answers.injury)));
 
   return {
@@ -156,7 +155,7 @@ export function run(claim: Claim): Claim {
       policyNumber: normalizePolicyNumber(answers.policyNumber),
       incidentDate: parseDate(answers.incidentDate),
       reportedAt: claim.report?.receivedAt,
-      damageType: answers.damageType,
+      damageType,
       description: answers.description,
       claimant: {
         name: answers.claimantName,
