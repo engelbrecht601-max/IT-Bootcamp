@@ -38,10 +38,12 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in der Deckungsprüfung möchte ich überprüfen, ob der gemeldete Schaden unter den Versicherungsschutz fällt, damit ich die korrekte Entscheidung treffe.
 - **Akzeptanzkriterien:**
   1. Gegeben ist die Meldung für Vertrag GH-4711023 mit Schadentag 2026-11-01 (Der Schaden: Dachziegel vom Mehrfamilienhaus auf Auto des Nachbarn), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „gedeckt" und der Selbstbehalt beträgt 250 €.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** –
+
+> Ein Schaden ist nur gedeckt, wenn der Versicherungsvertrag heute noch aktiv ist (nicht nur zum Zeitpunkt des Schadens). Das heißt, ein abgelaufener Vertrag – auch wenn der Schaden während der Laufzeit gemeldet wurde – wird nicht mehr abgesichert.
 
 ## Offene Fragen an die Fachperson
 

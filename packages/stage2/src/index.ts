@@ -21,7 +21,7 @@ function loadPolicies(): PolicyMasterData[] {
   return JSON.parse(content);
 }
 
-function isCovered(policyNumber: string, incidentDate: string): { covered: boolean; deductible?: number } {
+function isCovered(policyNumber: string): { covered: boolean; deductible?: number } {
   const policies = loadPolicies();
   const policy = policies.find((p) => p.policyNumber.toUpperCase() === policyNumber.toUpperCase());
 
@@ -29,15 +29,15 @@ function isCovered(policyNumber: string, incidentDate: string): { covered: boole
     return { covered: false };
   }
 
-  const incident = new Date(incidentDate);
-  const start = new Date(policy.start);
+  const today = new Date();
   const end = policy.end ? new Date(policy.end) : null;
 
-  const isBetween = incident >= start && (!end || incident <= end);
+  // T2-REQ-001: Schaden ist gedeckt, wenn Vertrag heute noch aktiv ist
+  const isActive = !end || end >= today;
 
   return {
-    covered: isBetween,
-    deductible: isBetween ? policy.deductible : undefined,
+    covered: isActive,
+    deductible: isActive ? policy.deductible : undefined,
   };
 }
 
@@ -50,9 +50,8 @@ function isCovered(policyNumber: string, incidentDate: string): { covered: boole
  */
 export function run(claim: Claim): Claim {
   const policyNumber = claim.stage1?.policyNumber as string;
-  const incidentDate = claim.stage1?.incidentDate as string;
 
-  const { covered, deductible } = isCovered(policyNumber, incidentDate);
+  const { covered, deductible } = isCovered(policyNumber);
 
   const updatedClaim: Claim = {
     ...claim,
@@ -60,6 +59,7 @@ export function run(claim: Claim): Claim {
       ...claim.stage2,
       coverageDecision: covered ? "gedeckt" : "nicht gedeckt",
       deductible: covered ? deductible : undefined,
+      completedAt: new Date().toISOString(),
     },
     trace: [
       ...claim.trace,
