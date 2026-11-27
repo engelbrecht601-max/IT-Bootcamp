@@ -40,7 +40,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben eine Meldung mit Versicherungsscheinnummer "gh 4711023", Schadentag "1.11.2026", Beschreibung "Dachziegel fällt auf Auto", Name "Jonas Albers" und Schadensart "Sachschaden", wenn die Meldung verarbeitet wird, dann werden alle fünf Daten im `stage1`-Block gespeichert.
   2. Gegeben die rohen Daten "gh 4711023", "1.11.2026" und "Sachschaden", wenn die Meldung verarbeitet wird, dann werden die Daten normalisiert (z. B. "GH-4711023", "2026-11-01", "Sachschaden").
   3. Gegeben eine Meldung ohne Schadensart-Angabe, z. B. nur "Dachziegel fällt auf Auto" und "Jonas Albers", wenn die Meldung verarbeitet wird, dann bestimmt die Schadenaufnahme die Schadensart selbst aus der Beschreibung und Kontext (z. B. "Sachschaden") und speichert sie im `stage1`-Block. Der Vorgang wird nicht ohne Schadensart gespeichert.
-- **Status:** offen
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die Schadenaufnahme erfasst die Daten korrekt, aber alle 3 Musterakten enthalten keine Schadensart, und die Stage lässt das Pflichtfeld damageType dann weg: pnpm conformance 1 ist rot (damageType fehlt). Das Pflichtfeld wurde nicht zu optional gemacht (pnpm contracts:add) und die Stage setzt auch keinen Ersatzwert.
