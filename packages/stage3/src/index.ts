@@ -9,6 +9,22 @@ function formatCurrency(amount: number): string {
   }).format(amount);
 }
 
+// T3-REQ-002: Schmerzensgeld-Tabelle der Fachperson
+const PAIN_TABLE: { pattern: RegExp; label: string; amount: number }[] = [
+  { pattern: /handgelenk/i, label: "Handgelenk", amount: 3000 },
+  { pattern: /\barm\b/i, label: "Arm", amount: 3000 },
+  { pattern: /prellung/i, label: "Prellung", amount: 500 },
+];
+
+function painAndSufferingFor(injury: string) {
+  return PAIN_TABLE.find((e) => e.pattern.test(injury));
+}
+
+// T3-REQ-002: Winterdienst an Mieter übertragen → Versicherungsnehmer trägt 50 %, sonst 100 %
+function liabilityQuoteFor(hints: string[]): number {
+  return hints.some((h) => /winterdienst/i.test(h) && /übertragen/i.test(h)) ? 0.5 : 1;
+}
+
 /**
  * Stage 3: Schadenbewertung.
  * Ermittelt die Höhe des ersatzfähigen Schadens.
@@ -35,16 +51,18 @@ export function run(claim: Claim): Claim {
   }
 
   // T3-REQ-002: Personenschadenbewertung nach Fachperson-Prozess
-  const schmerzensgeldAmount = (claim.stage2 as any)?.schmerzensgeldAmount as number | undefined;
-  const haftungsquotePercent = (claim.stage2 as any)?.haftungsquotePercent as number | undefined;
+  // Schmerzensgeld aus der Verletzung (stage1.injury), Haftungsquote aus den Hinweisen (stage2.hints).
+  const injury = claim.stage1?.injury as string | undefined;
+  const entry = injury ? painAndSufferingFor(injury) : undefined;
 
-  if (schmerzensgeldAmount !== undefined && schmerzensgeldAmount !== null && haftungsquotePercent !== undefined && haftungsquotePercent !== null) {
-    const afterHaftung = schmerzensgeldAmount * haftungsquotePercent;
-    const assessedAmount = afterHaftung - deductible;
-    const finalAmount = Math.max(0, assessedAmount);
+  if (entry) {
+    const hints = (claim.stage2?.hints as string[] | undefined) ?? [];
+    const quote = liabilityQuoteFor(hints);
+    const afterHaftung = entry.amount * quote;
+    const finalAmount = Math.max(0, afterHaftung - deductible);
 
     stage3.assessedAmount = finalAmount;
-    stage3.calculation = `${formatCurrency(schmerzensgeldAmount)} € Schmerzensgeld × ${(haftungsquotePercent * 100).toFixed(0)} % Haftungsquote = ${formatCurrency(afterHaftung)} € − ${formatCurrency(deductible)} € SB = ${formatCurrency(finalAmount)} €`;
+    stage3.calculation = `${formatCurrency(entry.amount)} € Schmerzensgeld (${entry.label}) × ${Math.round(quote * 100)} % Haftungsquote = ${formatCurrency(afterHaftung)} € − ${formatCurrency(deductible)} € SB = ${formatCurrency(finalAmount)} €`;
   }
 
   const updated = {
