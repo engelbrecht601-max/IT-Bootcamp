@@ -77,9 +77,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   2. Gegeben die Standardfallakte nach Deckungsprüfung (fixtures/2-3/standardfall), wenn die Detailansicht geladen wird, dann zeigt sie an: „In Bearbeitung: Schadenbewertung"
   3. Gegeben die Standardfallakte nach Schadenbewertung (fixtures/3-4/standardfall), wenn die Detailansicht geladen wird, dann zeigt sie an: „In Bearbeitung: Regulierung"
   4. Gegeben die Standardfallakte nach Regulierung (fixtures/4-ende/standardfall), wenn die Detailansicht geladen wird, dann zeigt sie nicht „In Bearbeitung"
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
