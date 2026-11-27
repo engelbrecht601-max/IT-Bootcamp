@@ -28,16 +28,17 @@ test("[T2-REQ-004] Standardfall mit gedecktem Schaden, dann reasoning mit nachvo
     "reasoning should be a non-empty string for covered claim"
   );
 
-  // Check that reasoning explains why the damage is covered
-  // Should mention something about contract existing or typical damage
+  // T2-REQ-004 Kriterium 1: Reasoning should contain a comprehensible explanation mentioning:
+  // - contract was active on damage date
+  // - typical building liability damage to third parties
   const reasoningLower = reasoning.toLowerCase();
   assert(
-    reasoningLower.includes("vertrag") ||
-    reasoningLower.includes("gedeckt") ||
-    reasoningLower.includes("gebäudehaftpflicht") ||
-    reasoningLower.includes("dritter") ||
-    reasoningLower.includes("schaden"),
-    "reasoning should contain explanation of coverage decision for standard case"
+    reasoningLower.includes("vertrag") && reasoningLower.includes("schadentag"),
+    "reasoning must mention that contract was active on damage date"
+  );
+  assert(
+    reasoningLower.includes("gebäudehaftpflicht") && (reasoningLower.includes("dritter") || reasoningLower.includes("dritten")),
+    "reasoning must mention building liability and third-party damage"
   );
 });
 
@@ -52,17 +53,13 @@ test("[T2-REQ-004] Ablehnungsfall mit Eigenschaden, dann reasoning mit Erklärun
     "reasoning should be a non-empty string for rejection case"
   );
 
-  // Check that reasoning explains why it's not covered
-  // Should mention something about own damage, self-use, or property holder
+  // T2-REQ-004 Kriterium 2: Reasoning should explain the rejection by mentioning:
+  // - that it's own damage (self-use, policyholder, or property manager)
+  // - that building liability only covers third-party damage
   const reasoningLower = reasoning.toLowerCase();
   assert(
-    reasoningLower.includes("eigenschaden") ||
-    reasoningLower.includes("selbst") ||
-    reasoningLower.includes("versicherungsnehmer") ||
-    reasoningLower.includes("hausverwaltung") ||
-    reasoningLower.includes("nicht gedeckt") ||
-    reasoningLower.includes("dritter"),
-    "reasoning should contain explanation of rejection for own damage case"
+    reasoningLower.includes("selbst") && (reasoningLower.includes("dritter") || reasoningLower.includes("dritten")),
+    "reasoning must explain that building liability covers only third-party damage, not self-use"
   );
 });
 
@@ -77,17 +74,18 @@ test("[T2-REQ-004] Grenzfall mit Spätmeldung, dann reasoning mit Hinweis auf Vo
     "reasoning should be a non-empty string for conditional coverage case"
   );
 
-  // Check that reasoning mentions late reporting
-  // Should mention something about timing, 6 months, late, spätmeldung
+  // T2-REQ-004 Kriterium 3: Reasoning should indicate late notification by:
+  // - mentioning the number of months (grenzfall: 11 months)
+  // - explaining it's a breach of obligation
+  // - noting the conditional coverage
   const reasoningLower = reasoning.toLowerCase();
   assert(
-    reasoningLower.includes("spät") ||
-    reasoningLower.includes("monate") ||
-    reasoningLower.includes("gemeldet") ||
-    reasoningLower.includes("später") ||
-    reasoningLower.includes("vorbehalt") ||
-    reasoningLower.includes("pflicht"),
-    "reasoning should contain mention of late reporting or conditional coverage reason"
+    reasoningLower.includes("11") && reasoningLower.includes("monat"),
+    "reasoning must include the correct number of months (11) for late reporting"
+  );
+  assert(
+    reasoningLower.includes("vorbehalt") || reasoningLower.includes("obliegenheitsverletzung"),
+    "reasoning must mention conditional coverage or breach of obligation"
   );
 });
 
@@ -133,15 +131,11 @@ test("[T2-REQ-004] Modifizierte Akte mit anderem Vertrag und gedecktem Schaden, 
     "Coverage decision should be 'gedeckt' for timely reported third-party damage"
   );
 
-  // Check that reasoning mentions contract or coverage
+  // Reasoning for covered case must still explain contract validity and third-party nature
   const reasoningLower = reasoning.toLowerCase();
   assert(
-    reasoningLower.includes("vertrag") ||
-    reasoningLower.includes("gedeckt") ||
-    reasoningLower.includes("gebäudehaftpflicht") ||
-    reasoningLower.includes("dritter") ||
-    reasoningLower.includes("schaden"),
-    "reasoning should explain why this modified case is covered"
+    reasoningLower.includes("vertrag") && reasoningLower.includes("schadentag"),
+    "reasoning for covered case must mention contract and damage date"
   );
 });
 
@@ -187,20 +181,18 @@ test("[T2-REQ-004] Modifizierte Akte mit Eigenschaden-Merkmal, dann reasoning mi
     "Coverage decision should be 'nicht gedeckt' for self-use damage"
   );
 
-  // Check that reasoning explains the rejection
+  // Reasoning must explain why it's rejected: self-use and third-party only
   const reasoningLower = reasoning.toLowerCase();
   assert(
-    reasoningLower.includes("eigenschaden") ||
-    reasoningLower.includes("selbst") ||
-    reasoningLower.includes("versicherungsnehmer") ||
-    reasoningLower.includes("dritter") ||
-    reasoningLower.includes("nicht gedeckt"),
-    "reasoning should explain rejection for self-use damage case"
+    reasoningLower.includes("selbst") && reasoningLower.includes("dritter"),
+    "reasoning must explain that building liability covers only third-party damage"
   );
 });
 
-test("[T2-REQ-004] Modifizierte Akte mit Spätmeldung und anderem Schaden-Datum, dann reasoning mit Vorbehalt-Grund", () => {
+test("[T2-REQ-004] Modifizierte Akte mit Spätmeldung und anderem Schaden-Datum, dann reasoning mit korrektem Monatszähler", () => {
   // Create modified claim with late reporting but different dates
+  // Incident: 2026-05-15, Reported: 2026-11-20
+  // This is roughly 6 months and 5 days (reported just after the 6-month cutoff)
   const modifiedClaim: Claim = {
     ...standardfall,
     claimId: "SCH-2026-00112",
@@ -211,7 +203,7 @@ test("[T2-REQ-004] Modifizierte Akte mit Spätmeldung und anderem Schaden-Datum,
     stage1: {
       ...standardfall.stage1,
       policyNumber: "GH-4711587",
-      incidentDate: "2026-05-15", // ~6 months before 2026-11-20
+      incidentDate: "2026-05-15",
       reportedAt: "2026-11-20T14:00:00Z",
       damageType: "Sachschaden",
       description: "Sturm hat Dachziegel beschädigt und auf Nachbargrundstück fallen lassen.",
@@ -238,14 +230,14 @@ test("[T2-REQ-004] Modifizierte Akte mit Spätmeldung und anderem Schaden-Datum,
     "Coverage decision should be 'unter Vorbehalt' for late reported claim"
   );
 
-  // Check that reasoning mentions late reporting or conditional coverage
+  // Check that reasoning mentions the correct number of months (should be 6)
   const reasoningLower = reasoning.toLowerCase();
   assert(
-    reasoningLower.includes("spät") ||
-    reasoningLower.includes("monate") ||
-    reasoningLower.includes("gemeldet") ||
-    reasoningLower.includes("später") ||
-    reasoningLower.includes("vorbehalt"),
-    "reasoning should explain conditional coverage due to late reporting"
+    reasoningLower.includes("6") && reasoningLower.includes("monat"),
+    "reasoning must include the correct number of months (approximately 6) for this claim"
+  );
+  assert(
+    reasoningLower.includes("vorbehalt") || reasoningLower.includes("obliegenheitsverletzung"),
+    "reasoning must mention conditional coverage or breach of obligation"
   );
 });
