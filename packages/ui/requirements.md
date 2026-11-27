@@ -55,6 +55,30 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (2/2). Abgewandelte Akten per run(): Meldezeit 04.11.2026 23:30 UTC erscheint als 05.11.2026, 30.06.2025 22:30 UTC als 01.07.2025 (deutsche Zeit, der frühere Blocker ist behoben); Daten kommen aus der Akte. Lücke ohne Blocker: kein Test prüft die Zeitzonenumrechnung; Schadendatum ohne Uhrzeit wird nicht umgerechnet-sicher getestet.
 
+### T5-REQ-003: Abgelehnte Vorgänge in Detailansicht rot kennzeichnen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich in der Detailansicht sofort erkennen, wenn ein Vorgang abgelehnt wurde, damit ich weiß, dass er nicht weiterbearbeitet wird.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein abgelehnter Vorgang SCH-2026-00103 mit dem Grund „Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung." Wenn ich die Detailansicht öffne, dann ist der Vorgangskopf rot hinterlegt und der Grund steht leserlich neben oder unter der Statuszeile.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/ui/src/index.ts
+- **Verifiziert:** nein, 2026-11-27: Die rote Ablehnungsanzeige in der Detailansicht erscheint nur, wenn die Akte ein Schaden- oder Meldedatum hat; ohne Datum fehlt sie komplett (nur die rote Listenzeile bleibt). Der Test prüft nur, ob irgendwo 'red' vorkommt, und bleibt auch grün, wenn die Detailansicht gar nicht rot wäre, weil die Listenzeile schon rot ist. Zudem ist nicht der Vorgangskopf rot, sondern nur ein Kasten im Detailbereich.
+
+### T5-REQ-004: Log der Bearbeitungsschritte
+
+- **User Story:** Als Sachbearbeiter:in möchte ich in der Detailansicht die vollständige Bearbeitungshistorie sehen, damit ich nachvollziehe, wie ein Vorgang bearbeitet wurde.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Vorgang SCH-2026-00101 mit einem Bearbeitungsschritt: Stage 1 am 03.11.2026 um 09:40 Berliner Zeit (UTC 08:40Z), Aktion „erfasst", Notiz „Meldung vollständig, Kostenvoranschlag der Werkstatt liegt vor." Wenn ich die Detailansicht aufrufe, dann sehe ich diesen Eintrag mit Stage-Nummer, Datum, Uhrzeit, Aktion und Notiz.
+  2. Gegeben ein Vorgang ohne Schadendatum oder Meldedatum, aber mit Bearbeitungsschritten. Wenn ich die Detailansicht aufrufe, dann sehe ich die Bearbeitungshistorie trotzdem.
+  3. Gegeben ein Bearbeitungsschritt ohne Notiz. Wenn ich die Detailansicht aufrufe, dann sehe ich den Eintrag, aber kein „undefined".
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/ui/src/index.ts packages/ui/src/detail.test.ts packages/ui/requirements.md
+- **Verifiziert:** 2026-11-27, Tests grün (4/4). Eigene Gegenprobe mit Sommerzeit (Juli: 10:40), Zeitumstellung (März), leerer und fehlender Notiz, Akte ohne Schaden-/Meldedatum: Historie erscheint, Zeit korrekt in Berliner Zeit, kein 'undefined'. 09:40 Berliner Zeit entspricht 08:40Z, wie im Kriterium verlangt. Der frühere Blocker ist behoben. Lücke: Die Auslegungsnotiz in requirements.md ist missverständlich formuliert, aber ohne Folgen für das Ergebnis.
+
+> **Auslegungsentscheidung:** Uhrzeiten werden in deutsche Zeit (Europe/Berlin) konvertiert wie Daten in T5-REQ-002. Die Musterakte zeigt UTC (08:40Z), was in Berlin-Zeit 09:40 ist (November = UTC+1). Tests müssen für deutsche Zeit neu geschrieben werden.
+
 ## Offene Fragen an die Fachperson
 
 - 

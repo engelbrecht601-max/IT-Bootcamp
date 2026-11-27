@@ -53,6 +53,26 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-002 grün (5 Tests); pnpm conformance 3 grün. Gegenprobe mit abgewandelter Grenzfall-Akte: Selbstbehalt 300 gibt 2.700, Prellung gibt 250 (500-250), Deckung gedeckt oder unbekannte Verletzung gibt Fehler, ohne Selbstbehalt 3.000; Betrag und Rechenweg folgen der Eingabe. Lücken: Tabelle enthält den Eintrag 'Schädigung durch Sturz' mit 3.000 €, der im Interview nicht genannt wurde (sollte laut Fachperson 'nicht in Tabelle' sein, spätere Anforderung). Der Test mit anderer Verletzung prüft den Betrag nicht, nur dass einer da ist und vorläufig gesetzt ist.
 
+### T3-REQ-003: Nichtdeckung – keine Bewertung
+
+- **User Story:** Als Sachbearbeiter:in möchte ich Fälle ohne Deckung nicht bewerten, damit nicht unnötig Zeit verschwendet wird.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Sachschaden mit Kostenvoranschlag 8.900 €, Deckung „nicht gedeckt", wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 0 € und die Berechnung ist „Keine Bewertung mangels Deckung.".
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage3/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-003 gruen (5 Tests), pnpm conformance 3 gruen. Gegenprobe mit Musterakte Ablehnungskandidat: Entscheidung 'nicht gedeckt' gibt 0 EUR und 'Keine Bewertung mangels Deckung.' auch bei anderem oder fehlendem Kostenvoranschlag; mit 'gedeckt' wird normal bewertet (8.650). Ein Trace-Eintrag, naechste Stage gesetzt. Luecke: Der Text der Berechnung ist erwartungsgemaess fest, der Test prueft Betrag und Text exakt.
+
+### T3-REQ-004: Verdienstausfall bei Personenschaden – mit Nachweis
+
+- **User Story:** Als Sachbearbeiter:in möchte ich Verdienstausfälle bei Personenschaden berücksichtigen, damit die Schadenhöhe vollständig berechnet wird.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Personenschaden mit gebrochenen Handgelenk, Verdienstausfall mit Nachweis 500 €, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 3.250 € (3.000 € + 500 € − 250 €) und die Berechnung ist dokumentiert.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage3/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-004 gruen (5 Tests), pnpm conformance 3 gruen. Gegenprobe mit abgewandelten Akten: Verdienstausfall 800 -> 3.550; ohne Nachweis oder ohne Verdienstausfall -> 2.750; Selbstbehalt 100 -> 3.400; Prellung -> 750; unbekannte Verletzung -> Fehler. Betraege kommen aus der Akte, Berechnung wird mitgeschrieben. Luecke: Der fuenfte Test (Prellung, Titel nennt 650) prueft den Betrag nicht, nur dass einer vorhanden ist; das Kriterium selbst ist durch Test 1 und 2 exakt abgedeckt. Die Verletzungstabelle (3.000 EUR Handgelenk) ist fest im Code, gehoert aber zu T3-REQ-002.
+
 ## Offene Fragen an die Fachperson
 
 - 

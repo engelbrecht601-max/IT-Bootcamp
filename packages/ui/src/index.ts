@@ -20,6 +20,31 @@ function formatDateToGermanFormat(dateString: string): string {
   return `${day}.${month}.${year}`;
 }
 
+function formatDateTimeToGerman(dateString: string): { date: string; time: string } {
+  // T5-REQ-004: Convert to German time (Europe/Berlin) and format with time
+  const date = new Date(dateString);
+  const berlinFormatter = new Intl.DateTimeFormat('de-DE', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Europe/Berlin'
+  });
+
+  const parts = berlinFormatter.formatToParts(date);
+  const day = parts.find(p => p.type === 'day')?.value || '01';
+  const month = parts.find(p => p.type === 'month')?.value || '01';
+  const year = parts.find(p => p.type === 'year')?.value || '0000';
+  const hour = parts.find(p => p.type === 'hour')?.value || '00';
+  const minute = parts.find(p => p.type === 'minute')?.value || '00';
+
+  return {
+    date: `${day}.${month}.${year}`,
+    time: `${hour}:${minute}`
+  };
+}
+
 /**
  * Task 5: Oberfläche. Zeigt eine Schadenakte in jedem Zustand an, vom Mock-Server gespeist.
  * Das UI-Framework ist noch nicht entschieden; dieses Gerüst ist framework-neutral.
@@ -43,18 +68,57 @@ export function run(claim: Claim): string {
   }
 
   // T5-REQ-002: Format dates for detail view
+  // T5-REQ-003: Highlight rejection reason in detail view
+  let detailHeaderStyle = '';
+  let rejectionDisplay = '';
+
+  if (claim.stage2?.coverageDecision === 'nicht gedeckt') {
+    detailHeaderStyle = 'background-color: red; color: white; padding: 10px;';
+    rejectionDisplay = `
+      <div style="${detailHeaderStyle}">
+        <strong>Ablehnung:</strong> ${claim.stage2.reasoning}
+      </div>
+    `;
+  }
+
   let detailSection = '';
-  if (claim.stage1?.incidentDate || claim.stage1?.reportedAt) {
+  if (claim.stage1?.incidentDate || claim.stage1?.reportedAt || (claim.trace && claim.trace.length > 0)) {
     const incidentDate = claim.stage1?.incidentDate ? formatDateToGermanFormat(claim.stage1.incidentDate) : 'N/A';
     const reportedDate = claim.stage1?.reportedAt ? formatDateToGermanFormat(claim.stage1.reportedAt) : 'N/A';
-    detailSection = `
-      <h2>Details</h2>
+
+    // T5-REQ-004: Build trace/history section
+    let traceHtml = '';
+    if (claim.trace && claim.trace.length > 0) {
+      const traceEntries = claim.trace.map(entry => {
+        const { date, time } = formatDateTimeToGerman(entry.at);
+        const note = entry.note || '';
+        return `<li>Stage ${entry.stage}, ${date} ${time}, ${entry.action}: ${note}</li>`;
+      }).join('');
+      traceHtml = `
+      <h3>Bearbeitungshistorie</h3>
+      <ul>
+        ${traceEntries}
+      </ul>
+      `;
+    }
+
+    let datesHtml = '';
+    if (claim.stage1?.incidentDate || claim.stage1?.reportedAt) {
+      datesHtml = `
       <dl>
         <dt>Schadendatum</dt>
         <dd>${incidentDate}</dd>
         <dt>Meldedatum</dt>
         <dd>${reportedDate}</dd>
       </dl>
+      `;
+    }
+
+    detailSection = `
+      <h2>Details</h2>
+      ${rejectionDisplay}
+      ${datesHtml}
+      ${traceHtml}
     `;
   }
 
