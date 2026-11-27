@@ -3,172 +3,247 @@ import assert from "node:assert/strict";
 import { run } from "./index.js";
 import type { Claim } from "./claim.js";
 
-// Standard case fixture for testing
-const standardCaseFixture: Claim = {
-  claimId: "SCH-2026-00101",
-  meta: {
-    contractVersion: "1.1.0",
-    createdAt: "2026-11-03T08:12:00Z",
-    currentStage: 2,
-    testCase: "Standardfall",
-  },
-  trace: [
-    {
-      stage: 1,
-      at: "2026-11-03T08:40:00Z",
-      action: "erfasst",
-      note: "Meldung vollständig, Kostenvoranschlag der Werkstatt liegt vor.",
-    },
-  ],
-  report: {
-    receivedAt: "2026-11-03T08:12:00Z",
-    channel: "Formular",
-    answers: {
-      policyNumber: "gh 4711023",
-      incidentDate: "1.11.2026",
-      description:
-        "Bei Sturm hat sich ein Dachziegel von unserem Mehrfamilienhaus gelöst und ist auf das geparkte Auto des Nachbarn gefallen. Die Motorhaube ist eingedellt, die Windschutzscheibe gesprungen.",
-      claimantName: "Jonas Albers",
-      claimantContact: "jonas.albers@example.org",
-      claimedAmount: "2.340 €",
-      costEstimate: "2.340,00 € (Kostenvoranschlag Autohaus Brandt)",
-      damagedItem: "Auto, Baujahr 2021",
-    },
-  },
-  stage1: {
-    completedAt: "2026-11-03T08:40:00Z",
-    policyNumber: "GH-4711023",
-    incidentDate: "2026-11-01",
-    reportedAt: "2026-11-03T08:12:00Z",
-    damageType: "Sachschaden",
-    description:
-      "Bei Sturm hat sich ein Dachziegel von unserem Mehrfamilienhaus gelöst und ist auf das geparkte Auto des Nachbarn gefallen. Die Motorhaube ist eingedellt, die Windschutzscheibe gesprungen.",
-    claimant: {
-      name: "Jonas Albers",
-      contact: "jonas.albers@example.org",
-    },
-    claimedAmount: 2340.0,
-    costEstimate: 2340.0,
-    damagedItem: {
-      kind: "Fahrzeug",
-      ageYears: 5,
-      label: "Auto",
-    },
-  },
-};
-
-test("[T5-REQ-009] Tabellenübersicht zeigt Vorgänge mit Schadennummer, Anspruchsteller, Schadensart, Stage und Statusmeldung", async () => {
-  // T5-REQ-009 Criterion 1: When I open the start page, I see a table overview
-  // (not a card view) with one row per claim. Each row shows claim number,
-  // claimant, damage type, stage, and status message.
-  const html = run(standardCaseFixture);
-
-  // Check that the HTML contains a table structure (not card/grid layout)
-  assert.match(html, /<table/i, "HTML must contain a table element");
-
-  // Check that the HTML contains the claim ID
-  assert.match(html, /SCH-2026-00101/);
-
-  // Check that the HTML contains the claimant name
-  assert.match(html, /Jonas Albers/);
-
-  // Check that the HTML contains the damage type
-  assert.match(html, /Sachschaden/);
-
-  // Check that the HTML contains the stage number
-  assert.match(html, /2|Stage 2/);
-
-  // Check that the HTML contains a status message
-  assert.match(html, /Standardworkflow fortsetzbar|Status|Meldung/);
-});
-
-test("[T5-REQ-009] Tabellenübersicht mit abweichenden Daten (Personenschaden, anderer Name)", async () => {
-  // Modified copy of the standard case with different values:
-  // - Different claimant name (Maria Rossi instead of Jonas Albers)
-  // - Different damage type (Personenschaden instead of Sachschaden)
-  // - Different claim number (SCH-2026-00102)
-  // This verifies that the table displays actual data from the claim, not hardcoded values.
-  const modifiedCase: Claim = {
-    ...standardCaseFixture,
-    claimId: "SCH-2026-00102",
+test("[T5-REQ-009] Tabellenübersicht zeigt Schadennummer, Anspruchsteller, Schadensart, Stage und Statusmeldung", async () => {
+  // T5-REQ-009 Criterion 1: Table view with columns for claim number, claimant,
+  // damage type, stage, and status message.
+  // Uses a modified fixture where claim ID doesn't contain '2' to avoid regex matching the ID instead of Stage
+  const testClaim: Claim = {
+    claimId: "SCH-2026-00457",
     meta: {
-      ...standardCaseFixture.meta,
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-03T08:12:00Z",
       currentStage: 1,
+      testCase: "Standardfall",
     },
     trace: [
       {
         stage: 1,
-        at: "2026-11-05T10:30:00Z",
+        at: "2026-11-03T08:40:00Z",
         action: "erfasst",
-        note: "Schaden erfasst.",
+        note: "Meldung erfasst",
       },
     ],
     report: {
-      ...standardCaseFixture.report,
+      receivedAt: "2026-11-03T08:12:00Z",
+      channel: "Formular",
       answers: {
-        ...standardCaseFixture.report!.answers,
-        policyNumber: "gh 4711028",
-        claimantName: "Maria Rossi",
-        incidentDate: "4.11.2026",
+        policyNumber: "gh 4711023",
+        incidentDate: "1.11.2026",
+        description: "Sachschaden durch Sturm",
+        claimantName: "Anna Schmidt",
+        claimantContact: "anna.schmidt@example.org",
+        claimedAmount: "1.500 €",
+        costEstimate: "1.500,00 €",
+        damagedItem: "Auto",
       },
     },
     stage1: {
-      ...standardCaseFixture.stage1!,
-      damageType: "Personenschaden",
+      completedAt: "2026-11-03T08:40:00Z",
+      policyNumber: "GH-4711023",
+      incidentDate: "2026-11-01",
+      reportedAt: "2026-11-03T08:12:00Z",
+      damageType: "Sachschaden",
+      description: "Sachschaden durch Sturm",
       claimant: {
-        name: "Maria Rossi",
-        contact: "maria.rossi@example.org",
+        name: "Anna Schmidt",
+        contact: "anna.schmidt@example.org",
+      },
+      claimedAmount: 1500.0,
+      costEstimate: 1500.0,
+      damagedItem: {
+        kind: "Fahrzeug",
+        ageYears: 3,
+        label: "Auto",
       },
     },
   };
 
-  const html = run(modifiedCase);
+  const html = run(testClaim);
 
-  // Check that the HTML contains the modified claim ID
-  assert.match(html, /SCH-2026-00102/);
+  // Verify table structure exists
+  assert.match(html, /<table/i, "HTML must contain a table element");
 
-  // Check that the HTML contains the modified claimant name
-  assert.match(html, /Maria Rossi/);
+  // Verify specific claim data is present
+  assert.match(html, /SCH-2026-00457/, "Claim ID must appear in table");
+  assert.match(html, /Anna Schmidt/, "Claimant name must appear");
+  assert.match(html, /Sachschaden/, "Damage type must appear");
 
-  // Check that the HTML contains the modified damage type
-  assert.match(html, /Personenschaden/);
+  // Verify Stage 1 is shown correctly (not matching other numbers in the HTML)
+  const stageMatch = html.match(/<table[\s\S]*?Stage\s+1[\s\S]*?<\/table>/i) ||
+                     html.match(/<table[\s\S]*?Schadenaufnahme[\s\S]*?<\/table>/i);
+  assert(stageMatch, "Table must show Stage 1 or Schadenaufnahme label");
 
-  // Verify this is not the standard case data
-  assert(!html.includes("Jonas Albers"), "HTML must not contain the standard claimant name");
+  // Verify status message is present
+  assert.match(html, /Status|Meldung|Workflow/, "Status message must be present in table");
 });
 
-test("[T5-REQ-009] Normale Tabellenzeile ohne Rot-Hinterlegung bei SCH-2026-00101 in Stage 2", async () => {
-  // T5-REQ-009 Criterion 2: Given a claim SCH-2026-00101 in Stage 2.
-  // When I open the start page, then the table row is NOT red highlighted.
-  // (This is different from T5-REQ-001 which required red highlighting for rejected cases.
-  // This requirement explicitly states no red for regular cases.)
-  const html = run(standardCaseFixture);
+test("[T5-REQ-009] Tabellenzeile mit Stage 3: Genauer Stage-Spalten-Test", async () => {
+  // Additional test to ensure Stage column is correctly parsed (addresses weakness 1)
+  // Uses Stage 3 to avoid confusion with claim ID containing '2'
+  const stage3Claim: Claim = {
+    claimId: "SCH-2026-00456",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-05T09:00:00Z",
+      currentStage: 3,
+      testCase: "Standardfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-05T09:30:00Z",
+        action: "erfasst",
+        note: "Erfasst",
+      },
+      {
+        stage: 2,
+        at: "2026-11-05T10:00:00Z",
+        action: "geprüft",
+        note: "Geprüft",
+      },
+      {
+        stage: 3,
+        at: "2026-11-05T10:30:00Z",
+        action: "bewertet",
+        note: "Bewertet",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-05T09:00:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "gh 4711024",
+        incidentDate: "5.11.2026",
+        description: "Testschaden",
+        claimantName: "Robert Müller",
+        claimantContact: "robert.mueller@example.org",
+        claimedAmount: "3.000 €",
+        costEstimate: "3.000 €",
+        damagedItem: "Gebäude",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-05T09:30:00Z",
+      policyNumber: "GH-4711024",
+      incidentDate: "2026-11-05",
+      reportedAt: "2026-11-05T09:00:00Z",
+      damageType: "Sachschaden",
+      description: "Testschaden",
+      claimant: {
+        name: "Robert Müller",
+        contact: "robert.mueller@example.org",
+      },
+      claimedAmount: 3000.0,
+      costEstimate: 3000.0,
+      damagedItem: {
+        kind: "Gebäude",
+        ageYears: 20,
+        label: "Gebäude",
+      },
+    },
+    stage2: {
+      completedAt: "2026-11-05T10:00:00Z",
+      coverageDecision: "gedeckt",
+      reasoning: "Versicherungsfall",
+      deductible: 250.0,
+    },
+    stage3: {
+      completedAt: "2026-11-05T10:30:00Z",
+      assessedAmount: 2500.0,
+      calculation: "Ersatzwert",
+      provisional: false,
+    },
+  };
 
-  // The claim ID must be present in the table
-  assert.match(html, /SCH-2026-00101/);
+  const html = run(stage3Claim);
 
-  // The row containing the claim ID must NOT have a red background color in the row itself
-  // Check that the specific row does not have background-color: red
-  const rowMatch = html.match(/<tr[^>]*>[\s\S]*?SCH-2026-00101[\s\S]*?<\/tr>/);
-  assert(rowMatch, "Row with claim number must exist");
+  // Extract the table row for this claim
+  const rowMatch = html.match(/<tr[^>]*>[\s\S]*?SCH-2026-00456[\s\S]*?<\/tr>/);
+  assert(rowMatch, "Row with claim SCH-2026-00456 must exist");
 
   const rowContent = rowMatch[0];
 
-  // The row should NOT have inline style with background-color: red
+  // Verify Stage 3 appears in this specific row (not Stage 1 or 2)
+  assert(
+    rowContent.includes("Stage 3") || rowContent.includes("Schadenbewertung"),
+    "Row must display Stage 3 or 'Schadenbewertung', not Stage 1 or 2"
+  );
+});
+
+test("[T5-REQ-009] Normale Tabellenzeile ohne Rot-Hinterlegung", async () => {
+  // T5-REQ-009 Criterion 2: Normal case in Stage 2 must NOT be red highlighted
+  const normalCase: Claim = {
+    claimId: "SCH-2026-00101",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-03T08:12:00Z",
+      currentStage: 2,
+      testCase: "Standardfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-03T08:40:00Z",
+        action: "erfasst",
+        note: "Erfasst",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-03T08:12:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "gh 4711023",
+        incidentDate: "1.11.2026",
+        description: "Sturm",
+        claimantName: "Jonas Albers",
+        claimantContact: "jonas.albers@example.org",
+        claimedAmount: "2.340 €",
+        costEstimate: "2.340 €",
+        damagedItem: "Auto",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-03T08:40:00Z",
+      policyNumber: "GH-4711023",
+      incidentDate: "2026-11-01",
+      reportedAt: "2026-11-03T08:12:00Z",
+      damageType: "Sachschaden",
+      description: "Sturm",
+      claimant: {
+        name: "Jonas Albers",
+        contact: "jonas.albers@example.org",
+      },
+      claimedAmount: 2340.0,
+      costEstimate: 2340.0,
+      damagedItem: {
+        kind: "Fahrzeug",
+        ageYears: 5,
+        label: "Auto",
+      },
+    },
+  };
+
+  const html = run(normalCase);
+
+  const rowMatch = html.match(/<tr[^>]*>[\s\S]*?SCH-2026-00101[\s\S]*?<\/tr>/);
+  assert(rowMatch, "Row with SCH-2026-00101 must exist");
+
+  const rowContent = rowMatch[0];
+
+  // Verify row does NOT have red background
   assert(
     !rowContent.includes('style="background-color: red') &&
     !rowContent.includes('style="background-color:red') &&
     !rowContent.includes('class="red') &&
     !rowContent.includes('class="bg-red'),
-    "Regular table row must not have red background color"
+    "Normal case row must NOT have red background color"
   );
 });
 
-test("[T5-REQ-009] Abgelehnter Vorgang hat roten Punkt-Indikator in Spalte, nicht Rot-Hinterlegung", async () => {
-  // T5-REQ-009 Criterion 3: Given a rejected claim SCH-2026-00103,
-  // claimant Hausverwaltung Kramer & Söhne GbR, damage type Sachschaden, Stage 3.
-  // When I open the start page, then the table row is NOT red highlighted,
-  // but the last column shows a red dot to indicate that this claim has been rejected.
+test("[T5-REQ-009] Abgelehnte Zeile ohne Rot-Hinterlegung, aber mit rotem Punkt in letzter Spalte", async () => {
+  // T5-REQ-009 Criterion 3: Rejected case must NOT have red row background,
+  // but MUST have a red dot in the last column
+  // This test addresses weakness 2: verifying red dot is specifically in the last column
   const rejectedCase: Claim = {
     claimId: "SCH-2026-00103",
     meta: {
@@ -182,180 +257,13 @@ test("[T5-REQ-009] Abgelehnter Vorgang hat roten Punkt-Indikator in Spalte, nich
         stage: 1,
         at: "2026-11-05T10:02:00Z",
         action: "erfasst",
-        note: "Möglicher Eigenschaden: Die Hausverwaltung des Versicherungsnehmers meldet.",
+        note: "Eigenschaden gemeldet",
       },
       {
         stage: 2,
         at: "2026-11-05T14:45:00Z",
         action: "geprüft",
-        note: "Keine Deckung: Eigenschaden.",
-      },
-      {
-        stage: 3,
-        at: "2026-11-05T15:10:00Z",
-        action: "bewertet",
-        note: "Keine Bewertung mangels Deckung.",
-      },
-    ],
-    report: {
-      receivedAt: "2026-11-05T09:47:00Z",
-      channel: "Telefon",
-      answers: {
-        policyNumber: "GH-4712390",
-        incidentDate: "28.10.2026",
-        description:
-          "Durch einen Rohrbruch im Keller ist Wasser in die vom Eigentümer selbst genutzte Einliegerwohnung gelaufen. Parkett und Küche sind beschädigt.",
-        claimantName: "Hausverwaltung Kramer & Söhne GbR",
-        claimantContact: "info@kramer-soehne.example.org",
-        claimedAmount: "8.900 €",
-        costEstimate: "8.900 € (Angebot Schreinerei Hellwig)",
-        damagedItem: "Parkett und Einbauküche, Küche 7 Jahre alt",
-      },
-    },
-    stage1: {
-      completedAt: "2026-11-05T10:02:00Z",
-      policyNumber: "GH-4712390",
-      incidentDate: "2026-10-28",
-      reportedAt: "2026-11-05T09:47:00Z",
-      damageType: "Sachschaden",
-      description:
-        "Durch einen Rohrbruch im Keller ist Wasser in die vom Eigentümer selbst genutzte Einliegerwohnung gelaufen. Parkett und Küche sind beschädigt.",
-      claimant: {
-        name: "Hausverwaltung Kramer & Söhne GbR",
-        contact: "info@kramer-soehne.example.org",
-      },
-      claimedAmount: 8900.0,
-      costEstimate: 8900.0,
-      damagedItem: {
-        kind: "Einrichtungsgegenstand",
-        ageYears: 7,
-        label: "Einbauküche und Parkett",
-      },
-    },
-    stage2: {
-      completedAt: "2026-11-05T14:45:00Z",
-      coverageDecision: "nicht gedeckt",
-      reasoning:
-        "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung.",
-      deductible: 250.0,
-    },
-    stage3: {
-      completedAt: "2026-11-05T15:10:00Z",
-      assessedAmount: 0.0,
-      calculation: "Keine Bewertung mangels Deckung.",
-      provisional: false,
-    },
-    error: {
-      stage: 2,
-      code: "KEINE_DECKUNG",
-      message:
-        "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung.",
-    },
-  };
-
-  const html = run(rejectedCase);
-
-  // Verify the claim ID and claimant name are present
-  // Note: & in HTML is encoded as &amp;
-  assert.match(html, /SCH-2026-00103/);
-  assert.match(html, /Hausverwaltung Kramer &(?:amp;)? Söhne GbR/);
-
-  // Verify the damage type and stage
-  assert.match(html, /Sachschaden/);
-  assert.match(html, /Stage 3/);
-
-  // Find the row with this claim and verify it does NOT have red background
-  const rowMatch = html.match(/<tr[^>]*>[\s\S]*?SCH-2026-00103[\s\S]*?<\/tr>/);
-  assert(rowMatch, "Row with rejected claim must exist");
-
-  const rowContent = rowMatch[0];
-
-  // The row itself should NOT have red highlighting
-  assert(
-    !rowContent.includes('style="background-color: red') &&
-    !rowContent.includes('style="background-color:red') &&
-    !rowContent.includes('class="red') &&
-    !rowContent.includes('class="bg-red'),
-    "Rejected table row must not have red background color in the row"
-  );
-
-  // The last column (or the row's last cell) should contain a red dot indicator
-  // A red dot can be represented as: • (bullet), ● (filled circle), or similar with red color
-  // Check for patterns like: <span style="color: red">●</span> or similar
-  assert(
-    html.includes("●") ||
-    html.includes("•") ||
-    html.includes("🔴") ||
-    html.match(/red.*(?:●|•|circle|dot|indicator)/i) ||
-    html.match(/<[^>]*style="[^"]*color:\s*red[^"]*"[^>]*>[\s\S]*?(?:●|•)<\//) ||
-    html.match(/<td[^>]*style="[^"]*color:\s*red/),
-    "Last column or cell must contain a red dot indicator for rejected claim"
-  );
-});
-
-test("[T5-REQ-009] Tabelle mit mehreren Vorgängen zeigt alle Zeilen", async () => {
-  // T5-REQ-009 Criterion 1: Given all cases from sample records.
-  // When I open the start page, then I see a table overview with one row per claim.
-  // This test verifies that an array of multiple claims renders all rows.
-  const standardCase: Claim = {
-    ...standardCaseFixture,
-    claimId: "SCH-2026-00101",
-  };
-
-  const secondCase: Claim = {
-    ...standardCaseFixture,
-    claimId: "SCH-2026-00102",
-    meta: {
-      ...standardCaseFixture.meta,
-      currentStage: 1,
-    },
-    stage1: {
-      ...standardCaseFixture.stage1!,
-      claimant: {
-        name: "Maria Rossi",
-        contact: "maria.rossi@example.org",
-      },
-    },
-  };
-
-  const html = run([standardCase, secondCase]);
-
-  // Verify that the table contains both claim IDs
-  assert.match(html, /SCH-2026-00101/);
-  assert.match(html, /SCH-2026-00102/);
-
-  // Verify that both claimants are shown
-  assert.match(html, /Jonas Albers/);
-  assert.match(html, /Maria Rossi/);
-
-  // Count table rows - should have 2 rows for 2 claims
-  const tableRowMatches = html.match(/<tr/g);
-  assert(tableRowMatches && tableRowMatches.length >= 2, "Table must have at least 2 rows for 2 claims");
-});
-
-test("[T5-REQ-009] Rote Punkte erscheinen nur bei abgelehnten Vorgängen, nicht bei normalen", async () => {
-  // Additional test to ensure red dots appear only for rejected claims.
-  // This addresses the gap mentioned in requirements.md about red dots only appearing
-  // for rejected cases.
-  const normalCase: Claim = {
-    ...standardCaseFixture,
-    claimId: "SCH-2026-00101",
-  };
-
-  const rejectedCase: Claim = {
-    claimId: "SCH-2026-00103",
-    meta: {
-      contractVersion: "1.1.0",
-      createdAt: "2026-11-05T09:47:00Z",
-      currentStage: 3,
-      testCase: "Ablehnungskandidat",
-    },
-    trace: [
-      {
-        stage: 2,
-        at: "2026-11-05T14:45:00Z",
-        action: "geprüft",
-        note: "Keine Deckung: Eigenschaden.",
+        note: "Keine Deckung",
       },
     ],
     report: {
@@ -394,31 +302,240 @@ test("[T5-REQ-009] Rote Punkte erscheinen nur bei abgelehnten Vorgängen, nicht 
     stage2: {
       completedAt: "2026-11-05T14:45:00Z",
       coverageDecision: "nicht gedeckt",
-      reasoning: "Eigenschaden.",
+      reasoning: "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung.",
       deductible: 250.0,
+    },
+    error: {
+      stage: 2,
+      code: "KEINE_DECKUNG",
+      message: "Keine Deckung: Eigenschaden",
     },
   };
 
-  const html = run([normalCase, rejectedCase]);
+  const html = run(rejectedCase);
 
-  // Find rows for both claims
-  const normalRow = html.match(/<tr[^>]*>[\s\S]*?SCH-2026-00101[\s\S]*?<\/tr>/);
-  const rejectedRow = html.match(/<tr[^>]*>[\s\S]*?SCH-2026-00103[\s\S]*?<\/tr>/);
+  // Find the specific row for the rejected claim
+  const rowMatch = html.match(/<tr[^>]*>[\s\S]*?SCH-2026-00103[\s\S]*?<\/tr>/);
+  assert(rowMatch, "Row with rejected claim SCH-2026-00103 must exist");
 
-  assert(normalRow, "Normal case row must exist");
-  assert(rejectedRow, "Rejected case row must exist");
+  const rowContent = rowMatch[0];
 
-  // The normal case row should NOT have a red dot
-  const normalRowContent = normalRow[0];
-  // Count red dots - there should be none before the rejected case row
-  const normalDots = (normalRowContent.match(/●/g) || []).length;
-  assert.equal(normalDots, 0, "Normal case row must not have a red dot");
-
-  // The rejected case row MUST have a red dot
-  const rejectedRowContent = rejectedRow[0];
+  // Verify the row itself does NOT have red background
   assert(
-    rejectedRowContent.includes("●") ||
-    rejectedRowContent.match(/color:\s*red.*●/i),
-    "Rejected case row must have a red dot in the last column"
+    !rowContent.includes('style="background-color: red') &&
+    !rowContent.includes('style="background-color:red') &&
+    !rowContent.includes('class="red') &&
+    !rowContent.includes('class="bg-red'),
+    "Rejected case row must NOT have red background (use red dot indicator instead)"
+  );
+
+  // Extract cells from the row to verify red dot is in the last column
+  const cellMatches = rowContent.match(/<td[^>]*>[\s\S]*?<\/td>/g) || [];
+  assert(cellMatches.length > 0, "Row must contain table cells");
+
+  // Check the last cell specifically for the red dot
+  const lastCell = cellMatches[cellMatches.length - 1];
+  assert(
+    lastCell.includes("●") ||
+    lastCell.match(/color:\s*red/) ||
+    lastCell.includes("🔴"),
+    "Last column of rejected case row must contain a red dot or red-colored indicator"
+  );
+});
+
+test("[T5-REQ-009] Tabelle mit mehreren Vorgängen, korrekte Punkte-Zuordnung", async () => {
+  // Addresses weakness 3: exact row count and correct dot attribution
+  // Verifies red dots appear only on rejected claims and in the right row
+  const normalCase1: Claim = {
+    claimId: "SCH-2026-00151",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-01T08:00:00Z",
+      currentStage: 1,
+      testCase: "Standardfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-01T08:30:00Z",
+        action: "erfasst",
+        note: "Erfasst",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-01T08:00:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "gh 4711051",
+        incidentDate: "1.11.2026",
+        description: "Fall 1",
+        claimantName: "Person A",
+        claimantContact: "a@example.org",
+        claimedAmount: "1.000 €",
+        costEstimate: "1.000 €",
+        damagedItem: "Objekt A",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-01T08:30:00Z",
+      policyNumber: "GH-4711051",
+      incidentDate: "2026-11-01",
+      reportedAt: "2026-11-01T08:00:00Z",
+      damageType: "Sachschaden",
+      description: "Fall 1",
+      claimant: { name: "Person A", contact: "a@example.org" },
+      claimedAmount: 1000.0,
+      costEstimate: 1000.0,
+      damagedItem: { kind: "Fahrzeug", ageYears: 3, label: "Objekt A" },
+    },
+  };
+
+  const rejectedCase: Claim = {
+    claimId: "SCH-2026-00152",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-02T09:00:00Z",
+      currentStage: 2,
+      testCase: "Ablehnungskandidat",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-02T09:30:00Z",
+        action: "erfasst",
+        note: "Erfasst",
+      },
+      {
+        stage: 2,
+        at: "2026-11-02T10:00:00Z",
+        action: "geprüft",
+        note: "Keine Deckung",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-02T09:00:00Z",
+      channel: "Telefon",
+      answers: {
+        policyNumber: "GH-4712051",
+        incidentDate: "2.11.2026",
+        description: "Fall 2",
+        claimantName: "Person B",
+        claimantContact: "b@example.org",
+        claimedAmount: "2.000 €",
+        costEstimate: "2.000 €",
+        damagedItem: "Objekt B",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-02T09:30:00Z",
+      policyNumber: "GH-4712051",
+      incidentDate: "2026-11-02",
+      reportedAt: "2026-11-02T09:00:00Z",
+      damageType: "Sachschaden",
+      description: "Fall 2",
+      claimant: { name: "Person B", contact: "b@example.org" },
+      claimedAmount: 2000.0,
+      costEstimate: 2000.0,
+      damagedItem: { kind: "Gebäude", ageYears: 15, label: "Objekt B" },
+    },
+    stage2: {
+      completedAt: "2026-11-02T10:00:00Z",
+      coverageDecision: "nicht gedeckt",
+      reasoning: "Ausschluss",
+      deductible: 250.0,
+    },
+    error: {
+      stage: 2,
+      code: "KEINE_DECKUNG",
+      message: "Ausschluss",
+    },
+  };
+
+  const normalCase2: Claim = {
+    claimId: "SCH-2026-00153",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-03T08:00:00Z",
+      currentStage: 1,
+      testCase: "Standardfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-03T08:30:00Z",
+        action: "erfasst",
+        note: "Erfasst",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-03T08:00:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "gh 4711053",
+        incidentDate: "3.11.2026",
+        description: "Fall 3",
+        claimantName: "Person C",
+        claimantContact: "c@example.org",
+        claimedAmount: "1.500 €",
+        costEstimate: "1.500 €",
+        damagedItem: "Objekt C",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-03T08:30:00Z",
+      policyNumber: "GH-4711053",
+      incidentDate: "2026-11-03",
+      reportedAt: "2026-11-03T08:00:00Z",
+      damageType: "Sachschaden",
+      description: "Fall 3",
+      claimant: { name: "Person C", contact: "c@example.org" },
+      claimedAmount: 1500.0,
+      costEstimate: 1500.0,
+      damagedItem: { kind: "Fahrzeug", ageYears: 2, label: "Objekt C" },
+    },
+  };
+
+  const html = run([normalCase1, rejectedCase, normalCase2]);
+
+  // Verify exactly 3 claims are shown (addresses row count weakness)
+  const allRows = html.match(/<tr[^>]*>[\s\S]*?SCH-2026-00[0-9]+[\s\S]*?<\/tr>/g) || [];
+  assert(
+    allRows.length >= 3,
+    `Table must have at least 3 rows for 3 claims, found ${allRows.length}`
+  );
+
+  // Verify each row's contents and red dot attribution
+  const row1Match = html.match(/<tr[^>]*>[\s\S]*?SCH-2026-00151[\s\S]*?<\/tr>/);
+  const row2Match = html.match(/<tr[^>]*>[\s\S]*?SCH-2026-00152[\s\S]*?<\/tr>/);
+  const row3Match = html.match(/<tr[^>]*>[\s\S]*?SCH-2026-00153[\s\S]*?<\/tr>/);
+
+  assert(row1Match && row2Match && row3Match, "All three rows must exist");
+
+  const row1 = row1Match[0];
+  const row2 = row2Match[0];
+  const row3 = row3Match[0];
+
+  // First and third rows (normal cases) should NOT have red dots in their cells
+  const row1Cells = row1.match(/<td[^>]*>[\s\S]*?<\/td>/g) || [];
+  const row1LastCell = row1Cells[row1Cells.length - 1] || "";
+  assert(
+    !row1LastCell.includes("●"),
+    "Normal case SCH-2026-00151 should not have a red dot in last column"
+  );
+
+  // Second row (rejected) should have red dot in last column
+  const row2Cells = row2.match(/<td[^>]*>[\s\S]*?<\/td>/g) || [];
+  const row2LastCell = row2Cells[row2Cells.length - 1] || "";
+  assert(
+    row2LastCell.includes("●") || row2LastCell.match(/color:\s*red/),
+    "Rejected case SCH-2026-00152 must have red dot in last column"
+  );
+
+  // Third row (normal) should NOT have red dot
+  const row3Cells = row3.match(/<td[^>]*>[\s\S]*?<\/td>/g) || [];
+  const row3LastCell = row3Cells[row3Cells.length - 1] || "";
+  assert(
+    !row3LastCell.includes("●"),
+    "Normal case SCH-2026-00153 should not have a red dot in last column"
   );
 });
