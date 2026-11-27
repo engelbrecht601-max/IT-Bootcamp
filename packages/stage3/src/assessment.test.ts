@@ -1118,8 +1118,13 @@ test("[T3-REQ-008] Gegeben Sachschaden mit Gutachterbericht Reparaturkosten 5.20
   );
   assert.match(
     result.stage3?.calculation ?? "",
-    /[Gg]utachter|5\.200/,
-    "Berechnung sollte Gutachterbericht-Bezug und Reparaturkosten enthalten"
+    /Gutachterbericht/,
+    "Berechnung sollte das Wort 'Gutachterbericht' enthalten"
+  );
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    4950.0,
+    "Schadenhöhe sollte exakt 4.950 € sein"
   );
 });
 
@@ -1211,8 +1216,13 @@ test("[T3-REQ-008] Gegeben Sachschaden mit Totalschaden, wenn bewertet, dann ist
   );
   assert.match(
     result.stage3?.calculation ?? "",
-    /[Tt]otalschaden|18\.000/,
-    "Berechnung sollte Totalschaden-Bezeichnung und Betrag enthalten"
+    /Totalschaden/,
+    "Berechnung sollte das Wort 'Totalschaden' enthalten"
+  );
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    17750.0,
+    "Schadenhöhe sollte exakt 17.750 € sein"
   );
 });
 
@@ -1306,8 +1316,13 @@ test("[T3-REQ-008] Gegeben Sachschaden mit Reparaturkosten und Wertminderung, we
   );
   assert.match(
     result.stage3?.calculation ?? "",
-    /[Ww]ertminderung|500|7\.000/,
-    "Berechnung sollte Wertminderung-Bezeichnung und Beträge enthalten"
+    /mit Wertminderung/,
+    "Berechnung sollte die Phrase 'mit Wertminderung' enthalten"
+  );
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    7250.0,
+    "Schadenhöhe sollte exakt 7.250 € sein"
   );
 });
 
@@ -1337,5 +1352,105 @@ test("[T3-REQ-008] Gegeben Sachschaden mit Gutachterbericht mit abgewandelten We
     result.stage3?.assessedAmount,
     4150.0,
     "Schadenhöhe sollte 4.150 € betragen (4.000 € + 300 € − 150 €)"
+  );
+});
+
+test("[T3-REQ-008] Gegeben Gutachterbericht mit Reparaturkosten 3.800 € und Selbstbehalt 200 €, wenn bewertet, dann ist die Schadenhöhe 3.600 € und \"Gutachterbericht\" dokumentiert", () => {
+  const alternativeRepairInput: Claim = {
+    ...req008RepairInput,
+    stage1: {
+      ...req008RepairInput.stage1!,
+      costEstimate: 3800.0,
+      claimedAmount: 3800.0,
+    },
+    stage2: {
+      ...req008RepairInput.stage2!,
+      deductible: 200.0,
+    },
+    stage3: {
+      expertAssessment: {
+        repairCosts: 3800.0,
+      },
+    } as Record<string, unknown>,
+  };
+
+  const result = run(alternativeRepairInput);
+
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    3600.0,
+    "Schadenhöhe sollte 3.600 € betragen (3.800 € − 200 €)"
+  );
+  assert.match(
+    result.stage3?.calculation ?? "",
+    /Gutachterbericht/,
+    "Berechnung sollte das Wort 'Gutachterbericht' enthalten"
+  );
+});
+
+test("[T3-REQ-008] Gegeben Totalschaden mit Zeitwert 22.000 € und Selbstbehalt 500 €, wenn bewertet, dann ist die Schadenhöhe 21.500 € und \"Totalschaden\" dokumentiert", () => {
+  const alternativeTotalLossInput: Claim = {
+    ...req008TotalLossInput,
+    stage1: {
+      ...req008TotalLossInput.stage1!,
+      claimedAmount: 22000.0,
+    },
+    stage2: {
+      ...req008TotalLossInput.stage2!,
+      deductible: 500.0,
+    },
+    stage3: {
+      expertAssessment: {
+        isTotalLoss: true,
+        repairCosts: 22000.0,
+      },
+    } as Record<string, unknown>,
+  };
+
+  const result = run(alternativeTotalLossInput);
+
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    21500.0,
+    "Schadenhöhe sollte 21.500 € betragen (22.000 € − 500 €)"
+  );
+  assert.match(
+    result.stage3?.calculation ?? "",
+    /Totalschaden/,
+    "Berechnung sollte das Wort 'Totalschaden' enthalten"
+  );
+});
+
+test("[T3-REQ-008] Gegeben Gutachterbericht mit Reparatur 6.500 € und Wertminderung 400 €, Selbstbehalt 200 €, wenn bewertet, dann ist die Schadenhöhe 6.700 € und \"mit Wertminderung\" dokumentiert", () => {
+  const alternativeDevaluation2Input: Claim = {
+    ...req008DevaluationInput,
+    stage1: {
+      ...req008DevaluationInput.stage1!,
+      costEstimate: 6900.0,
+      claimedAmount: 6900.0,
+    },
+    stage2: {
+      ...req008DevaluationInput.stage2!,
+      deductible: 200.0,
+    },
+    stage3: {
+      expertAssessment: {
+        repairCosts: 6500.0,
+        devaluation: 400.0,
+      },
+    } as Record<string, unknown>,
+  };
+
+  const result = run(alternativeDevaluation2Input);
+
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    6700.0,
+    "Schadenhöhe sollte 6.700 € betragen (6.500 € + 400 € − 200 €)"
+  );
+  assert.match(
+    result.stage3?.calculation ?? "",
+    /mit Wertminderung/,
+    "Berechnung sollte die Phrase 'mit Wertminderung' enthalten"
   );
 });
