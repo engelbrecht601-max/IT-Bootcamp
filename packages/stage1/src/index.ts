@@ -14,7 +14,17 @@ export function run(claim: Claim): Claim {
   const answers = claim.report?.answers ?? {};
 
   const requiredFields = ["policyNumber", "claimantName", "incidentDate", "description", "damageType"];
-  const missingField = requiredFields.find(field => !answers[field]);
+
+  // Prüfe ob alle Pflichtangaben vorhanden und nicht nur Leerzeichen sind
+  const isValidValue = (value: unknown): boolean => {
+    if (!value) return false;
+    if (typeof value === "string") {
+      return value.trim().length > 0;
+    }
+    return true;
+  };
+
+  const missingField = requiredFields.find(field => !isValidValue(answers[field]));
 
   const now = new Date().toISOString();
 
@@ -38,13 +48,54 @@ export function run(claim: Claim): Claim {
     };
   }
 
+  // Prüfe auf Personenschaden-spezifische Anforderungen
+  const damageType = answers.damageType;
+  if (damageType === "Personenschaden" && !isValidValue(answers.injury)) {
+    return {
+      ...claim,
+      error: {
+        stage: 1,
+        code: "MISSING_INJURY_DETAILS",
+        message: "Bei Personenschaden ist die Art der Verletzung erforderlich.",
+      },
+      stage1: {
+        isComplete: false,
+      },
+      trace: [
+        ...claim.trace,
+        {
+          stage: 1,
+          at: now,
+          action: "abgebrochen",
+        },
+      ],
+    };
+  }
+
   // Hilfsfunktionen für die Transformation
   const normalizePolicyNumber = (input: string): string => {
     return input.replace(/\s+/g, "-").toUpperCase();
   };
 
   const parseDate = (input: string): string => {
-    // Format: "1.11.2026" → "2026-11-01"
+    // Erkenne ISO-Format (YYYY-MM-DD) und deutsches Format (DD.MM.YYYY)
+    const isoPattern = /^(\d{4})-(\d{2})-(\d{2})$/;
+    const germanPattern = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/;
+
+    const isoMatch = input.match(isoPattern);
+    if (isoMatch) {
+      return input; // Bereits ISO-Format
+    }
+
+    const germanMatch = input.match(germanPattern);
+    if (germanMatch) {
+      const day = germanMatch[1];
+      const month = germanMatch[2];
+      const year = germanMatch[3];
+      return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+    }
+
+    // Fallback: Versuche deutsches Format ohne Pads
     const [day, month, year] = input.split(".");
     return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
   };
@@ -58,14 +109,12 @@ export function run(claim: Claim): Claim {
 
   const getDamagedItemKind = (description: string): string => {
     const lower = description.toLowerCase();
-    if (lower.includes("auto") || lower.includes("fahrzeug") || lower.includes("auto,")) {
+    if (lower.includes("auto") || lower.includes("fahrzeug")) {
       return "Fahrzeug";
     } else if (lower.includes("haus") || lower.includes("gebäude") || lower.includes("dach")) {
-      return "Gebäude";
-    } else if (lower.includes("möbel") || lower.includes("küche") || lower.includes("parkett")) {
-      return "Möbel";
-    } else if (lower.includes("personen") || lower.includes("körper")) {
-      return "Person";
+      return "Gebäudeteil";
+    } else if (lower.includes("möbel") || lower.includes("küche") || lower.includes("parkett") || lower.includes("einrichtung")) {
+      return "Einrichtungsgegenstand";
     }
     return "Sonstiges";
   };
@@ -91,6 +140,15 @@ export function run(claim: Claim): Claim {
       }
     : undefined;
 
+  // Bestimme isComplete: true wenn alle Pflichtangaben + Schadensart-Details vorhanden
+  const isComplete =
+    isValidValue(answers.policyNumber) &&
+    isValidValue(answers.claimantName) &&
+    isValidValue(answers.incidentDate) &&
+    isValidValue(answers.description) &&
+    isValidValue(answers.damageType) &&
+    (damageType === "Sachschaden" || (damageType === "Personenschaden" && isValidValue(answers.injury)));
+
   return {
     ...claim,
     stage1: {
@@ -107,6 +165,8 @@ export function run(claim: Claim): Claim {
       ...(claimedAmount !== undefined && { claimedAmount }),
       ...(costEstimate !== undefined && { costEstimate }),
       ...(damagedItem && { damagedItem }),
+      ...(answers.injury && { injury: answers.injury }),
+      isComplete,
     },
     trace: [
       ...claim.trace,
