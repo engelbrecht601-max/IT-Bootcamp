@@ -71,7 +71,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben: Ein Schadentag am 31.08.2026 und eine Meldung am 28.02.2027 deutsche Zeit. Wenn: Die Aufnahme läuft. Dann: `stage1.isOverdue` ist `false` (die Meldung ist pünktlich).
   2. Gegeben: Ein Schadentag am 31.08.2026 und eine Meldung am 01.03.2027 deutsche Zeit. Wenn: Die Aufnahme läuft. Dann: `stage1.isOverdue` ist `true` (die Meldung ist verspätet).
   3. Gegeben: Ein Schadentag am 31.08.2026 und eine Meldung um 00:30 UTC am 01.03.2027 (das ist 01:30 Uhr MEZ am 01.03.2027 deutsche Zeit). Wenn: Die Aufnahme läuft. Dann: `stage1.isOverdue` ist `true`. Die Frist wird nach deutscher Zeit berechnet, nicht nach UTC.
-- **Status:** umgesetzt
+- **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Das Feld für verspätete Meldungen (isOverdue) fehlt im gemeinsamen Datenvertrag: pnpm conformance 1 scheitert bei allen drei Musterakten mit 'stage1 must NOT have additional properties'; zudem behauptet ein Test fälschlich, Juli habe keinen 31. (Fristende ist der 31.07.)

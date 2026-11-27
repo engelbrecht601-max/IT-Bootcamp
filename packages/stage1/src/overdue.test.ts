@@ -117,14 +117,14 @@ test("[T1-REQ-002] Meldung nach Fristablauf mit anderem Schadentag: 15.05.2026, 
 });
 
 // Edge case: Month-end rule - incident on 31st of a month
-test("[T1-REQ-002] Edge Case: Schadentag 31.01.2026 + 6 Monate = 30.07.2026 (Juli hat keinen 31.)", async () => {
+test("[T1-REQ-002] Edge Case: Schadentag 31.01.2026 + 6 Monate = 31.07.2026", async () => {
   // Incident: 31.01.2026 (January 31)
-  // Deadline: 30.07.2026 (July 31 doesn't exist, so last day of July)
-  // Report on 30.07.2026 should NOT be overdue
-  // 30.07.2026 23:59:59 CEST = 2026-07-30T21:59:59Z (CEST is UTC+2 in summer)
+  // Deadline: 31.07.2026 (July 31 exists, so same day of month)
+  // Report on 31.07.2026 should NOT be overdue
+  // 31.07.2026 23:59:59 CEST = 2026-07-31T21:59:59Z (CEST is UTC+2 in summer)
   const claim = createClaimWithReport(
     "SCH-2026-00206",
-    "2026-07-30T21:59:59Z", // 30.07.2026 23:59:59 CEST
+    "2026-07-31T21:59:59Z", // 31.07.2026 23:59:59 CEST
     "31.01.2026"
   );
 
