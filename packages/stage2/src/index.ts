@@ -61,7 +61,7 @@ function isWinterServiceCase(description: string): boolean {
   const desc_lower = description.toLowerCase();
 
   // Look for winter/snow damage indicators with word boundaries to avoid false matches like "Preis" matching "eis"
-  const hasWinterDamage = /\b(schnee|eis|glätte|glatt|frost|vereist|schneeschaufel|streudienst|winterdienst)\b/.test(desc_lower);
+  const hasWinterDamage = /\b(schnee|eis|glätte|glatt|frost|schneeschaufel|streudienst|winterdienst|glatteis|schneelast)\b/.test(desc_lower) || /vereist/.test(desc_lower);
 
   // Look for property/obligation-related keywords
   const hasPropertyContext = /\b(gehweg|gehwegen|eingang|treppen|treppe|auffahrt|parkplatz|dach|rinne|gutter)\b/.test(desc_lower);
