@@ -64,7 +64,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Die Anzeige sagt 'Abgelehnt – Keine Deckung', verlangt ist wörtlich 'Ablehnung – Keine Deckung'; die Tests prüfen nur 'Abgelehnt' und wurden an den Code angepasst, nicht an das Kriterium. Zudem gibt es keine eigene Übersicht, nur die Statuszeile der Detailansicht.
 
 > Das HTML zeigt „Abgelehnt" statt „Ablehnung", um die Handlung (das Ablehnen) deutlich zu machen.
 
