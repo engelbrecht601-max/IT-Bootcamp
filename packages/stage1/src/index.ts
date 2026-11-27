@@ -253,6 +253,18 @@ export function run(claim: Claim): Claim {
     return undefined;
   };
 
+  // T1-REQ-005: Extract and normalize cost estimate and claimed amount if present
+  const normalizeAmount = (input: string | undefined): number | undefined => {
+    if (!input) return undefined;
+    const match = input.match(/(\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\d+(?:,\d{2})?)\s*€/);
+    if (match) {
+      let numStr = match[1];
+      numStr = numStr.replace(/\./g, "").replace(",", ".");
+      return parseFloat(numStr);
+    }
+    return undefined;
+  };
+
   const stage1 = {
     policyNumber: normalizedPolicyNum,
     incidentDate: normalizeDate(answers.incidentDate),
@@ -262,6 +274,8 @@ export function run(claim: Claim): Claim {
     },
     damageType,
     injury: extractInjury(description, damageType),
+    claimedAmount: normalizeAmount(answers.claimedAmount),
+    costEstimate: normalizeAmount(answers.costEstimate),
     reportedAt: claim.report.receivedAt,
     completedAt: now,
     requiresClassification: !providedDamageType,
