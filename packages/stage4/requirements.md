@@ -56,6 +56,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage4/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (3 von 3). Grenzfall-Akte mit abgewandeltem Betrag, Begründung und Deckungsentscheidung durchgespielt: Auszahlung und Vorbehalt-Notiz folgen der Eingabe, bei 'gedeckt' entfällt die Notiz. Konformität Stage 4 grün, ein Trace-Eintrag. Lücken: Entscheidung 'Zahlung' ist fest (Ablehnung/vorläufig regeln spätere Anforderungen), fehlender Betrag ergibt still 0, Trace-Notiz erwähnt den Vorbehalt nicht (nicht gefordert).
 
+### T4-REQ-003: Schaden ablehnen bei fehlender Deckung
+
+- **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich einen Schaden ablehnen, wenn die Deckungsprüfung „nicht gedeckt" entschieden hat, damit der Versicherungsnehmer ein nachvollziehbares Ablehnungsschreiben erhält und der Fall korrekt abgeschlossen wird, ohne dass eine Auszahlung erfolgt.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Schaden mit Deckungsentscheidung „nicht gedeckt", Begründung „Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung." wie SCH-2026-00103 und Anspruchsteller aus stage1 mit Name und Kontakt, wenn die Regulierung diesen Fall bearbeitet, dann wird der Akte ein stage4-Block mit settlementDecision „Ablehnung" hinzugefügt und payoutAmount bleibt 0 €.
+  2. Gegeben dieser stage4-Block mit Deckungsentscheidung „nicht gedeckt", wenn der Vorgang abgeschlossen wird, dann wird ein Ablehnungsschreiben erstellt, das dynamisch die Schadennummer aus claimId, die Begründung aus stage2.reasoning und einen Hinweis auf die einmonatige Widerspruchsfrist enthält.
+  3. Gegeben dieser stage4-Block wurde hinzugefügt, wenn der Vorgang abgeschlossen wird, dann wird ein neuer Eintrag im Trace mit stage 4, action „reguliert" und einer Notiz hinzugefügt.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
