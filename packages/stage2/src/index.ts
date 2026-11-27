@@ -28,19 +28,31 @@ function isPolicyValid(policy: PolicyRecord, incidentDate: string): boolean {
 }
 
 function isThirdPartyDamage(claim: Claim): boolean {
-  // T2-REQ-001: Drittschaden ist fremdes Eigentum (Fahrzeug, Einrichtung). Gebäudeteile sind nicht gedeckt.
+  // T2-REQ-001: Drittschaden ist fremdes Eigentum (Fahrzeug, Fenster, Einrichtung). Versicherte Gebäudeteile ohne Benennnung sind nicht gedeckt.
   const damagedItem = claim.stage1?.damagedItem;
   if (!damagedItem) return false;
-  const thirdPartyKinds = ["Fahrzeug", "Einrichtungsgegenstand"];
+  const thirdPartyKinds = ["Fahrzeug", "Fenster", "Einrichtungsgegenstand"];
   return thirdPartyKinds.includes(damagedItem.kind);
 }
 
 function isReportedInTime(reportedAt: string, incidentDate: string): boolean {
-  // T2-REQ-001: Frist ist 6 × 30 = 180 Tage (volle Tage, nicht Stunden)
-  const incident = new Date(incidentDate);
-  const reported = new Date(reportedAt);
-  const diffMs = reported.getTime() - incident.getTime();
+  // T2-REQ-001: Frist ist 6 × 30 = 180 Tage (volle Tage, nicht Stunden). Frist wird in deutscher Zeit (Europe/Berlin) gezählt.
+  const formatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Berlin',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  });
+
+  const incidentStr = formatter.format(new Date(incidentDate));
+  const reportedStr = formatter.format(new Date(reportedAt));
+
+  const incidentDateOnly = new Date(incidentStr);
+  const reportedDateOnly = new Date(reportedStr);
+
+  const diffMs = reportedDateOnly.getTime() - incidentDateOnly.getTime();
   const diffDays = Math.floor(diffMs / (24 * 60 * 60 * 1000));
+
   return diffDays <= 180;
 }
 
