@@ -111,7 +111,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Ein Vorgang gilt schon als abgeschlossen, sobald er in der Regulierung ankommt, auch wenn noch nichts reguliert wurde: Die Musterakte aus fixtures/3-4/standardfall.json (ohne Ergebnis der Regulierung) zeigt fälschlich 'Abgeschlossen'. Der Code prüft nur currentStage===4 (packages/ui/src/index.ts), nicht ob die Regulierung entschieden hat; die Tests nutzen nur Akten mit fertiger Regulierung und würden das nicht merken.
 
 ## Offene Fragen an die Fachperson
 
