@@ -38,9 +38,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in in der Deckungsprüfung möchte ich überprüfen, ob die Police zum Zeitpunkt des Schadens gültig war und den Schaden prüfen, damit ich entscheiden kann, ob der Versicherungsschutz greift.
 - **Akzeptanzkriterien:**
   1. Gegeben die Musterakte mit Vertrag GH-4711023 (seit 2019-03-01, läuft noch), wenn ein Schaden am 2026-11-01 gemeldet wird und ein Dachziegel auf das Auto des Nachbarn fällt (Drittschaden), dann entscheide ich **"gedeckt"** mit Begründung und gebe Selbstbehalt 250 € weiter.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
