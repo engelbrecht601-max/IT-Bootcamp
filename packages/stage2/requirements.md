@@ -41,7 +41,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Der einzige Test prüft nur den Gutfall (gedeckt); eine Umsetzung, die immer 'gedeckt' liefert und Vertrag, Drittschaden und Frist gar nicht prüft, bliebe grün. Es fehlen Tests, die zeigen, dass bei fehlendem Vertrag, Vertrag nicht aktiv, kein Drittschaden oder zu später Meldung die Entscheidung kippt.
 
 > **Auslegungsentscheidungen:**
 > - Drittschaden: Ein Schaden ist ein Drittschaden, wenn die beschädigte Sache (`damagedItem.kind`) "Fahrzeug" ist – nicht das versicherte Gebäude, sondern das fremde Fahrzeug des Nachbarn.
