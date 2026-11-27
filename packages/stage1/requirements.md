@@ -43,7 +43,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Fehlt die Schadensart, trägt die Schadenaufnahme bei Texten ohne erkennbare Hinweise fest 'Sachschaden' ein (z. B. 'asdf qwer' und 'Mieter klagt über Einnahmen' ergeben Sachschaden, packages/stage1/src/index.ts Standardwert am Ende von inferDamageType); der einzige Test dazu prüft nur das Dachziegel-Beispiel und bliebe bei fest eingetragener Antwort grün.
+- **Verifiziert:** nein, 2026-11-27: Fehlt die Schadensart in der Meldung, trägt die Schadenaufnahme bei fast allen Texten fest 'Sachschaden' ein (z. B. 'Besucher rutscht aus und bricht sich den Arm', 'asdf qwer', 'Mieter klagt über Einnahmen' ergeben alle Sachschaden; packages/stage1/src/index.ts, Standardwert am Ende von inferDamageType). Der einzige Test dazu prüft nur das Dachziegel-Beispiel und bliebe bei fest eingetragener Antwort grün.
 
 > Die Schadensart muss immer erfasst sein, bevor der Vorgang weitergeht. Der Melder kann sie angeben, die Sachbearbeiter:in bestimmt sie aber selbst aus dem Hergang und den Angaben. Eine Meldung ohne ausreichend Information (z. B. fehlender Hergang) ist unvollständig und wird nicht angelegt.
 
