@@ -40,7 +40,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben ein Vorgang SCH-2026-00101, Anspruchsteller Jonas Albers, Schadensart Sachschaden, Stage 2 (Deckungsprüfung), ohne Fehler. Wenn ich die Liste aufrufe, dann sehe ich in der Listenzeile Schadennummer, Anspruchsteller, Schadensart, Stage und die Meldung „Standardworkflow fortsetzbar: Stage 3".
   2. Gegeben ein Vorgang wurde abgebrochen. Wenn ich die Liste aufrufe, dann ist die Listenzeile gelb hinterlegt und die Statusmeldung zeigt den Grund für den Abbruch.
   3. Gegeben ein Vorgang wurde abgelehnt. Wenn ich die Liste aufrufe, dann ist die Listenzeile rot hinterlegt und die Statusmeldung zeigt den Grund für die Ablehnung.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** –

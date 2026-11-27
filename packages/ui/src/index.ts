@@ -10,8 +10,19 @@ export type { Claim } from "./claim.js";
  */
 export function run(claim: Claim): string {
   // T5-REQ-001: Display claim list with claim number, claimant, damage type, stage, and status message
-  const nextStage = claim.meta.currentStage + 1;
-  const statusMessage = `Standardworkflow fortsetzbar: Stage ${nextStage}`;
+  let statusMessage = `Standardworkflow fortsetzbar: Stage ${claim.meta.currentStage + 1}`;
+  let rowStyle = '';
+
+  // Check if claim is rejected (coverage not approved)
+  if (claim.error?.code === 'KEINE_DECKUNG' || claim.stage2?.coverageDecision === 'nicht gedeckt') {
+    statusMessage = claim.error?.message || `Abgelehnt: ${claim.stage2?.reasoning || 'Keine Deckung'}`;
+    rowStyle = 'background-color: red; color: white;';
+  }
+  // Check if claim has an error (aborted)
+  else if (claim.error) {
+    statusMessage = `Abgebrochen: ${claim.error.message}`;
+    rowStyle = 'background-color: yellow;';
+  }
 
   const html = `
     <html>
@@ -31,7 +42,7 @@ export function run(claim: Claim): string {
             </tr>
           </thead>
           <tbody>
-            <tr>
+            <tr style="${rowStyle}">
               <td>${claim.claimId}</td>
               <td>${claim.stage1?.claimant?.name || 'N/A'}</td>
               <td>${claim.stage1?.damageType || 'N/A'}</td>
