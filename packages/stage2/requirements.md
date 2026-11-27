@@ -62,7 +62,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-28 (Rohrbruch in der Einliegerwohnung: Wasserschaden an Parkett und Küche, vom Versicherungsnehmer selbst genutzt), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt".
   2. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-28 (Rohrbruch in der Einliegerwohnung: Wasserschaden an Parkett und Küche), ohne Angabe, wer die Wohnung nutzt, wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", weil es ein Eigentumsschaden ist.
   3. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-28 (Wasserschaden in der Nachbarwohnung, gemeldet durch den dortigen Eigentümer), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „gedeckt", weil es kein Eigentumsschaden ist.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Eigentumsschaden sucht nur Schlagwörter im Freitext (index.ts Zeilen 79-91): Dieselbe Rohrbruch-Akte für GH-4712390 mit der Beschreibung 'Wasser hat Parkett und Küche beschädigt' ohne eines der Wörter wird als gedeckt (Selbstbehalt 250) entschieden. Außerdem schreibt die Stage keine Begründung, Kriterium 2 verlangt 'weil es ein Eigentumsschaden ist'. Die Tests prüfen die Begründung nicht.
