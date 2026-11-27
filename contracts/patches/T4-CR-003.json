@@ -1,0 +1,24 @@
+{
+  "id": "T4-CR-003",
+  "task": 4,
+  "requirementId": "T4-REQ-000",
+  "rationale": "Damit die Oberfläche zeigen kann, wer den Vorgang gerade bearbeitet.",
+  "fragment": {
+    "properties": {
+      "stage4": {
+        "properties": {
+          "assignedTo": {
+            "description": "Name des Sachbearbeiters, der den Vorgang in dieser Stage bearbeitet.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "wish": "W6",
+  "requestedAt": "2026-11-27T13:28:35.295Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T13:28:35.295Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}

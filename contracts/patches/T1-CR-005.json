@@ -1,0 +1,23 @@
+{
+  "id": "T1-CR-005",
+  "task": 1,
+  "requirementId": "T1-REQ-002",
+  "rationale": "Markiert verspätete Schadenmeldungen.",
+  "fragment": {
+    "properties": {
+      "stage1": {
+        "properties": {
+          "deadlineDateOverdueCheck": {
+            "description": "Markiert, ob die Schadenmeldung verspätet eingegangen ist.",
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T13:26:05.314Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T13:26:05.314Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}

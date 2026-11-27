@@ -1,6 +1,110 @@
-import type { Claim } from "./claim.js";
+import type { Claim, Stage2Block } from "./claim.js";
+import { readFileSync } from "fs";
+import { join, resolve } from "path";
+import { fileURLToPath } from "url";
 
 export type { Claim } from "./claim.js";
+
+interface PolicyRecord {
+  policyNumber: string;
+  start: string;
+  end: string | null;
+  deductible: number;
+}
+
+function loadPolicies(): PolicyRecord[] {
+  const __filename = fileURLToPath(import.meta.url);
+  // Navigate from packages/stage2/src/index.ts to project root
+  const projectRoot = resolve(__filename, "../../../..");
+  const policyPath = join(projectRoot, "stammdaten/vertragsbestand.json");
+  const data = readFileSync(policyPath, "utf-8");
+  return JSON.parse(data);
+}
+
+function isPolicyValid(policy: PolicyRecord, incidentDate: string): boolean {
+  if (new Date(incidentDate) < new Date(policy.start)) return false;
+  if (policy.end && new Date(incidentDate) > new Date(policy.end)) return false;
+  return true;
+}
+
+function isThirdPartyDamage(claim: Claim): boolean {
+  // T2-REQ-001/002: Drittschaden – ob Mensch oder Sache, entscheidend ist der Geschädigte
+  if (claim.stage1?.damageType === "Personenschaden") {
+    return true;
+  }
+  const damagedItem = claim.stage1?.damagedItem;
+  if (!damagedItem) return false;
+  const thirdPartyKinds = ["Fahrzeug", "Fenster", "Einrichtungsgegenstand"];
+  return thirdPartyKinds.includes(damagedItem.kind);
+}
+
+function getDateOnly(dateStr: string): Date {
+  const inputDate = new Date(dateStr);
+
+  const formatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Berlin',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  });
+
+  const berlinDateStr = formatter.format(inputDate);
+  const [year, month, day] = berlinDateStr.split('-').map(Number);
+
+  // Create UTC midnight for this Berlin date
+  const utcMidnight = new Date(Date.UTC(year, month - 1, day, 0, 0, 0));
+
+  // Check what Berlin date this UTC moment represents
+  const berlinCheck = formatter.format(utcMidnight);
+
+  if (berlinCheck === berlinDateStr) {
+    return utcMidnight;
+  }
+
+  // Calculate offset
+  const [checkYear, checkMonth, checkDay] = berlinCheck.split('-').map(Number);
+  const targetMs = new Date(year, month - 1, day).getTime();
+  const checkMs = new Date(checkYear, checkMonth - 1, checkDay).getTime();
+  const offsetMs = checkMs - targetMs;
+
+  return new Date(utcMidnight.getTime() - offsetMs);
+}
+
+function isReportedInTime(reportedAt: string, incidentDate: string): boolean {
+  // T2-REQ-001: Frist ist 6 × 30 = 180 Tage (volle Tage, nicht Stunden). Frist wird in deutscher Zeit (Europe/Berlin) gezählt.
+  const incidentDateOnly = getDateOnly(incidentDate);
+  const reportedDateOnly = getDateOnly(reportedAt);
+
+  const diffMs = reportedDateOnly.getTime() - incidentDateOnly.getTime();
+  const diffDays = Math.floor(diffMs / (24 * 60 * 60 * 1000));
+
+  return diffDays <= 180;
+}
+
+function isLateReport(reportedAt: string, incidentDate: string): boolean {
+  // T2-REQ-002: Meldung ist verspätet, wenn sie mehr als 6 Kalendermonatem nach dem Schadentag erfolgt
+  const incidentDateOnly = getDateOnly(incidentDate);
+  const reportedDateOnly = getDateOnly(reportedAt);
+
+  const incidentYear = incidentDateOnly.getUTCFullYear();
+  const incidentMonth = incidentDateOnly.getUTCMonth();
+  const incidentDay = incidentDateOnly.getUTCDate();
+
+  let deadlineYear = incidentYear;
+  let deadlineMonth = incidentMonth + 6;
+
+  if (deadlineMonth > 11) {
+    deadlineYear += Math.floor(deadlineMonth / 12);
+    deadlineMonth = deadlineMonth % 12;
+  }
+
+  // Handle month-end overflow: if the deadline month has fewer days than the incident day, use the last day of the deadline month
+  const lastDayOfDeadlineMonth = new Date(Date.UTC(deadlineYear, deadlineMonth + 1, 0)).getUTCDate();
+  const deadlineDay = Math.min(incidentDay, lastDayOfDeadlineMonth);
+
+  const deadline = new Date(Date.UTC(deadlineYear, deadlineMonth, deadlineDay));
+  return reportedDateOnly > deadline;
+}
 
 /**
  * Stage 2: Deckungsprüfung.
@@ -10,5 +114,69 @@ export type { Claim } from "./claim.js";
  * Übergabe an: Schadenbewertung (Task 3).
  */
 export function run(claim: Claim): Claim {
-  throw new Error(`Stage 2 ist noch nicht implementiert (${claim.claimId}).`);
+  // T2-REQ-001/002: Deckungsprüfung mit Spätmeldungsbehandlung
+  const policies = loadPolicies();
+  const policyNumber = claim.stage1?.policyNumber;
+  const policy = policies.find((p) => p.policyNumber === policyNumber);
+
+  let coverageDecision: Stage2Block["coverageDecision"] = "nicht gedeckt";
+  let reasoning: string = "";
+  let hints: string[] = [];
+
+  if (!claim.stage1?.incidentDate || !claim.stage1?.reportedAt) {
+    reasoning = "Schadentag oder Meldezeitpunkt fehlen.";
+  } else if (!policy) {
+    reasoning = "Versicherungsnehmer unbekannt.";
+  } else if (!isPolicyValid(policy, claim.stage1?.incidentDate)) {
+    reasoning = "Versicherungsvertrag war am Schadentag nicht aktiv.";
+  } else if (!isThirdPartyDamage(claim)) {
+    reasoning = "Schaden ist kein versicherter Drittschaden.";
+  } else {
+    // T2-REQ-002: Prüfe Frist und Spätmeldung
+    const isLate = isLateReport(claim.stage1?.reportedAt, claim.stage1?.incidentDate);
+
+    if (isLate) {
+      coverageDecision = "unter Vorbehalt";
+      reasoning = "Schaden wurde zu spät gemeldet (Spätmeldung ist eine Obliegenheitsverletzung). Die Bewertung berücksichtigt diesen Hinweis.";
+    } else {
+      coverageDecision = "gedeckt";
+      reasoning = "Versicherungsvertrag bestand am Schadentag. Es handelt sich um einen gedeckten Drittschaden, der fristgerecht gemeldet wurde.";
+    }
+
+    // T2-REQ-002: Extrahiere Winterdienst-Hinweise aus der Beschreibung
+    const description = claim.stage1?.description || "";
+    if (description.includes("Winterdienst")) {
+      const winterdienstMatch = description.match(/[^.!?]*Winterdienst[^.!?]*/i);
+      if (winterdienstMatch) {
+        hints.push(winterdienstMatch[0].trim());
+      }
+    }
+  }
+
+  const completedAt = new Date().toISOString();
+
+  const updatedClaim: Claim = {
+    ...claim,
+    meta: {
+      ...claim.meta,
+      currentStage: 3,
+    },
+    stage2: {
+      completedAt,
+      coverageDecision,
+      reasoning,
+      deductible: policy?.deductible,
+      hints: hints.length > 0 ? hints : undefined,
+    },
+    trace: [
+      ...claim.trace,
+      {
+        stage: 2,
+        at: completedAt,
+        action: "geprüft",
+      },
+    ],
+  };
+
+  return updatedClaim;
 }
