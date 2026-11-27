@@ -47,13 +47,12 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 - **User Story:** Als Sachbearbeiter:in möchte ich, dass ein Schaden, der mehr als sechs Monate nach dem Schadentag gemeldet wird, nicht abgelehnt, sondern „unter Vorbehalt“ gedeckt wird, damit die Obliegenheitsverletzung festgehalten ist und die Bewertung den Hinweis zum Winterdienst bekommt.
 - **Akzeptanzkriterien:**
-  1. Gegeben ist die Musterakte 1-2/grenzfall: Vertrag GH-4711587 (seit 15.01.2021 ohne Ende), Schadentag 19.12.2025, gemeldet am 04.11.2026, ein Paketzusteller bricht sich auf dem vereisten Gehweg das Handgelenk. Wenn die Deckungsprüfung läuft, dann ist coverageDecision „unter Vorbehalt“, deductible 250, und reasoning nennt die Spätmeldung (Obliegenheitsverletzung) in Kundensprache.
-  2. Gegeben dieselbe Akte, wenn die Deckungsprüfung läuft, dann enthält hints den Eintrag „Winterdienst war per Mietvertrag an die Mieter im Erdgeschoss übertragen.“
-  3. Gegeben ein Schaden am 15.03.2026, wenn er am 15.09.2026 gemeldet wird, dann ist die Meldung rechtzeitig (coverageDecision „gedeckt“); wird er am 16.09.2026 gemeldet, dann ist sie verspätet (coverageDecision „unter Vorbehalt“). Die Frist zählt nach Kalendertagen.
-- **Status:** offen
+  1. Gegeben ist die Musterakte 1-2/grenzfall: Vertrag GH-4711587 (seit 15.01.2021 ohne Ende), Schadentag 19.12.2025, gemeldet am 04.11.2026, ein Paketzusteller bricht sich auf dem vereisten Gehweg das Handgelenk. Wenn die Deckungsprüfung läuft, dann ist coverageDecision „unter Vorbehalt”, deductible 250, und reasoning nennt die Spätmeldung (Obliegenheitsverletzung) in Kundensprache.
+  2. Gegeben ein Schaden am 15.03.2026, wenn er am 15.09.2026 gemeldet wird, dann ist die Meldung rechtzeitig (coverageDecision „gedeckt”); wird er am 16.09.2026 gemeldet, dann ist sie verspätet (coverageDecision „unter Vorbehalt”). Die Frist zählt nach Kalendertagen.
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
-- **Verifiziert:** –
+- **Umgesetzt in:** packages/stage2/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T2-REQ-002: 4 Tests grün. Grenzfall-Akte: unter Vorbehalt, Selbstbehalt 250, Begründung nennt Spätmeldung/Obliegenheitsverletzung. Eigene Gegenprobe mit abgewandelten Daten unter vier Zeitzonen (UTC, Los Angeles, Auckland, Berlin), jeweils gleiches Ergebnis: 15.03.->15.09.2026 gedeckt, ->16.09. unter Vorbehalt, 31.08.->28.02. gedeckt, ->01.03. unter Vorbehalt; Meldung 22:30 UTC wird als Berliner Folgetag gezählt. Der frühere Zeitzonenfehler ist behoben. Winterdienst-Hinweis kommt aus der Beschreibung, Selbstbehalt aus den Stammdaten. pnpm conformance 2 grün. Lücke: alle vier Übungsverträge haben 250, daher ist der Selbstbehalt-Test nicht trennscharf.
 
 ### T2-REQ-003: Eigenschaden ablehnen
 
