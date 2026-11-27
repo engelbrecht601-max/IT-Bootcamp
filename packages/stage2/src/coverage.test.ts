@@ -198,7 +198,7 @@ test("[T2-REQ-002] Gegeben Meldung innerhalb von 6 Monaten, dann gedeckt ohne Vo
   assert.strictEqual(result.meta.currentStage, 3, "Current stage should advance to 3");
 });
 
-test("[T2-REQ-003] Gegeben Eigentumsschaden in eigener Einliegerwohnung (GH-4712390, Rohrbruch), dann nicht gedeckt", () => {
+test("[T2-REQ-003] Gegeben Eigentumsschaden in eigener Einliegerwohnung (GH-4712390, Rohrbruch), dann nicht gedeckt mit Hinweis", () => {
   // Use ablehnungskandidat fixture which contains property damage to owner's own apartment
   const claim = ablehnungskandidat;
   const result = run(claim);
@@ -217,6 +217,16 @@ test("[T2-REQ-003] Gegeben Eigentumsschaden in eigener Einliegerwohnung (GH-4712
     "Deductible should not be provided for property damage claim"
   );
 
+  // Should have hints containing "Eigentumsschaden am Gebäude des Versicherungsnehmers"
+  assert(
+    result.stage2?.hints && result.stage2.hints.length > 0,
+    "Should have hints array for property damage"
+  );
+  assert(
+    result.stage2?.hints?.some((hint: string) => hint.includes("Eigentumsschaden am Gebäude des Versicherungsnehmers")),
+    "Hints should contain 'Eigentumsschaden am Gebäude des Versicherungsnehmers'"
+  );
+
   // Should have trace entry for stage 2
   assert(result.trace.some((t) => t.stage === 2 && t.action === "geprüft"), "Should have trace entry for stage 2 with action 'geprüft'");
 
@@ -224,7 +234,7 @@ test("[T2-REQ-003] Gegeben Eigentumsschaden in eigener Einliegerwohnung (GH-4712
   assert.strictEqual(result.meta.currentStage, 3, "Current stage should advance to 3 after coverage check");
 });
 
-test("[T2-REQ-003] Gegeben Eigentumsschaden mit modifizierter Akte (anderes Datum, eigentumsgemarkter Schaden), dann nicht gedeckt", () => {
+test("[T2-REQ-003] Gegeben Eigentumsschaden mit modifizierter Akte (anderes Datum, eigentumsgemarkter Schaden), dann nicht gedeckt mit Hinweis", () => {
   // Create a modified claim with damage to owner's property but different details
   // Using same contract GH-4712390 but with different incident date and description
   const modifiedClaim: Claim = {
@@ -263,11 +273,21 @@ test("[T2-REQ-003] Gegeben Eigentumsschaden mit modifizierter Akte (anderes Datu
     "Deductible should not be provided for property damage"
   );
 
+  // Should have hints containing "Eigentumsschaden am Gebäude des Versicherungsnehmers"
+  assert(
+    result.stage2?.hints && result.stage2.hints.length > 0,
+    "Should have hints array for property damage"
+  );
+  assert(
+    result.stage2?.hints?.some((hint: string) => hint.includes("Eigentumsschaden am Gebäude des Versicherungsnehmers")),
+    "Hints should contain 'Eigentumsschaden am Gebäude des Versicherungsnehmers'"
+  );
+
   // Current stage should be advanced to stage 3
   assert.strictEqual(result.meta.currentStage, 3, "Current stage should advance to 3");
 });
 
-test("[T2-REQ-003] Gegeben Rohrbruch ohne Angabe, wer die Wohnung nutzt, dann nicht gedeckt als Eigentumsschaden", () => {
+test("[T2-REQ-003] Gegeben Rohrbruch ohne Angabe, wer die Wohnung nutzt, dann nicht gedeckt als Eigentumsschaden mit Hinweis", () => {
   // Create a modified claim with same property damage scenario but WITHOUT mentioning who uses the apartment
   // This tests that property damage is correctly identified even without explicit ownership mention
   const claimNoOwnershipMention: Claim = {
@@ -303,6 +323,16 @@ test("[T2-REQ-003] Gegeben Rohrbruch ohne Angabe, wer die Wohnung nutzt, dann ni
     "Deductible should not be provided for property damage"
   );
 
+  // Should have hints containing "Eigentumsschaden am Gebäude des Versicherungsnehmers"
+  assert(
+    result.stage2?.hints && result.stage2.hints.length > 0,
+    "Should have hints array for property damage"
+  );
+  assert(
+    result.stage2?.hints?.some((hint: string) => hint.includes("Eigentumsschaden am Gebäude des Versicherungsnehmers")),
+    "Hints should contain 'Eigentumsschaden am Gebäude des Versicherungsnehmers'"
+  );
+
   // Should have trace entry for stage 2
   assert(result.trace.some((t) => t.stage === 2 && t.action === "geprüft"), "Should have trace entry for stage 2");
 
@@ -310,7 +340,7 @@ test("[T2-REQ-003] Gegeben Rohrbruch ohne Angabe, wer die Wohnung nutzt, dann ni
   assert.strictEqual(result.meta.currentStage, 3, "Current stage should advance to 3");
 });
 
-test("[T2-REQ-003] Gegeben Wasserschaden in Nachbarwohnung, gemeldet vom dortigen Eigentümer, dann gedeckt", () => {
+test("[T2-REQ-003] Gegeben Wasserschaden in Nachbarwohnung, gemeldet vom dortigen Eigentümer, dann gedeckt mit Hinweis", () => {
   // Create a claim for damage to a neighbor's apartment (NOT the insured's property)
   // This should be covered because it's third-party property damage, not property damage to the insured
   const neighborClaimant: Claim = {
@@ -350,6 +380,16 @@ test("[T2-REQ-003] Gegeben Wasserschaden in Nachbarwohnung, gemeldet vom dortige
     result.stage2?.deductible,
     250,
     "Deductible should be provided for covered third-party damage claim"
+  );
+
+  // Should have hints containing "kein Eigentumsschaden"
+  assert(
+    result.stage2?.hints && result.stage2.hints.length > 0,
+    "Should have hints array for covered third-party damage"
+  );
+  assert(
+    result.stage2?.hints?.some((hint: string) => hint.includes("kein Eigentumsschaden")),
+    "Hints should contain 'kein Eigentumsschaden'"
   );
 
   // Should have trace entry for stage 2
