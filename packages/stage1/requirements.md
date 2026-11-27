@@ -90,9 +90,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben eine Meldung mit claimedAmount "2.340 €" und costEstimate "2.340,00 € (Kostenvoranschlag Autohaus Brandt)", wenn die Meldung verarbeitet wird, dann werden der normalisierte Kostenvoranschlag-Betrag "2340.00" im `stage1`-Block erfasst.
   2. Gegeben eine Meldung ohne costEstimate (wie beim Personenschaden mit Handgelenksbruch), wenn die Meldung verarbeitet wird, dann bleibt das Kostenvoranschlag-Feld leer (null).
   3. Gegeben eine Meldung mit costEstimate "5.000 €" aber claimedAmount "4.500 €", wenn die Meldung verarbeitet wird, dann werden beide unterschiedlichen Beträge erfasst (Kostenvoranschlag "5000.00", Forderung "4500.00").
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage1/src/index.ts packages/stage1/src/cost.test.ts
 - **Verifiziert:** –
 
 > Der Kostenvoranschlag ist der schriftliche Betrag einer Werkstatt oder eines Handwerksbetriebs. Die Forderung dagegen nennt der Anspruchsteller selbst. Beide werden separat erfasst; oft sind sie gleich, aber nicht immer.
