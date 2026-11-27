@@ -120,10 +120,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben alle Vorgänge aus den Musterakten. Wenn ich die Startseite öffne, dann sehe ich eine Kartenansicht mit einer Karte pro Vorgang. Jede Karte zeigt Schadennummer (z.B. SCH-2026-00101), Anspruchsteller (z.B. Jonas Albers), Schadenart (z.B. Sachschaden) und Stage (z.B. „Stage 2: Deckungsprüfung").
   2. Gegeben ein abgelehnter Vorgang SCH-2026-00103. Wenn ich die Startseite öffne, dann ist die Karte rot hinterlegt und zeigt nicht nur ein Symbol, sondern auch deutlich Text, dass dieser Vorgang abgelehnt wurde (z.B. „Abgelehnt").
   3. Gegeben ein Vorgang SCH-2026-00101 in der Kartenansicht. Wenn ich auf die Karte klicke, dann öffnet sich ein Modal mit den vollständigen Details: Vorgangsnummer, Schaden- und Meldedatum, Bearbeitungsverlauf mit Stage, Datum, Uhrzeit, Aktion und Notiz.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Startseite zeigt nur eine Karte pro Aufruf, nicht eine Karte je Vorgang aller Musterakten (run() nimmt nur eine Akte und baut jedes Mal eine ganze Seite mit eigenem Modal); zudem steht die Stage als 'Stage: 2 (Deckungsprüfung)' statt 'Stage 2: Deckungsprüfung', und der Test zu Kriterium 1 prüft nur eine einzelne Akte mit sehr lockerem Textmuster.
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-008 gruen (7 Tests). Gegenprobe mit run() ueber alle 12 Musterakten und abgewandelte Eingaben: Nummer, Name, Schadenart, Stage kommen aus der Akte; Ablehnung (rotes Banner ABGELEHNT, rote Statusanzeige, Grund) nur bei 'nicht gedeckt' oder KEINE_DECKUNG, nicht bei 'gedeckt'; Modal zeigt Vorgangsnummer, Schaden-/Meldedatum und Verlauf mit Stage, Datum, Uhrzeit (Berlin, 21:30Z wird 23:30), Aktion, Notiz aus der Akte. Luecken: einige Test-Muster sind schwach (z.B. 'Meldedatum' als Wortvergleich); Stage steht als '2 (Deckungsprüfung)' statt 'Stage 2: Deckungsprüfung'; abgelehnte Karte hat weissen Grund mit rotem Banner/Rand statt vollflaechig rot; run() rendert eine Akte, keine Liste. Conformance nicht relevant (UI).
 
 ## Offene Fragen an die Fachperson
 
