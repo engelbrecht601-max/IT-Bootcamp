@@ -23,12 +23,13 @@ export interface Stage1 {
   damagedItem?: string;
   injury?: string;
   lossOfEarnings?: number;
+  painAndSuffering?: number;
 }
 
 export interface Stage2 {
   coverageDecision?: string;
   deductible?: number;
-  hints?: string;
+  hints?: string[];
 }
 
 export interface Stage3 {
