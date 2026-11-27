@@ -33,3 +33,13 @@ Fehlt eine davon, frage ich nach, und die Meldung gilt als unvollständig. Dazu 
 Gemeint sind Schäden, für die der Versicherungsnehmer als Gebäudeeigentümer haftet, zum Beispiel wenn jemand auf dem Gehweg vor dem Haus ausrutscht oder etwas vom Gebäude fällt. Bei mir kommen sie in drei Arten an: Personenschaden, Sachschaden und Vermögensschaden.
 
 Welche davon wollt ihr euch genauer ansehen?
+
+---
+
+**Fachperson (zum Grenzfall):** Ein Grenzfall ist für mich eine Meldung, die auf den ersten Blick nach Standard aussieht, aber irgendwo eine Kante hat. Dann muss ich genauer hinschauen, ob ich sie normal anlege, besonders markiere oder noch nachfragen muss.
+
+Das passiert bei Daten, Fristen, Schreibweisen und Beträgen, und auch dann, wenn bei einem Schaden mehr als eine Sache zutrifft.
+
+Ein Beispiel: Ein Anwalt meldete einen Wasserschaden mit Schadentag 31. August. Er rief am 1. März des Folgejahres an und meinte, das sei „ja noch keine sechs Monate". Im Februar gibt es aber keinen 31., also zählt der Monatsletzte, der 28. Februar. Der 1. März war damit schon einen Tag zu spät.
+
+Ich musste extra hinschauen, weil man das leicht falsch zählt. Eine Spätmeldung muss ich für die Deckungsprüfung deutlich markieren. Ob sie dem Kunden schadet, entscheide ich nicht, aber der Kollege muss es sofort sehen. Hätte er am 28. Februar angerufen, wäre die Meldung noch rechtzeitig gewesen.

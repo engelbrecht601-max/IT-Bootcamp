@@ -29,6 +29,7 @@ export interface Stage1 {
   reportedAt: string;
   completedAt: string;
   requiresClassification?: boolean;
+  late: boolean;
 }
 
 export interface Claim {
