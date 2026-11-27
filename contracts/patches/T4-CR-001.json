@@ -1,0 +1,23 @@
+{
+  "id": "T4-CR-001",
+  "task": 4,
+  "requirementId": "T4-REQ-001",
+  "rationale": "Dokumentiert, wer die Zahlung erhält, damit die Regulierung nachvollziehbar ist.",
+  "fragment": {
+    "properties": {
+      "stage4": {
+        "properties": {
+          "recipient": {
+            "type": "string",
+            "description": "Empfänger der Zahlung oder Ablehnung: Name der Person oder Organisation."
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T13:01:27.188Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T13:01:27.188Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
