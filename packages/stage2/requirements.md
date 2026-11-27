@@ -66,7 +66,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Prüfung lehnt jeden Sachschaden als Eigentumsschaden ab, sobald im Freitext zufällig kein Wort wie Nachbar oder Mieter steht (z. B. Wasser aus der Wohnung darüber, Mauerschaden durch Brand: nicht gedeckt mit Hinweis Eigentumsschaden). Wer die Wohnung nutzt, wird nie ausgewertet; die Begründung behauptet mehr, als der Code prüft.
+- **Verifiziert:** nein, 2026-11-27: Die Prüfung entscheidet nur nach Schlagwörtern im Freitext (Nachbar, Einliegerwohnung, Eigentümer) und wertet nie aus, wer die Wohnung nutzt oder wer meldet. Wasser aus der Wohnung darüber (gemeldet vom Mieter) wird als Eigentumsschaden abgelehnt. Ein Brandschaden mit zufälligem Wort Nachbar gilt als kein Eigentumsschaden. Eine Einliegerwohnung, die der Mieter bewohnt, wird als Eigentumsschaden abgelehnt. Alles andere gilt pauschal als Eigentumsschaden.
 
 ## Offene Fragen an die Fachperson
 
