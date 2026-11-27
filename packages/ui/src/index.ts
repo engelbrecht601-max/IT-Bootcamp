@@ -18,10 +18,22 @@ export function run(claim: Claim): string {
     ? `<div class="status completed">✓ Abgeschlossen</div>`
     : `<div class="status">Stage: ${stageLabel}</div>`;
 
+  // T5-REQ-002: Kritische Vorgangsstatus deutlich anzeigen
+  let criticalStatus = "";
+  const stage2 = claim.stage2 as any;
+  const stage4 = claim.stage4 as any;
+
+  if (stage2?.coverageDecision === "unter Vorbehalt") {
+    criticalStatus = `<div class="critical-status reservation">Vorbehalt</div>`;
+  } else if (stage2?.coverageDecision === "nicht gedeckt" || stage4?.settlementDecision === "Ablehnung") {
+    criticalStatus = `<div class="critical-status rejection">Abgelehnt!</div>`;
+  }
+
   return `<div class="claim-row">
     <div class="claim-id">${claim.claimId}</div>
     <div class="claimant-name">${claimantName}</div>
     ${statusSection}
+    ${criticalStatus}
   </div>`;
 }
 

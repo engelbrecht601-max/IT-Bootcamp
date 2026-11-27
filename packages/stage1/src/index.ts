@@ -309,6 +309,13 @@ export function run(claim: Claim): Claim {
   if (damageType === "Personenschaden" && answers.injury) {
     stage1.injury = answers.injury;
   }
+  // T1-REQ-002: Beschädigte Gegenstände neben Personenschäden erfassen
+  if (damageType === "Personenschaden" && answers.damagedItems) {
+    const items = answers.damagedItems.split(",").map((item) => ({
+      item: item.trim(),
+    }));
+    stage1.damagedItems = items;
+  }
   if (damageType === "Personenschaden" && answers.lossOfEarnings) {
     stage1.lossOfEarnings = {
       amount: answers.lossOfEarnings,
