@@ -6,8 +6,9 @@ import type { Claim } from "./claim.js";
 describe("[T3-REQ-001] Selbstbehalt von Kostenvoranschlag abziehen", () => {
   test("zieht den Selbstbehalt vom Kostenvoranschlag ab", () => {
     const claim: Claim = {
+      claimId: "test-001",
       meta: {
-        claimId: "test-001",
+        contractVersion: "1.0",
         currentStage: 2,
         createdAt: "2026-01-01T00:00:00Z",
       },
@@ -29,8 +30,9 @@ describe("[T3-REQ-001] Selbstbehalt von Kostenvoranschlag abziehen", () => {
 
   test("lässt den Betrag nicht unter 0 € fallen", () => {
     const claim: Claim = {
+      claimId: "test-002",
       meta: {
-        claimId: "test-002",
+        contractVersion: "1.0",
         currentStage: 2,
         createdAt: "2026-01-01T00:00:00Z",
       },
@@ -52,8 +54,9 @@ describe("[T3-REQ-001] Selbstbehalt von Kostenvoranschlag abziehen", () => {
 
   test("hängt einen Trace-Eintrag an", () => {
     const claim: Claim = {
+      claimId: "test-003",
       meta: {
-        claimId: "test-003",
+        contractVersion: "1.0",
         currentStage: 2,
         createdAt: "2026-01-01T00:00:00Z",
       },
@@ -77,8 +80,9 @@ describe("[T3-REQ-001] Selbstbehalt von Kostenvoranschlag abziehen", () => {
 
   test("setzt currentStage auf 4", () => {
     const claim: Claim = {
+      claimId: "test-004",
       meta: {
-        claimId: "test-004",
+        contractVersion: "1.0",
         currentStage: 2,
         createdAt: "2026-01-01T00:00:00Z",
       },
