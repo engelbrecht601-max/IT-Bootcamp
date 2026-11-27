@@ -24,7 +24,7 @@ function loadPolicies(): PolicyMasterData[] {
   return JSON.parse(content);
 }
 
-function isCovered(policyNumber: string): { covered: boolean; deductible?: number; policyHolder?: string; propertyManager?: string | null } {
+function isCovered(policyNumber: string, incidentDate: string): { covered: boolean; deductible?: number; policyHolder?: string; propertyManager?: string | null } {
   const policies = loadPolicies();
   const policy = policies.find((p) => p.policyNumber.toUpperCase() === policyNumber.toUpperCase());
 
@@ -32,11 +32,12 @@ function isCovered(policyNumber: string): { covered: boolean; deductible?: numbe
     return { covered: false };
   }
 
-  const today = new Date();
+  const incident = new Date(incidentDate);
+  const start = new Date(policy.start);
   const end = policy.end ? new Date(policy.end) : null;
 
-  // T2-REQ-001: Schaden ist gedeckt, wenn Vertrag heute noch aktiv ist
-  const isActive = !end || end >= today;
+  // T2-REQ-001: Schaden ist gedeckt, wenn Vertrag am Schadentag aktiv war
+  const isActive = incident >= start && (!end || incident <= end);
 
   return {
     covered: isActive,
@@ -96,7 +97,7 @@ export function run(claim: Claim): Claim {
   const description = claim.stage1?.description as string;
   const claimant = claim.stage1?.claimant as { name?: string } | undefined;
 
-  const { covered, deductible, policyHolder, propertyManager } = isCovered(policyNumber);
+  const { covered, deductible, policyHolder, propertyManager } = isCovered(policyNumber, incidentDate);
 
   let coverageDecision = covered ? "gedeckt" : "nicht gedeckt";
   let finalDeductible = covered ? deductible : undefined;
