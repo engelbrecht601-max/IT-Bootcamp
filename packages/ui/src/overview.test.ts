@@ -13,31 +13,46 @@ const standardfall = standardfallData as unknown as Claim;
 test("[T5-REQ-003] Vorgangsübersicht zeigt Ablehnung mit Grund \"Keine Deckung\"", () => {
   const html = run(ablehnungskandidat);
   assert(
-    html.includes("Abgelehnt") && html.includes("Keine Deckung"),
-    `Expected HTML to contain "Abgelehnt" and "Keine Deckung" for rejection case, but got: ${html}`
+    html.includes("Ablehnung – Keine Deckung"),
+    `Expected HTML to contain "Ablehnung – Keine Deckung" for rejection case, but got: ${html}`
   );
 });
 
-test("[T5-REQ-003] Abgewandelte Kopie mit anderem Betrag zeigt Ablehnung deutlich an", () => {
+test("[T5-REQ-003] Abgewandelte Kopie mit anderem Schadenbetrag zeigt auch Ablehnung an", () => {
   const modifiedClaim: Claim = {
     ...ablehnungskandidat,
     stage1: {
       ...ablehnungskandidat.stage1,
-      claimedAmount: 2500.0,
-      costEstimate: 2500.0
+      claimedAmount: 5000.0,
+      costEstimate: 5000.0
     }
   };
   const html = run(modifiedClaim);
   assert(
-    html.includes("Abgelehnt") && html.includes("Keine Deckung"),
-    `Expected HTML to contain "Abgelehnt" and "Keine Deckung" even with different amount, but got: ${html}`
+    html.includes("Ablehnung – Keine Deckung"),
+    `Expected HTML to contain "Ablehnung – Keine Deckung" even with different claim amount, but got: ${html}`
   );
 });
 
 test("[T5-REQ-003] Standardfall zeigt keine Ablehnung", () => {
   const html = run(standardfall);
   assert(
-    !html.includes("Abgelehnt"),
-    `Expected HTML to NOT contain "Abgelehnt" for approved case, but got: ${html}`
+    !html.includes("Ablehnung"),
+    `Expected HTML to NOT contain "Ablehnung" for approved case, but got: ${html}`
+  );
+});
+
+test("[T5-REQ-003] Ablehnungsfall mit Deckung zeigt nicht \"Keine Deckung\"", () => {
+  const modifiedClaim: Claim = {
+    ...ablehnungskandidat,
+    stage2: {
+      ...ablehnungskandidat.stage2,
+      coverageDecision: "gedeckt"
+    }
+  };
+  const html = run(modifiedClaim);
+  assert(
+    !html.includes("Ablehnung – Keine Deckung"),
+    `Expected HTML to NOT contain "Ablehnung – Keine Deckung" when coverageDecision is "gedeckt", but got: ${html}`
   );
 });
