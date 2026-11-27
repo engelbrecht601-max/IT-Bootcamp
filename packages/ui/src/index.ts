@@ -45,7 +45,9 @@ export function run(claim: Claim): string {
   }
 
   // T5-REQ-004: Pfefferminzgrüner Hintergrund für die Oberfläche
+  // T5-REQ-005: Logo der Pfefferminzia AG
   return `<main style="background-color: #98DF94; padding: 20px; min-height: 100vh;">
+    <div class="logo" style="font-weight: bold; font-size: 24px; margin-bottom: 20px;">Pfefferminzia AG</div>
     <div class="claim-row">
       <div class="claim-id">${claim.claimId}</div>
       <div class="claimant-name">${claimantName}</div>
