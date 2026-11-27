@@ -1,0 +1,23 @@
+{
+  "id": "T1-CR-001",
+  "task": 1,
+  "requirementId": "T1-REQ-001",
+  "rationale": "Markiert eine Meldung als verspätet, wenn mehr als sechs Monate zwischen Schadentag und Meldungstag liegen.",
+  "fragment": {
+    "properties": {
+      "stage1": {
+        "properties": {
+          "isLateReport": {
+            "description": "Meldung erfolgte mehr als sechs Monate nach dem Schadentag.",
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T11:15:34.050Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T11:15:34.050Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
