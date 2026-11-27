@@ -39,9 +39,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ein Standardfall (SCH-2026-00101, Anspruchsteller Jonas Albers, Auto-Schaden), wenn die Listenansicht angezeigt wird, dann sieht man Schadennummer, Anspruchsteller und aktuelle Stage auf einen Blick.
   2. Gegeben der Fall ist nach allen vier Phasen abgeschlossen (reguliert), wenn man die Listenansicht öffnet, dann sieht man einen grünen Haken und den Text „Abgeschlossen".
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
