@@ -18,6 +18,26 @@ export interface Report {
   answers: Record<string, string>;
 }
 
+export interface Stage1 {
+  costEstimate?: number;
+  damagedItem?: string;
+  injury?: string;
+  lossOfEarnings?: number;
+}
+
+export interface Stage2 {
+  coverageDecision?: string;
+  deductible?: number;
+  hints?: string;
+}
+
+export interface Stage3 {
+  completedAt?: string;
+  assessedAmount?: number;
+  calculation?: string;
+  provisional?: boolean;
+}
+
 export interface Claim {
   claimId: string;
   meta: {
@@ -29,8 +49,8 @@ export interface Claim {
   trace: TraceEntry[];
   error?: { stage: StageNumber; code: string; message: string };
   report?: Report;
-  stage1?: Record<string, unknown>;
-  stage2?: Record<string, unknown>;
-  stage3?: Record<string, unknown>;
+  stage1?: Stage1;
+  stage2?: Stage2;
+  stage3?: Stage3;
   stage4?: Record<string, unknown>;
 }
