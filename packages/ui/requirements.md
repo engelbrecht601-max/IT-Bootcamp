@@ -113,6 +113,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-007 grün (2 Tests). Gegenprobe mit run(): 4-ende Standardfall und Grenzfall zeigen 'Abgeschlossen' ohne 'Stage 5'; 3-4 Standardfall/Grenzfall (Regulierung noch ohne Ergebnis) zeigen es nicht mehr (früherer Blocker behoben); 4-ende Standardfall ohne Entscheidung der Regulierung zeigt es nicht; Ablehnungskandidat zeigt es nicht. Lücke: kein Test für 'noch nicht abgeschlossen'; Kriterium verlangt es nicht. Stage-Konformität nicht relevant (UI).
 
+### T5-REQ-008: Vorgangsübersicht als Kartenansicht mit Modal-Details
+
+- **User Story:** Als Sachbearbeiter:in möchte ich beim Öffnen der Oberfläche eine moderne Kartenansicht aller Vorgänge sehen und einen Vorgang anklicken können, um seine Details in einem Modal zu sehen, damit ich effizient arbeiten kann.
+- **Akzeptanzkriterien:**
+  1. Gegeben alle Vorgänge aus den Musterakten. Wenn ich die Startseite öffne, dann sehe ich eine Kartenansicht mit einer Karte pro Vorgang. Jede Karte zeigt Schadennummer (z.B. SCH-2026-00101), Anspruchsteller (z.B. Jonas Albers), Schadenart (z.B. Sachschaden) und Stage (z.B. „Stage 2: Deckungsprüfung").
+  2. Gegeben ein abgelehnter Vorgang SCH-2026-00103. Wenn ich die Startseite öffne, dann ist die Karte rot hinterlegt und zeigt nicht nur ein Symbol, sondern auch deutlich Text, dass dieser Vorgang abgelehnt wurde (z.B. „Abgelehnt").
+  3. Gegeben ein Vorgang SCH-2026-00101 in der Kartenansicht. Wenn ich auf die Karte klicke, dann öffnet sich ein Modal mit den vollständigen Details: Vorgangsnummer, Schaden- und Meldedatum, Bearbeitungsverlauf mit Stage, Datum, Uhrzeit, Aktion und Notiz.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
