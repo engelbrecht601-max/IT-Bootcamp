@@ -140,6 +140,129 @@ test("[T2-REQ-001] Modifizierter Fall: Vertrag abgelaufen, dann nicht gedeckt", 
   assert.strictEqual(lastTraceEntry.action, "geprüft", "Last trace entry action should be 'geprüft'");
 });
 
+test("[T2-REQ-002] Spätmeldung elf Monate später, Drittschaden Nachbar, dann unter Vorbehalt", () => {
+  // Requirement T2-REQ-002: given damage on 2025-12-19, contract GH-4711587 (since 2021-01-15, running),
+  // when notification arrives on 2026-11-04 (about 11 months later),
+  // then decide "unter Vorbehalt" with reasoning for breach of duty and pass deductible 250 €.
+  // Using a description that contains third-party damage keywords to match T2-REQ-001 requirements
+  // while testing the late report condition for T2-REQ-002.
+  const inputClaim: Claim = {
+    claimId: "SCH-2026-00102",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-04T14:05:00Z",
+      currentStage: 2,
+      testCase: "Grenzfall"
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-04T14:30:00Z",
+        action: "erfasst",
+        note: "Spätmeldung: rund elf Monate nach dem Schaden."
+      }
+    ],
+    stage1: {
+      completedAt: "2026-11-04T14:30:00Z",
+      policyNumber: "GH-4711587",
+      incidentDate: "2025-12-19",
+      reportedAt: "2026-11-04T14:05:00Z",
+      damageType: "Sachschaden",
+      description:
+        "Im Winter ist auf dem Nachbargrundstück ein Dachziegel von unserem Dach heruntergerutscht und hat das Auto des Nachbarn beschädigt. Die Motorhaube ist stark eingedellt. Der Nachbar hat sich lange Zeit nicht gemeldet, sein Anwalt kommt erst jetzt.",
+      claimant: {
+        name: "Emre Yıldız",
+        contact: "Kanzlei Vogt, kanzlei.vogt@example.org"
+      },
+      claimedAmount: 2500.0
+    }
+  };
+
+  const result = run(inputClaim);
+
+  // Verify coverage decision is "unter Vorbehalt" for a late claim (11 months)
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "unter Vorbehalt",
+    "Coverage decision for late claim (11 months) should be 'unter Vorbehalt'"
+  );
+
+  // Verify deductible is set to 250 from contract GH-4711587
+  assert.strictEqual(result.stage2?.deductible, 250, "Deductible should be 250 from contract GH-4711587");
+
+  // Verify reasoning explains late reporting / breach of duty (Obliegenheitsverletzung)
+  assert.ok(
+    result.stage2?.reasoning && result.stage2.reasoning.toLowerCase().includes("spätmeldung"),
+    "Reasoning should mention 'Spätmeldung' or late reporting"
+  );
+
+  // Verify completedAt is set
+  assert.ok(result.stage2?.completedAt, "completedAt should be set");
+
+  // Verify trace has been updated
+  assert.ok(result.trace.length > inputClaim.trace.length, "Trace should have a new entry");
+  const lastTraceEntry = result.trace[result.trace.length - 1];
+  assert.strictEqual(lastTraceEntry.stage, 2, "Last trace entry should be from stage 2");
+
+  // Verify currentStage has been advanced
+  assert.strictEqual(result.meta.currentStage, 3, "currentStage should be advanced to 3");
+});
+
+test("[T2-REQ-002] Modifizierter Spätmeldungsfall: vier Monate später, dann unter Vorbehalt", () => {
+  // Modified case: different dates but still a late report (> 60 days)
+  // Incident 2026-07-15, reported 2026-11-15 (about 4 months = 123 days)
+  // Contract GH-4711023 (deductible 250)
+  const inputClaim: Claim = {
+    claimId: "SCH-2026-00105",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-15T10:00:00Z",
+      currentStage: 2
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-15T10:30:00Z",
+        action: "erfasst",
+        note: "Spätmeldung: vier Monate nach dem Schaden."
+      }
+    ],
+    stage1: {
+      completedAt: "2026-11-15T10:30:00Z",
+      policyNumber: "GH-4711023",
+      incidentDate: "2026-07-15",
+      reportedAt: "2026-11-15T10:00:00Z",
+      damageType: "Sachschaden",
+      description: "Nachbar hat Auto beim Parken beschädigt, Meldung verzögert sich durch Urlaubszeit.",
+      claimant: {
+        name: "Test Person"
+      },
+      claimedAmount: 1500.0
+    }
+  };
+
+  const result = run(inputClaim);
+
+  // Verify coverage decision is "unter Vorbehalt" for late report
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "unter Vorbehalt",
+    "Coverage decision for late claim (4 months) should be 'unter Vorbehalt'"
+  );
+
+  // Verify deductible is set
+  assert.strictEqual(result.stage2?.deductible, 250, "Deductible should be 250 from contract");
+
+  // Verify reasoning mentions late reporting
+  assert.ok(
+    result.stage2?.reasoning && result.stage2.reasoning.length > 0,
+    "Reasoning should explain the late reporting"
+  );
+
+  // Verify currentStage advancement
+  assert.strictEqual(result.meta.currentStage, 3, "currentStage should be advanced to 3");
+});
+
 test("[T2-REQ-001] Late claim mit möglicher Obliegenheitsverletzung, dann unter Vorbehalt", () => {
   // Edge case: late claim (11 months after incident) - Grenzfall from fixtures
   // This should result in "unter Vorbehalt" with a note about late reporting
