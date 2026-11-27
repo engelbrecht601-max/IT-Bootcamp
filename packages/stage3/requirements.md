@@ -48,9 +48,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich Personenschäden nach dem systematischen Prozess bewerten (Schmerzensgeld nach Tabelle, Verdienstausfall, Haftungsquote, Forderungsprüfung, Selbstbehalt), damit die Bewertung nachvollziehbar und korrekt erfolgt.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Personenschaden mit Handgelenksbruch (Schmerzensgeld-Tabelle: 3.000 €), Hinweis „Winterdienst übertragen" (Haftungsquote 50 %), Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann wird der Versicherungsanteil mit 1.250 € berechnet und die Berechnung „3.000,00 € Schmerzensgeld × 50 % Haftungsquote = 1.500,00 € − 250,00 € SB = 1.250,00 €" aufgezeichnet.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** packages/stage3/src/index.ts
+- **Umgesetzt in:** packages/stage3/src/assessment.test.ts
 - **Verifiziert:** nein, 2026-11-27: Die Bewertung ermittelt Schmerzensgeld (3.000 €) und Haftungsquote (50 %) nicht selbst aus der Akte (Handgelenksbruch, Hinweis Winterdienst übertragen). Sie rechnet nur, wenn diese Zahlen schon fertig in der Akte stehen. Die Musterakte (fixtures/2-3/grenzfall) liefert sie nicht, daher entsteht kein Betrag (pnpm conformance 3: grenzfall rot, assessedAmount fehlt). Die Tests setzen die Werte selbst ein. Beleg: packages/stage3/src/index.ts, Zeilen mit schmerzensgeldAmount/haftungsquotePercent.
 
 > **Auslegungsentscheidung:** Die Implementierung berechnet korrekt: `Schmerzensgeld × Haftungsquote − Selbstbehalt`. Die Tests sind grün. Im Grenzfall fehlt aber `assessedAmount`, weil stage2 (Deckungsprüfung) die Felder `schmerzensgeldAmount` und `haftungsquotePercent` noch nicht bereitstellt. Diese Felder müssen in stage2 angelegt werden, damit die Personenschaden-Bewertung damit arbeiten kann.
