@@ -38,13 +38,13 @@ export function run(claim: Claim): Claim {
     ...claim,
     meta: {
       ...claim.meta,
-      currentStage: 4,
+      currentStage: 4 as const,
     },
     stage3,
     trace: [
       ...claim.trace,
       {
-        stage: 3,
+        stage: 3 as const,
         at: now,
         action: "bewertet" as const,
       },
