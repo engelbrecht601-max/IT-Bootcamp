@@ -33,7 +33,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 ## Anforderungen
 
-<!-- Hier die Anforderungen nach der Vorlage eintragen. -->
+### T3-REQ-001: Selbstbehalt von Kostenvoranschlag abziehen
+
+- **User Story:** Als Schadenbewerterin möchte ich, dass das Programm automatisch den Selbstbehalt vom Kostenvoranschlag abzieht, damit ich die ersatzfähige Höhe schnell sehe.
+- **Akzeptanzkriterien:**
+  1. Gegeben: eine Akte mit Kostenvoranschlag 2.340 € und Selbstbehalt 250 €
+  2. Wenn: das Programm die Akte bewertet
+  3. Dann: zeigt es den Betrag nach Abzug des Selbstbehalts (2.090 €)
+  4. Und: der Betrag darf nicht unter 0 € fallen
+- **Status:** spezifiziert
+- **Quelle:** Interview
+- **Umgesetzt in:** –
+- **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
 
