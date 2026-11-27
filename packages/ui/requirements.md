@@ -98,6 +98,8 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Der Button 'Nächster abgelehnter Fall' ist nur ein Bild ohne Funktion: Die Oberfläche kennt nur eine einzelne Akte, springt daher nie zum nächsten abgelehnten Fall (Kriterium 2) und wird beim letzten abgelehnten Fall nie deaktiviert oder ausgeblendet (Kriterium 3). Die drei Tests prüfen nur, ob der Button-Text vorkommt.
 
+> **Auslegungsentscheidung 2026-11-27:** `run()`-Signatur wird zu `run(claim, rejectedClaims)`. Die Funktion erhält die komplette Liste aller abgelehnten Fälle, damit sie für den Button das nächste Element ermitteln und den Button am Ende deaktivieren kann.
+
 ## Offene Fragen an die Fachperson
 
 - 
