@@ -62,6 +62,17 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage3/src/index.ts packages/stage3/src/index.test.ts
 - **Verifiziert:** 2026-11-27, Tests grün (11). Mit abgewandelten Akten geprüft: 500 €/50 %/SB 250 ergibt 0 €; 1000 € ohne Quote/SB 100 ergibt 900 € (auch bei Deckung unter Vorbehalt, der frühere Fehler mit erfundener 50-%-Quote ist behoben); 3000 €/30 %/SB 150 ergibt 750 €. Rechnungstext und ein Trace-Eintrag stimmen. Lücke: Die Grenzfall-Akte (Personenschaden ohne Schmerzensgeld-Betrag) wird unverändert durchgereicht, daher meldet pnpm conformance 3 dort einen Verstoß (kein Trace, kein Block, Stufe bleibt 3); das regelt diese Anforderung nicht, muss aber in einer späteren geklärt werden.
 
+### T3-REQ-003: Ablehnungsgründe prüfen
+
+- **User Story:** Als Schadenbewerterin möchte ich feststellen, wenn der Schaden nicht gedeckt ist oder wenn mir der Kostenvoranschlag fehlt, damit ich die Akte mit dem passenden Hinweis zurückweise statt sie zu bewerten.
+- **Akzeptanzkriterien:**
+  1. Gegeben: Sachschaden ohne Kostenvoranschlag. Wenn ich die Akte bewerte, dann gebe ich sie zurück mit „Kostenvoranschlag fehlt, beim Anspruchsteller nachfordern".
+  2. Gegeben: Sachschaden mit Kostenvoranschlag, aber coverageDecision „nicht gedeckt". Wenn ich die Akte bewerte, dann zeige ich Betrag 0 € und „keine Bewertung mangels Deckung".
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage3/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-003: 3 Tests grün. Code gelesen: Rückweisung ohne Kostenvoranschlag setzt jetzt stage, code, message und hängt einen Verlaufseintrag an (früherer Blocker behoben). Abgewandelte Eingaben (anderer Betrag/Selbstbehalt, Schadenart Personenschaden, gedeckt ohne KVA) liefern erwartete Ergebnisse; nicht gedeckt gibt 0 € und den Grund. conformance 3: Musterakte Grenzfall (Personenschaden, unter Vorbehalt) schlägt fehl, gehört aber nicht zu dieser Anforderung. Lücke: Test 1 prüft nur den Meldungstext, nicht Stufe/Code/Verlauf.
+
 ## Offene Fragen an die Fachperson
 
 - 

@@ -178,3 +178,78 @@ test("[T4-REQ-003] Wenn Ablehnungsfall, rejectionLetter enthält Schadennummer, 
   // Verify dispute deadline is included
   assert.ok(letter.includes("Monat") || letter.includes("monat"), "Letter must mention the dispute period");
 });
+
+test("[T4-REQ-004] Gegeben gedeckter Fall mit stage4.assignedTo, bleibt Zuweisung erhalten", () => {
+  const claim = structuredClone(standardfallInput) as unknown as Claim;
+
+  // Initialize stage4 block with assignedTo from UI
+  if (!claim.stage4) {
+    claim.stage4 = {};
+  }
+  claim.stage4.assignedTo = "Maria Schmidt";
+
+  // Modify assessed amount to verify assignedTo is independent of amount
+  if (claim.stage3) {
+    claim.stage3.assessedAmount = 1234.56;
+    claim.stage3.calculation = "2.340,00 € KVA − 1.105,44 € SB = 1.234,56 €";
+  }
+
+  // Verify input conditions
+  assert.equal(claim.stage2?.coverageDecision, "gedeckt", "Case must have coverage 'gedeckt'");
+  assert.equal(claim.stage3?.provisional, false, "Case must have non-provisional assessment");
+  assert.equal(claim.stage3?.assessedAmount, 1234.56, "Case must have modified assessed amount");
+  assert.equal(claim.stage4?.assignedTo, "Maria Schmidt", "Input must have stage4.assignedTo = 'Maria Schmidt'");
+
+  const result = run(claim);
+
+  // Check that stage4 block preserves assignedTo
+  assert.ok(result.stage4, "stage4 block must exist");
+  assert.equal(result.stage4.assignedTo, "Maria Schmidt", "assignedTo must remain 'Maria Schmidt' after processing");
+  assert.equal(result.stage4.payoutAmount, 1234.56, "payoutAmount must follow the assessed amount");
+  assert.equal(result.stage4.settlementDecision, "Zahlung", "settlementDecision must be 'Zahlung'");
+});
+
+test("[T4-REQ-004] Gegeben gedeckter Fall ohne stage4.assignedTo, bleibt leer", () => {
+  const claim = structuredClone(standardfallInput) as unknown as Claim;
+
+  // Initialize stage4 block without assignedTo - simulate UI not assigning anyone yet
+  if (!claim.stage4) {
+    claim.stage4 = {};
+  }
+  // Don't set assignedTo
+
+  // Verify input conditions
+  assert.equal(claim.stage2?.coverageDecision, "gedeckt", "Case must have coverage 'gedeckt'");
+  assert.equal(claim.stage3?.provisional, false, "Case must have non-provisional assessment");
+  assert.ok(!claim.stage4?.assignedTo, "Input must not have stage4.assignedTo");
+
+  const result = run(claim);
+
+  // Check that stage4 block has no assignedTo
+  assert.ok(result.stage4, "stage4 block must exist");
+  // assignedTo should either not exist or be undefined/empty
+  assert.ok(!result.stage4.assignedTo, "assignedTo must remain empty when not set in input");
+  assert.equal(result.stage4.settlementDecision, "Zahlung", "settlementDecision must be 'Zahlung'");
+});
+
+test("[T4-REQ-004] Gegeben nicht gedeckter Fall mit stage4.assignedTo, bleibt Zuweisung bei Ablehnung erhalten", () => {
+  const claim = structuredClone(ablehnungskandidatInput) as unknown as Claim;
+
+  // Initialize stage4 block with assignedTo from UI
+  if (!claim.stage4) {
+    claim.stage4 = {};
+  }
+  claim.stage4.assignedTo = "Klaus Meyer";
+
+  // Verify input conditions
+  assert.equal(claim.stage2?.coverageDecision, "nicht gedeckt", "Case must have coverage 'nicht gedeckt'");
+  assert.equal(claim.stage4?.assignedTo, "Klaus Meyer", "Input must have stage4.assignedTo = 'Klaus Meyer'");
+
+  const result = run(claim);
+
+  // Check that stage4 block preserves assignedTo even for rejection
+  assert.ok(result.stage4, "stage4 block must exist");
+  assert.equal(result.stage4.assignedTo, "Klaus Meyer", "assignedTo must remain 'Klaus Meyer' after rejection");
+  assert.equal(result.stage4.settlementDecision, "Ablehnung", "settlementDecision must be 'Ablehnung'");
+  assert.equal(result.stage4.payoutAmount, 0, "payoutAmount must be 0 for rejection");
+});
