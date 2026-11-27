@@ -12,6 +12,7 @@ export type { Claim } from "./claim.js";
 export function run(claim: Claim): Claim {
   // T4-REQ-001: Freigabe eines Falles bis 10.000€
   // T4-REQ-002: Zahlung bei "unter Vorbehalt"
+  // T4-REQ-003: Ablehnung eines nicht gedeckten Falles
   const stage2 = claim.stage2;
   const stage3 = claim.stage3;
 
@@ -22,6 +23,7 @@ export function run(claim: Claim): Claim {
   // Check conditions for settlement approval
   const isGedeckt = coverageDecision === "gedeckt";
   const isUnterVorbehalt = coverageDecision === "unter Vorbehalt";
+  const isNichtGedeckt = coverageDecision === "nicht gedeckt";
   const isAssessmentComplete = !isProvisional;
   const hasAmount = assessedAmount && assessedAmount > 0;
   const withinLimit = assessedAmount ? assessedAmount <= 10000 : false;
@@ -32,6 +34,29 @@ export function run(claim: Claim): Claim {
 
   // T4-REQ-002: Cases under reservation (no limit)
   const isReq002Approved = isUnterVorbehalt && isAssessmentComplete && hasAmount && hasRecipient;
+
+  // T4-REQ-003: Reject non-covered cases
+  if (isNichtGedeckt) {
+    const now = new Date().toISOString();
+
+    claim.stage4 = {
+      settlementDecision: "Ablehnung",
+      completedAt: now,
+    };
+
+    // Add trace entry
+    claim.trace.push({
+      stage: 4,
+      at: now,
+      action: "reguliert",
+      note: `Ablehnung: Nicht gedeckt.`,
+    });
+
+    // Update current stage
+    claim.meta.currentStage = 4;
+
+    return claim;
+  }
 
   if (isReq001Approved || isReq002Approved) {
     // Approve settlement
