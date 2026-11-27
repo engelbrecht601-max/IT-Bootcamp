@@ -69,6 +69,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 > Das HTML zeigt „Abgelehnt" statt „Ablehnung", um die Handlung (das Ablehnen) deutlich zu machen.
 
+### T5-REQ-004: Bearbeitungsschritt anzeigen (wenn nicht fertig)
+
+- **User Story:** Als Sachbearbeiterin möchte ich für jeden Vorgang sehen, in welchem Bearbeitungsschritt (Schadenaufnahme, Deckungsprüfung, Schadenbewertung, Regulierung) er sich gerade befindet, wenn er noch nicht fertig ist, damit ich auf einen Blick weiß, was als nächstes zu tun ist.
+- **Akzeptanzkriterien:**
+  1. Gegeben eine Akte in der Detailansicht nach Schadenaufnahme, wenn die Seite geladen wird, dann zeigt sie an: „In Bearbeitung: Deckungsprüfung"
+  2. Gegeben eine Akte nach Deckungsprüfung, wenn die Seite geladen wird, dann zeigt sie an: „In Bearbeitung: Schadenbewertung"
+  3. Gegeben die abgelehnte Akte (SCH-2026-00103), wenn die Seite geladen wird, dann zeigt sie nicht „In Bearbeitung", weil die Akte fertig ist
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
