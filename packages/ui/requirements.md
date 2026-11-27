@@ -123,7 +123,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Oberfläche ist weiterhin eine Tabellenzeile und keine Kartenansicht; ein Modal gibt es nicht (nur ein ein-/ausblendbarer Detailbereich unter der Tabelle, index.ts Zeilen ca. 130-190). Bei abgelehnten Vorgängen steht kein deutliches 'Abgelehnt' auf der Karte, nur 'abgelehnt: <Grund>' kleingeschrieben in der Statusspalte (Gegenprobe: run() mit Ablehnung enthält weder 'Abgelehnt', noch 'card'/'modal'). Die Tests sind zu lasch: Alternativen wie /Details|Modal|onclick/, /red|rot/ und /Ablehnung/ bleiben auch ohne Karten und Modal grün.
+- **Verifiziert:** nein, 2026-11-27: Die Oberfläche ist weiterhin eine Tabellenzeile, keine Kartenansicht, und es gibt kein Modal, nur einen ein-/ausblendbaren Bereich (index.ts ca. Z. 130-206). Abgelehnte Vorgänge zeigen kein deutliches 'Abgelehnt' (Gegenprobe run() mit Ablehnung: kein 'Abgelehnt', nur Sachtext in Zeile mit rotem Hintergrund). Die Tests sind zu lasch (Alternativen wie /Details|Modal|onclick/ und /Ablehnung/ bleiben grün, daher grün trotz fehlender Karten und Modal).
 
 ## Offene Fragen an die Fachperson
 
