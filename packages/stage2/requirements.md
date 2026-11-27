@@ -65,7 +65,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Eigenschaden sucht nur Schlagwörter im Freitext (Zeilen 79-83 in packages/stage2/src/index.ts) und vergleicht nichts mit dem Versicherungsnehmer: Dieselbe Einliegerwohnung des Versicherungsnehmers gilt ohne die Wörter selbst/Eigentümer als gedeckt, ein Schaden beim Nachbarn mit diesen Wörtern als nicht gedeckt. Nachgestellt mit abgewandelter Musterakte, Tests bleiben grün.
+- **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Eigentumsschaden sucht nur Schlagwörter im Freitext (Zeilen 79-91 in packages/stage2/src/index.ts). Meldet der Versicherungsnehmer Heinrich Kramer selbst einen Wasserschaden an Parkett und Küche in seiner Wohnung, ohne eines dieser Wörter, wird er als gedeckt entschieden. Außerdem schreibt die Stage keine Begründung (Kriterium 2: weil es ein Eigentumsschaden ist).
 
 ## Offene Fragen an die Fachperson
 
