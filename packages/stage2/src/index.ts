@@ -24,7 +24,7 @@ function loadPolicies(): PolicyMasterData[] {
   return JSON.parse(content);
 }
 
-function isCovered(policyNumber: string): { covered: boolean; deductible?: number; policyHolder?: string; propertyManager?: string | null } {
+function isCovered(policyNumber: string, incidentDate: string): { covered: boolean; deductible?: number; policyHolder?: string; propertyManager?: string | null } {
   const policies = loadPolicies();
   const policy = policies.find((p) => p.policyNumber.toUpperCase() === policyNumber.toUpperCase());
 
@@ -32,11 +32,12 @@ function isCovered(policyNumber: string): { covered: boolean; deductible?: numbe
     return { covered: false };
   }
 
-  const today = new Date();
+  const incident = new Date(incidentDate);
+  const start = new Date(policy.start);
   const end = policy.end ? new Date(policy.end) : null;
 
-  // T2-REQ-001: Schaden ist gedeckt, wenn Vertrag heute noch aktiv ist
-  const isActive = !end || end >= today;
+  // T2-REQ-001: Schaden ist gedeckt, wenn Vertrag am Schadentag aktiv war
+  const isActive = incident >= start && (!end || incident <= end);
 
   return {
     covered: isActive,
@@ -96,24 +97,50 @@ export function run(claim: Claim): Claim {
   const description = claim.stage1?.description as string;
   const claimant = claim.stage1?.claimant as { name?: string } | undefined;
 
-  const { covered, deductible, policyHolder, propertyManager } = isCovered(policyNumber);
+  const { covered, deductible, policyHolder, propertyManager } = isCovered(policyNumber, incidentDate);
 
   let coverageDecision = covered ? "gedeckt" : "nicht gedeckt";
   let finalDeductible = covered ? deductible : undefined;
   const hints: string[] = [];
+  let reasoning = "";
 
   // T2-REQ-003: Eigenschaden (unabhängig von der Schadensart), Selbstbehalt bleibt erhalten
   if (covered && isOwnDamage(claimant?.name, description, policyHolder, propertyManager)) {
     coverageDecision = "nicht gedeckt";
     finalDeductible = deductible;
+    if (sameName(claimant?.name, policyHolder) || sameName(claimant?.name, propertyManager)) {
+      reasoning = "Der Anspruchsteller ist der Versicherungsnehmer oder die Hausverwaltung selbst. Die Gebäudehaftpflicht deckt nur Schäden Dritter.";
+    } else {
+      reasoning = "Der Schaden betrifft selbst genutzte Räume des Versicherungsnehmers. Die Gebäudehaftpflicht deckt nur Schäden Dritter.";
+    }
     hints.push(
-      "Der Schaden betrifft Räume oder Ansprüche des Versicherungsnehmers selbst. Die Gebäudehaftpflicht deckt nur Schäden Dritter, deshalb besteht hierfür kein Versicherungsschutz."
+      "Der Schaden betrifft den Versicherungsnehmer oder selbst genutzte Bereiche. Die Gebäudehaftpflicht deckt nur Schäden Dritter."
     );
   }
   // T2-REQ-002: Check for late reporting
   if (coverageDecision === "gedeckt" && incidentDate && reportedAt && isLateReport(incidentDate, reportedAt)) {
     coverageDecision = "unter Vorbehalt";
+    const incidentDateObj = new Date(incidentDate);
+    const reportedAtObj = new Date(reportedAt);
+    const monthsDiff = Math.round((reportedAtObj.getTime() - incidentDateObj.getTime()) / (1000 * 60 * 60 * 24 * 30.44));
+    reasoning = `Der Schaden wurde ${monthsDiff} Monate nach dem Ereignis gemeldet, was eine Obliegenheitsverletzung darstellt. Der Versicherungsschutz wird unter Vorbehalt gestellt.`;
     hints.push("Spätmeldung: Die Meldung ist über sechs Monate nach dem Schadenereignis eingegangen.");
+  }
+
+  // T2-REQ-004: Wenn noch keine reasoning gesetzt, normale Deckung dokumentieren
+  if (!reasoning) {
+    if (coverageDecision === "gedeckt") {
+      reasoning = "Der Vertrag war am Schadentag aktiv. Der Schaden ist ein typischer Gebäudehaftpflichtschaden gegenüber Dritten und wird vollständig gedeckt.";
+    } else {
+      const policies = loadPolicies();
+      const policyExists = policies.find((p) => p.policyNumber.toUpperCase() === policyNumber.toUpperCase());
+
+      if (!policyExists) {
+        reasoning = "Die Versicherungsnummer ist unbekannt. Die Gebäudehaftpflicht-Police deckt diesen Schaden nicht.";
+      } else {
+        reasoning = "Der Vertrag war am Schadentag nicht aktiv. Der Schaden ist nicht versichert.";
+      }
+    }
   }
 
   const updatedClaim: Claim = {
@@ -121,6 +148,8 @@ export function run(claim: Claim): Claim {
     stage2: {
       ...claim.stage2,
       coverageDecision,
+      // T2-REQ-004: Begründung der Entscheidung dokumentieren
+      reasoning,
       deductible: finalDeductible,
       hints: hints.length > 0 ? hints : undefined,
       completedAt: new Date().toISOString(),
