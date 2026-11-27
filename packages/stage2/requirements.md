@@ -50,7 +50,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich überprüfen, ob die Meldung über sechs Monate nach dem Schadenereignis eingegangen ist, damit ich „unter Vorbehalt" entscheiden kann, statt vollständig zu decken.
 - **Akzeptanzkriterien:**
   1. Gegeben ist die Meldung für Vertrag GH-4711587 mit Schadentag 19.12.2025 und Meldedatum 04.11.2026 (11 Monate später), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „conditionalCoverage" und hints enthält einen Hinweis auf die Spätmeldung.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
