@@ -1,0 +1,23 @@
+{
+  "id": "T1-CR-003",
+  "task": 1,
+  "requirementId": "T1-REQ-002",
+  "rationale": "Test",
+  "fragment": {
+    "properties": {
+      "stage1": {
+        "properties": {
+          "isOverdueTest": {
+            "description": "Test",
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T12:48:14.229Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T12:48:14.229Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}

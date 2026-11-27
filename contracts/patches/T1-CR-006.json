@@ -1,0 +1,23 @@
+{
+  "id": "T1-CR-006",
+  "task": 1,
+  "requirementId": "T1-REQ-002",
+  "rationale": "Markiert verspätete Meldungen über die Sechs-Monats-Frist.",
+  "fragment": {
+    "properties": {
+      "stage1": {
+        "properties": {
+          "lateNotification": {
+            "type": "boolean",
+            "description": "Verspätete Schadenmeldung"
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T13:36:50.814Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T13:36:50.814Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
