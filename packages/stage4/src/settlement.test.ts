@@ -380,3 +380,74 @@ test("[T4-REQ-003] Gegeben nicht gedeckter Fall mit anderer Begründung, dann wi
     `rejectionLetter should contain the modified reasoning: "${modifiedReasoning}"`
   );
 });
+
+// T4-REQ-004: Zurückgabe bei vorläufiger Bewertung
+test("[T4-REQ-004] Gegeben unter Vorbehalt mit vorläufiger Bewertung, dann wird Fall an Bewertung zurückgegeben", () => {
+  const claim = JSON.parse(JSON.stringify(grenzfallFixture)) as Claim;
+
+  // Set assessment to provisional to trigger return
+  if (!claim.stage3) claim.stage3 = { assessedAmount: 1250.0, provisional: true };
+  else {
+    claim.stage3.provisional = true;
+  }
+
+  const result = run(claim);
+
+  // Verify that stage4 block was NOT created
+  assert(!result.stage4, "stage4 block should NOT exist for provisional assessment");
+
+  // Verify error is set with correct code
+  assert(result.error, "error should be set");
+  assert.equal(
+    result.error.code,
+    "RUECKGABE_BEWERTUNG",
+    "error code should be 'RUECKGABE_BEWERTUNG'"
+  );
+
+  // Verify error message is set
+  assert(result.error.message, "error message should be set");
+
+  // Verify error stage is correct
+  assert.equal(result.error.stage, 4, "error stage should be 4");
+
+  // Verify a trace entry with 'abgebrochen' was added
+  const lastTrace = result.trace[result.trace.length - 1];
+  assert.equal(lastTrace.stage, 4, "last trace entry should be from stage 4");
+  assert.equal(lastTrace.action, "abgebrochen", "trace action should be 'abgebrochen'");
+});
+
+// T4-REQ-004: Zurückgabe mit anderer Bewertung
+test("[T4-REQ-004] Gegeben unter Vorbehalt mit anderer Bewertung und vorläufig, dann wird Fall zurückgegeben", () => {
+  const claim = JSON.parse(JSON.stringify(grenzfallFixture)) as Claim;
+
+  // Modify claimant name and amount, but keep provisional true
+  if (claim.stage1?.claimant) {
+    claim.stage1.claimant.name = "Maria Schmidt";
+  }
+  if (!claim.stage3) claim.stage3 = { assessedAmount: 5000.0, provisional: true };
+  else {
+    claim.stage3.assessedAmount = 5000.0;
+    claim.stage3.provisional = true;
+  }
+  claim.claimId = "SCH-2026-00105";
+
+  const result = run(claim);
+
+  // Verify that stage4 block was NOT created
+  assert(!result.stage4, "stage4 block should NOT exist even with different amount");
+
+  // Verify error is set with correct code
+  assert(result.error, "error should be set");
+  assert.equal(
+    result.error.code,
+    "RUECKGABE_BEWERTUNG",
+    "error code should be 'RUECKGABE_BEWERTUNG' regardless of amount"
+  );
+
+  // Verify claim ID is preserved in error context
+  assert.equal(
+    result.claimId,
+    "SCH-2026-00105",
+    "claimId should be preserved"
+  );
+});

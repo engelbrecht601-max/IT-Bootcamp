@@ -1,0 +1,38 @@
+{
+  "id": "T3-CR-001",
+  "task": 3,
+  "requirementId": "T3-REQ-008",
+  "rationale": "Erfassung von Gutachterberichten zu großen Schäden",
+  "fragment": {
+    "properties": {
+      "stage3": {
+        "properties": {
+          "expertAssessment": {
+            "description": "Gutachterbericht mit Reparaturkosten, Totalschaden oder Wertminderung",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "repairCosts": {
+                "type": "number",
+                "description": "Vom Gutachter festgestellte Reparaturkosten"
+              },
+              "isTotalLoss": {
+                "type": "boolean",
+                "description": "Markiert einen Totalschaden"
+              },
+              "devaluation": {
+                "type": "number",
+                "description": "Festgestellte Wertminderung in Euro"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T13:53:44.529Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T13:53:44.529Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}

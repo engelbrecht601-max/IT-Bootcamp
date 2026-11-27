@@ -13,6 +13,7 @@ export function run(claim: Claim): Claim {
   // T4-REQ-001: Freigabe eines Falles bis 10.000€
   // T4-REQ-002: Zahlung bei "unter Vorbehalt"
   // T4-REQ-003: Ablehnung eines nicht gedeckten Falles
+  // T4-REQ-004: Zurückgabe bei vorläufiger Bewertung
   const stage2 = claim.stage2;
   const stage3 = claim.stage3;
 
@@ -29,6 +30,27 @@ export function run(claim: Claim): Claim {
   const withinLimit = assessedAmount ? assessedAmount <= 10000 : false;
   const hasRecipient = !!claim.stage1?.claimant?.name;
 
+  const now = new Date().toISOString();
+
+  // T4-REQ-004: Return to assessment if provisional
+  if (isProvisional) {
+    claim.error = {
+      stage: 4,
+      code: "RUECKGABE_BEWERTUNG",
+      message: "Bewertung ist noch vorläufig, Vorgang wird an Schadenbewertung zurückgegeben.",
+    };
+
+    // Add trace entry
+    claim.trace.push({
+      stage: 4,
+      at: now,
+      action: "abgebrochen",
+      note: `Rückgabe an Schadenbewertung: Bewertung ist noch vorläufig.`,
+    });
+
+    return claim;
+  }
+
   // T4-REQ-001: Fully covered cases up to 10,000€
   const isReq001Approved = isGedeckt && isAssessmentComplete && hasAmount && withinLimit && hasRecipient;
 
@@ -37,7 +59,6 @@ export function run(claim: Claim): Claim {
 
   // T4-REQ-003: Reject non-covered cases
   if (isNichtGedeckt) {
-    const now = new Date().toISOString();
     const reasoning = stage2?.reasoning;
 
     if (!reasoning) {
@@ -69,7 +90,6 @@ export function run(claim: Claim): Claim {
 
   if (isReq001Approved || isReq002Approved) {
     // Approve settlement
-    const now = new Date().toISOString();
     const recipient = claim.stage1?.claimant?.name || "Anspruchsteller";
 
     claim.stage4 = {
