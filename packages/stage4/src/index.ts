@@ -28,6 +28,9 @@ export function run(claim: Claim): Claim {
   const now = new Date().toISOString();
   const updatedClaim = structuredClone(claim);
 
+  // T4-REQ-004: Preserve assigned processor from the UI
+  const previousAssignedTo = claim.stage4?.assignedTo;
+
   // T4-REQ-003: Handle rejection if coverage decision is "nicht gedeckt"
   if (updatedClaim.stage2?.coverageDecision === "nicht gedeckt") {
     updatedClaim.stage4 = {
@@ -36,6 +39,11 @@ export function run(claim: Claim): Claim {
       completedAt: now,
       rejectionLetter: generateRejectionLetter(updatedClaim),
     };
+
+    // T4-REQ-004: Preserve assigned processor name if set
+    if (previousAssignedTo) {
+      updatedClaim.stage4.assignedTo = previousAssignedTo;
+    }
 
     updatedClaim.trace.push({
       stage: 4,
@@ -50,6 +58,11 @@ export function run(claim: Claim): Claim {
       payoutAmount: updatedClaim.stage3?.assessedAmount ?? 0,
       completedAt: now,
     };
+
+    // T4-REQ-004: Preserve assigned processor name if set
+    if (previousAssignedTo) {
+      updatedClaim.stage4.assignedTo = previousAssignedTo;
+    }
 
     // T4-REQ-002: Document coverage reservation if decision was "unter Vorbehalt"
     if (updatedClaim.stage2?.coverageDecision === "unter Vorbehalt" && updatedClaim.stage2?.reasoning) {
