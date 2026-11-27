@@ -101,7 +101,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Die Tests prüfen die Stage-Bezeichnung (Kriterium 2) und die korrekte Anzeige der Sonderzeichen (Kriterium 4) nicht wirklich: Wenn die Bezeichnung 'Deckungsprüfung' im Code durch 'XXX' ersetzt wird, bleiben alle 5 Tests grün (Prüfmuster /Stage|2|Deckung/i trifft immer); der Test für Sonderzeichen würde auch ohne Maskierung bestehen.
 
 ## Offene Fragen an die Fachperson
 
