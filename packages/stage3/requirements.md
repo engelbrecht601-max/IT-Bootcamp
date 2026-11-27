@@ -57,10 +57,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   5. Gegeben: eine Akte mit Schmerzensgeld 1000 €, aber ohne Haftungsquote, Selbstbehalt 100 €
   6. Wenn: das Programm die Akte bewertet
   7. Dann: zeigt es die Rechnung 1000 € × 100 % = 1000 € – 100 € SB = 900 € an
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27, Präzisierung vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts packages/stage3/src/index.test.ts
-- **Verifiziert:** nein, 2026-11-27: Bei Schmerzensgeld ohne Haftungsquote rechnet das Programm bei Deckung 'unter Vorbehalt' mit einer selbst erfundenen 50 %-Quote (1000 € ohne Quote, SB 100 ergibt 400 € statt 900 €); das Kriterium verlangt ohne Quote immer 100 %. Die 50 % stehen fest im Code (index.ts, Zeile mit liabilityQuota ?? ...) und keine Eingabe oder Anforderung begründet sie; die Tests decken diesen Fall nicht ab.
+- **Verifiziert:** 2026-11-27, Tests grün (11). Mit abgewandelten Akten geprüft: 500 €/50 %/SB 250 ergibt 0 €; 1000 € ohne Quote/SB 100 ergibt 900 € (auch bei Deckung unter Vorbehalt, der frühere Fehler mit erfundener 50-%-Quote ist behoben); 3000 €/30 %/SB 150 ergibt 750 €. Rechnungstext und ein Trace-Eintrag stimmen. Lücke: Die Grenzfall-Akte (Personenschaden ohne Schmerzensgeld-Betrag) wird unverändert durchgereicht, daher meldet pnpm conformance 3 dort einen Verstoß (kein Trace, kein Block, Stufe bleibt 3); das regelt diese Anforderung nicht, muss aber in einer späteren geklärt werden.
 
 ## Offene Fragen an die Fachperson
 
