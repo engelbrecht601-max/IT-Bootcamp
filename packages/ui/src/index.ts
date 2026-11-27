@@ -11,7 +11,7 @@ export type { Claim } from "./claim.js";
 export function run(claim: Claim): string {
   // T5-REQ-001: Listenansicht mit Schadennummer, Anspruchsteller und Status
   const isCompleted = claim.meta.currentStage === 4 && claim.stage4;
-  const claimantName = claim.stage1?.claimant?.name || "Unbekannt";
+  const claimantName = (claim.stage1 as any)?.claimant?.name || "Unbekannt";
   const stageLabel = getStageLabel(claim.meta.currentStage);
 
   const statusSection = isCompleted
