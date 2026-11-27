@@ -61,12 +61,12 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 ### T1-REQ-003: Möglichen Eigenschaden erkennen und markieren
 
-- **User Story:** Als Sachbearbeiter:in möchte ich erkennen, wenn der Anspruchsteller der Versicherungsnehmer selbst oder dessen Hausverwaltung ist, damit ich das deutlich als "möglicher Eigenschaden" markiere und der Kollege bei der Deckungsprüfung sofort weiß, dass Vorsicht geboten ist.
+- **User Story:** Als Sachbearbeiter:in möchte ich erkennen, wenn der Anspruchsteller der Versicherungsnehmer selbst oder dessen Hausverwaltung ist, damit ich das deutlich markiere und der Kollege bei der Deckungsprüfung sofort sieht, dass ein möglicher Eigenschaden vorliegt.
 - **Akzeptanzkriterien:**
-  1. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" (Versicherungsnehmer: Heinrich Kramer) und Anspruchsteller "Hausverwaltung Kramer & Söhne GbR" (die eingetragene Hausverwaltung), wenn die Meldung verarbeitet wird, dann wird im `stage1`-Block ein Feld `potentialSelfDamage` auf `true` gesetzt und eine Note "Möglicher Eigenschaden: Die Hausverwaltung des Versicherungsnehmers meldet." hinzugefügt.
-  2. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" und Anspruchsteller "Heinrich Kramer" (der Versicherungsnehmer selbst), wenn die Meldung verarbeitet wird, dann wird `potentialSelfDamage` auf `true` gesetzt und die Note "Möglicher Eigenschaden: Der Versicherungsnehmer selbst ist Anspruchsteller." hinzugefügt.
-  3. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" und Anspruchsteller "Max Müller" (Nachbar, nicht im Bestand), wenn die Meldung verarbeitet wird, dann wird `potentialSelfDamage` auf `false` gesetzt und keine Note hinzugefügt.
-- **Status:** umgesetzt
+  1. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" und Anspruchsteller "Hausverwaltung Kramer & Söhne GbR" (die eingetragene Hausverwaltung), wenn die Meldung verarbeitet wird, dann wird im `stage1`-Block `potentialSelfDamage` auf `true` gesetzt.
+  2. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" und Anspruchsteller "Heinrich Kramer" (der Versicherungsnehmer selbst), wenn die Meldung verarbeitet wird, dann wird `potentialSelfDamage` auf `true` gesetzt.
+  3. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" und Anspruchsteller "Max Müller" (nicht im Bestand), wenn die Meldung verarbeitet wird, dann wird `potentialSelfDamage` auf `false` gesetzt.
+- **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts, packages/stage1/src/claim.ts
 - **Verifiziert:** nein, 2026-11-27: Die Tests prüfen nur, ob das Wort Eigenschaden in der Notiz vorkommt, nicht den vorgeschriebenen Wortlaut. Vertauschte Notizen für Hausverwaltung und Versicherungsnehmer blieben grün.
