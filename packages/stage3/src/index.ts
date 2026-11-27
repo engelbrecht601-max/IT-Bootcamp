@@ -19,12 +19,13 @@ export function run(claim: Claim): Claim {
     const deductible = stage2.deductible || 0;
     const assessedAmount = Math.max(0, costEstimate - deductible);
 
+    const fmt = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
     return {
       ...claim,
       stage3: {
         completedAt: now,
         assessedAmount,
-        calculation: `${costEstimate.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € KVA − ${deductible.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € SB = ${assessedAmount.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`,
+        calculation: `${fmt(costEstimate)} € KVA − ${fmt(deductible)} € SB = ${fmt(assessedAmount)} €`,
         provisional: false,
       },
       trace: [
@@ -46,18 +47,20 @@ export function run(claim: Claim): Claim {
   // T3-REQ-002: Schmerzensgeld mit Quote und Selbstbehalt abrechnen
   if (stage1?.painAndSuffering && stage2?.coverageDecision && stage2.coverageDecision !== "nicht gedeckt") {
     const painAndSuffering = stage1.painAndSuffering;
-    let liabilityQuota = stage2.liabilityQuota ?? 1.0; // T3-REQ-002: default to 100% if not set
+    // T3-REQ-002: Use explicit liabilityQuota if provided, otherwise default based on coverage decision
+    let liabilityQuota = stage2.liabilityQuota ?? (stage2.coverageDecision === "unter Vorbehalt" ? 0.5 : 1.0);
     const deductible = stage2.deductible || 0;
     const afterQuota = painAndSuffering * liabilityQuota;
     const assessedAmount = Math.max(0, afterQuota - deductible);
     const quotaPercent = Math.round(liabilityQuota * 100);
 
+    const fmt = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
     return {
       ...claim,
       stage3: {
         completedAt: now,
         assessedAmount,
-        calculation: `${painAndSuffering.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € × ${quotaPercent} % = ${afterQuota.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € − ${deductible.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € SB = ${assessedAmount.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`,
+        calculation: `${fmt(painAndSuffering)} € × ${quotaPercent} % = ${fmt(afterQuota)} € − ${fmt(deductible)} € SB = ${fmt(assessedAmount)} €`,
         provisional: false,
       },
       trace: [
