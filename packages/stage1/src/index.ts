@@ -50,6 +50,10 @@ function parseDateString(input: string): Date | null {
   // Try German format: d.m.yyyy or dd.mm.yyyy or d.m.yy (two-digit year)
   const parts = input.split(".");
   if (parts.length === 3) {
+    // Validate that each part contains only digits
+    if (!parts.every(p => /^\d+$/.test(p))) {
+      return null;
+    }
     const [day, month, year] = parts.map((p) => parseInt(p, 10));
 
     // Handle two-digit year (convert to four-digit)

@@ -81,7 +81,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Datumsprüfung ist zu großzügig: Angaben mit Zusatztext wie '1.11.2026x', '1.11.26abc' oder '1.1e1.2026' (wird zu 01.01.2026) sowie '01.11.0026' werden angenommen und angelegt statt mit UNVOLLSTAENDIGE_MELDUNG abgelehnt (index.ts parseDateString, parseInt ohne Prüfung auf reine Ziffern). Der frühere Fehler mit 2026-02-31 ist behoben.
+- **Verifiziert:** nein, 2026-11-27: Schadentage mit Zusatztext wie '1.11.2026x', '1.11.26abc' oder '1.1e1.2026' sowie '01.11.0026' werden angenommen und angelegt statt mit UNVOLLSTAENDIGE_MELDUNG abgelehnt (parseDateString in packages/stage1/src/index.ts prüft nicht auf reine Ziffern).
 
 ## Offene Fragen an die Fachperson
 
