@@ -234,4 +234,88 @@ describe("[T3-REQ-002] Schmerzensgeld mit Quote und Selbstbehalt abrechnen", () 
     assert.strictEqual(lastTrace?.stage, 3);
     assert.strictEqual(lastTrace?.action, "bewertet");
   });
+
+  test("[T3-REQ-002] mit explizit gesetzter Haftungsquote 50% rechnet korrekt", () => {
+    const claim: Claim = {
+      claimId: "test-010",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        injury: "Schädel-Hirn-Trauma",
+        painAndSuffering: 500,
+      },
+      stage2: {
+        coverageDecision: "gedeckt",
+        deductible: 250,
+        liabilityQuota: 0.5,
+        hints: ["Winterdienst war per Mietvertrag an die Mieter übertragen."],
+      },
+    };
+
+    const result = run(claim);
+
+    assert.strictEqual(result.stage3?.assessedAmount, 0);
+    assert(result.stage3?.calculation?.includes("500"));
+    assert(result.stage3?.calculation?.includes("50"));
+    assert(result.stage3?.calculation?.includes("250"));
+  });
+
+  test("[T3-REQ-002] mit explizit gesetzter Quote 75% rechnet korrekt", () => {
+    const claim: Claim = {
+      claimId: "test-011",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        injury: "Verbrühung",
+        painAndSuffering: 1000,
+      },
+      stage2: {
+        coverageDecision: "unter Vorbehalt",
+        deductible: 100,
+        liabilityQuota: 0.75,
+        hints: ["Mitverantwortung des Geschädigten"],
+      },
+    };
+
+    const result = run(claim);
+
+    // 1000 * 0.75 = 750, 750 - 100 = 650
+    assert.strictEqual(result.stage3?.assessedAmount, 650);
+    assert(result.stage3?.calculation?.includes("750"));
+    assert(result.stage3?.calculation?.includes("650"));
+  });
+
+  test("[T3-REQ-002] mit Fallback-Quote und beliebigen Werten: 2000 € Schmerzensgeld, 25% Quote, 500 € SB ergibt 0 €", () => {
+    const claim: Claim = {
+      claimId: "test-012",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        injury: "Beckenbruch",
+        painAndSuffering: 2000,
+      },
+      stage2: {
+        coverageDecision: "gedeckt",
+        deductible: 500,
+        liabilityQuota: 0.25,
+      },
+    };
+
+    const result = run(claim);
+
+    // 2000 * 0.25 = 500, 500 - 500 = 0
+    assert.strictEqual(result.stage3?.assessedAmount, 0);
+  });
 });
