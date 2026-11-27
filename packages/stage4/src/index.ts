@@ -9,30 +9,60 @@ export type { Claim } from "./claim.js";
  * Regeln: schreibt nur in `claim.stage4`, hängt genau einen Trace-Eintrag an, löscht nie Felder.
  * Übergabe an: Endzustand der Akte (UI, Task 5).
  */
-export function run(claim: Claim): Claim {
-  // T4-REQ-001: Create settlement block with payment decision and payout amount
-  const now = new Date().toISOString();
+function generateRejectionLetter(claim: Claim): string {
+  const reasoning = claim.stage2?.reasoning || "Keine Deckung.";
+  const widerspruchFrist = new Date();
+  widerspruchFrist.setMonth(widerspruchFrist.getMonth() + 1);
 
+  return `Ablehnungsschreiben
+
+Schadennummer: ${claim.claimId}
+
+Begründung:
+${reasoning}
+
+Sie haben das Recht, innerhalb eines Monats (bis ${widerspruchFrist.toLocaleDateString("de-DE")}) Widerspruch gegen diese Entscheidung einzulegen.`;
+}
+
+export function run(claim: Claim): Claim {
+  const now = new Date().toISOString();
   const updatedClaim = structuredClone(claim);
 
-  updatedClaim.stage4 = {
-    settlementDecision: "Zahlung",
-    payoutAmount: updatedClaim.stage3?.assessedAmount ?? 0,
-    completedAt: now,
-  };
+  // T4-REQ-003: Handle rejection if coverage decision is "nicht gedeckt"
+  if (updatedClaim.stage2?.coverageDecision === "nicht gedeckt") {
+    updatedClaim.stage4 = {
+      settlementDecision: "Ablehnung",
+      payoutAmount: 0,
+      completedAt: now,
+      rejectionLetter: generateRejectionLetter(updatedClaim),
+    };
 
-  // T4-REQ-002: Document coverage reservation if decision was "unter Vorbehalt"
-  if (updatedClaim.stage2?.coverageDecision === "unter Vorbehalt" && updatedClaim.stage2?.reasoning) {
-    updatedClaim.stage4.coverageNote = updatedClaim.stage2.reasoning;
+    updatedClaim.trace.push({
+      stage: 4,
+      action: "reguliert",
+      at: now,
+      note: `Schaden abgelehnt.`,
+    });
+  } else {
+    // T4-REQ-001 & T4-REQ-002: Handle payment cases
+    updatedClaim.stage4 = {
+      settlementDecision: "Zahlung",
+      payoutAmount: updatedClaim.stage3?.assessedAmount ?? 0,
+      completedAt: now,
+    };
+
+    // T4-REQ-002: Document coverage reservation if decision was "unter Vorbehalt"
+    if (updatedClaim.stage2?.coverageDecision === "unter Vorbehalt" && updatedClaim.stage2?.reasoning) {
+      updatedClaim.stage4.coverageNote = updatedClaim.stage2.reasoning;
+    }
+
+    updatedClaim.trace.push({
+      stage: 4,
+      action: "reguliert",
+      at: now,
+      note: `Zahlung in Höhe von ${updatedClaim.stage4.payoutAmount} € freigegeben.`,
+    });
   }
-
-  // T4-REQ-001: Add trace entry for settlement completion
-  updatedClaim.trace.push({
-    stage: 4,
-    action: "reguliert",
-    at: now,
-    note: `Zahlung in Höhe von ${updatedClaim.stage4.payoutAmount} € freigegeben.`,
-  });
 
   return updatedClaim;
 }

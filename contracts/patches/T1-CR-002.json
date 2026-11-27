@@ -1,0 +1,23 @@
+{
+  "id": "T1-CR-002",
+  "task": 1,
+  "requirementId": "T1-REQ-002",
+  "rationale": "Verspätete Meldungen müssen markiert werden, damit die Deckungsprüfung die Fristüberschreitung sofort sieht.",
+  "fragment": {
+    "properties": {
+      "stage1": {
+        "properties": {
+          "isOverdue": {
+            "description": "Markierung, ob die Meldung die Sechs-Monats-Frist überschritten hat.",
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T12:39:49.777Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T12:39:49.777Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}

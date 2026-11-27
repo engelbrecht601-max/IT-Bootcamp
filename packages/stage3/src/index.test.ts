@@ -102,3 +102,344 @@ describe("[T3-REQ-001] Selbstbehalt von Kostenvoranschlag abziehen", () => {
     assert.strictEqual(result.meta.currentStage, 4);
   });
 });
+
+describe("[T3-REQ-002] Schmerzensgeld mit Quote und Selbstbehalt abrechnen", () => {
+  test("berechnet Schmerzensgeld mit 50% Haftungsquote und Selbstbehalt", () => {
+    const claim: Claim = {
+      claimId: "test-005",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        injury: "Handgelenk gebrochen",
+        painAndSuffering: 500,
+      },
+      stage2: {
+        coverageDecision: "unter Vorbehalt",
+        deductible: 250,
+        liabilityQuota: 0.5,
+        hints: ["Winterdienst war per Mietvertrag an die Mieter übertragen."],
+      },
+    };
+
+    const result = run(claim);
+
+    assert.strictEqual(result.stage3?.assessedAmount, 0);
+  });
+
+  test("enthält die korrekte Berechnung als Text", () => {
+    const claim: Claim = {
+      claimId: "test-006",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        injury: "Handgelenk gebrochen",
+        painAndSuffering: 500,
+      },
+      stage2: {
+        coverageDecision: "unter Vorbehalt",
+        deductible: 250,
+        hints: ["Winterdienst war per Mietvertrag an die Mieter übertragen."],
+      },
+    };
+
+    const result = run(claim);
+
+    assert(result.stage3?.calculation);
+    assert(result.stage3.calculation.includes("500"));
+    assert(result.stage3.calculation.includes("50"));
+    assert(result.stage3.calculation.includes("250"));
+  });
+
+  test("lässt den Betrag nicht unter 0 € fallen", () => {
+    const claim: Claim = {
+      claimId: "test-007",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        injury: "Schürfwunde",
+        painAndSuffering: 100,
+      },
+      stage2: {
+        coverageDecision: "unter Vorbehalt",
+        deductible: 250,
+        hints: ["Winterdienst war übertragen."],
+      },
+    };
+
+    const result = run(claim);
+
+    assert.strictEqual(result.stage3?.assessedAmount, 0);
+  });
+
+  test("[T3-REQ-002] ohne explizite Haftungsquote bei 'unter Vorbehalt': 1000 € Schmerzensgeld, 100 € SB ergibt 900 €", () => {
+    const claim: Claim = {
+      claimId: "test-008",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        injury: "Bruch",
+        painAndSuffering: 1000,
+      },
+      stage2: {
+        coverageDecision: "unter Vorbehalt",
+        deductible: 100,
+        hints: ["Winterdienst war übertragen."],
+      },
+    };
+
+    const result = run(claim);
+
+    // T3-REQ-002 Kriterium 5-7: ohne Haftungsquote → 1000 € × 100 % = 1000 € − 100 € SB = 900 €
+    assert.strictEqual(result.stage3?.assessedAmount, 900);
+    assert(result.stage3?.calculation);
+    assert(result.stage3?.calculation.includes("100"));
+  });
+
+  test("hängt einen Trace-Eintrag mit Action 'bewertet' an", () => {
+    const claim: Claim = {
+      claimId: "test-009",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        injury: "Handgelenk gebrochen",
+        painAndSuffering: 500,
+      },
+      stage2: {
+        coverageDecision: "unter Vorbehalt",
+        deductible: 250,
+        hints: ["Winterdienst war übertragen."],
+      },
+    };
+
+    const result = run(claim);
+
+    assert(result.trace.length > claim.trace.length);
+    const lastTrace = result.trace[result.trace.length - 1];
+    assert.strictEqual(lastTrace?.stage, 3);
+    assert.strictEqual(lastTrace?.action, "bewertet");
+  });
+
+  test("[T3-REQ-002] mit explizit gesetzter Haftungsquote 50% rechnet korrekt", () => {
+    const claim: Claim = {
+      claimId: "test-010",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        injury: "Schädel-Hirn-Trauma",
+        painAndSuffering: 500,
+      },
+      stage2: {
+        coverageDecision: "gedeckt",
+        deductible: 250,
+        liabilityQuota: 0.5,
+        hints: ["Winterdienst war per Mietvertrag an die Mieter übertragen."],
+      },
+    };
+
+    const result = run(claim);
+
+    assert.strictEqual(result.stage3?.assessedAmount, 0);
+    assert(result.stage3?.calculation?.includes("500"));
+    assert(result.stage3?.calculation?.includes("50"));
+    assert(result.stage3?.calculation?.includes("250"));
+  });
+
+  test("[T3-REQ-002] mit explizit gesetzter Quote 75% rechnet korrekt", () => {
+    const claim: Claim = {
+      claimId: "test-011",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        injury: "Verbrühung",
+        painAndSuffering: 1000,
+      },
+      stage2: {
+        coverageDecision: "unter Vorbehalt",
+        deductible: 100,
+        liabilityQuota: 0.75,
+        hints: ["Mitverantwortung des Geschädigten"],
+      },
+    };
+
+    const result = run(claim);
+
+    // 1000 * 0.75 = 750, 750 - 100 = 650
+    assert.strictEqual(result.stage3?.assessedAmount, 650);
+    assert(result.stage3?.calculation?.includes("750"));
+    assert(result.stage3?.calculation?.includes("650"));
+  });
+
+  test("[T3-REQ-002] mit Fallback-Quote und beliebigen Werten: 2000 € Schmerzensgeld, 25% Quote, 500 € SB ergibt 0 €", () => {
+    const claim: Claim = {
+      claimId: "test-012",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        injury: "Beckenbruch",
+        painAndSuffering: 2000,
+      },
+      stage2: {
+        coverageDecision: "gedeckt",
+        deductible: 500,
+        liabilityQuota: 0.25,
+      },
+    };
+
+    const result = run(claim);
+
+    // 2000 * 0.25 = 500, 500 - 500 = 0
+    assert.strictEqual(result.stage3?.assessedAmount, 0);
+  });
+
+  test("[T3-REQ-002] mit modifizierter Musterakte: 2500 € Schmerzensgeld, 40% Quote, 200 € SB ergibt 800 €", () => {
+    const claim: Claim = {
+      claimId: "test-013",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        injury: "Verbrühung",
+        painAndSuffering: 2500,
+      },
+      stage2: {
+        coverageDecision: "unter Vorbehalt",
+        deductible: 200,
+        liabilityQuota: 0.4,
+      },
+    };
+
+    const result = run(claim);
+
+    // 2500 * 0.4 = 1000, 1000 - 200 = 800
+    assert.strictEqual(result.stage3?.assessedAmount, 800);
+    assert(result.stage3?.calculation);
+    assert(result.stage3?.calculation?.includes("40"));
+  });
+
+  test("[T3-REQ-002] ohne Haftungsquote: 1000 € Schmerzensgeld, keine Quote, 100 € SB ergibt 900 €", () => {
+    const claim: Claim = {
+      claimId: "test-014",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        injury: "Handgelenk gebrochen",
+        painAndSuffering: 1000,
+      },
+      stage2: {
+        coverageDecision: "gedeckt",
+        deductible: 100,
+      },
+    };
+
+    const result = run(claim);
+
+    // T3-REQ-002 Kriterium 5-7: 1000 € × 100% = 1000 € − 100 € SB = 900 €
+    assert.strictEqual(result.stage3?.assessedAmount, 900);
+    assert(result.stage3?.calculation);
+    assert(result.stage3?.calculation?.includes("1000"));
+    assert(result.stage3?.calculation?.includes("100"));
+  });
+
+  test("[T3-REQ-002] modifizierte Grenzfall-Akte: Personenschaden mit Schmerzensgeld 1500 €, keine Quote, 250 € SB ergibt 1250 €", () => {
+    // Basierend auf grenzfall.json aus fixtures/2-3/, erweitert um painAndSuffering
+    const claim: Claim = {
+      claimId: "SCH-2026-00102-modified",
+      meta: {
+        contractVersion: "1.1.0",
+        createdAt: "2026-11-04T14:05:00Z",
+        currentStage: 3,
+        testCase: "Grenzfall",
+      },
+      trace: [
+        {
+          stage: 1,
+          at: "2026-11-04T14:30:00Z",
+          action: "erfasst",
+          note: "Spätmeldung: rund elf Monate nach dem Schaden.",
+        },
+        {
+          stage: 2,
+          at: "2026-11-06T16:20:00Z",
+          action: "geprüft",
+          note: "Deckung unter Vorbehalt wegen Spätmeldung.",
+        },
+      ],
+      report: {
+        receivedAt: "2026-11-04T14:05:00Z",
+        channel: "Brief",
+        answers: {
+          injury: "Handgelenk gebrochen",
+        },
+      },
+      stage1: {
+        completedAt: "2026-11-04T14:30:00Z",
+        policyNumber: "GH-4711587",
+        incidentDate: "2025-12-19",
+        reportedAt: "2026-11-04T14:05:00Z",
+        damageType: "Personenschaden",
+        description: "Ein Paketzusteller ist im letzten Winter gestürzt.",
+        claimant: {
+          name: "Emre Yıldız",
+          contact: "Kanzlei Vogt, kanzlei.vogt@example.org",
+        },
+        injury: "Handgelenk gebrochen",
+        painAndSuffering: 1500,
+      },
+      stage2: {
+        completedAt: "2026-11-06T16:20:00Z",
+        coverageDecision: "unter Vorbehalt",
+        reasoning: "Der Vertrag bestand am Schadentag, der Schaden ist gedeckt.",
+        deductible: 250,
+        hints: ["Winterdienst war übertragen."],
+      },
+    };
+
+    const result = run(claim);
+
+    // T3-REQ-002 Kriterium 5-7: ohne Haftungsquote → 1500 € × 100% = 1500 € − 250 € SB = 1250 €
+    assert.strictEqual(result.stage3?.assessedAmount, 1250);
+    assert(result.stage3?.calculation);
+    assert(result.stage3?.calculation?.includes("1500"));
+    assert(result.stage3?.calculation?.includes("100"));
+    assert(result.stage3?.calculation?.includes("1250"));
+  });
+});

@@ -18,6 +18,27 @@ export interface Report {
   answers: Record<string, string>;
 }
 
+/** Der Block der Schadenaufnahme, siehe contracts/claim.schema.json (stage1). */
+export interface Stage1Block {
+  completedAt: string;
+  policyNumber: string;
+  incidentDate: string;
+  reportedAt: string;
+  damageType: "Personenschaden" | "Sachschaden" | "Vermögensschaden";
+  description: string;
+  claimant: { name: string; contact?: string };
+  claimedAmount?: number;
+  costEstimate?: number;
+  damagedItem?: {
+    kind: "Fahrzeug" | "Einrichtungsgegenstand" | "Gebäudeteil" | "Sonstiges";
+    ageYears?: number;
+    label?: string;
+  };
+  injury?: string;
+  isComplete?: boolean;
+  [key: string]: unknown;
+}
+
 export interface Claim {
   claimId: string;
   meta: {
@@ -29,7 +50,7 @@ export interface Claim {
   trace: TraceEntry[];
   error?: { stage: StageNumber; code: string; message: string };
   report?: Report;
-  stage1?: Record<string, unknown>;
+  stage1?: Stage1Block;
   stage2?: Record<string, unknown>;
   stage3?: Record<string, unknown>;
   stage4?: Record<string, unknown>;

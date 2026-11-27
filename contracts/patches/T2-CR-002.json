@@ -1,0 +1,24 @@
+{
+  "id": "T2-CR-002",
+  "task": 2,
+  "requirementId": "T2-REQ-000",
+  "rationale": "Die Oberfläche zeigt, wer aktuell an dem Fall arbeitet.",
+  "fragment": {
+    "properties": {
+      "stage2": {
+        "properties": {
+          "assignedTo": {
+            "description": "Name der Person, die die Deckungsprüfung durchführt.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "wish": "W4",
+  "requestedAt": "2026-11-27T13:24:23.598Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T13:24:23.598Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "T4-CR-002",
+  "task": 4,
+  "requirementId": "T4-REQ-003",
+  "rationale": "Speichert das vollständige Ablehnungsschreiben zur späteren Nachvollziehbarkeit durch Prüfer und Revision.",
+  "fragment": {
+    "properties": {
+      "stage4": {
+        "properties": {
+          "rejectionLetter": {
+            "type": "string",
+            "description": "Vollständiges Ablehnungsschreiben mit Schadennummer, Begründung und Widerspruchsfrist"
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T12:40:08.386Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T12:40:08.386Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
