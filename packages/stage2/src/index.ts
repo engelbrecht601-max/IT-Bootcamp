@@ -85,19 +85,23 @@ export function run(claim: Claim): Claim {
     const lowerDescription = (description || "").toLowerCase();
 
     // Keywords indicating the location is a third-party property (neighbor, tenant, etc.)
-    const thirdPartyLocationKeywords = ["nachbarwohnung", "mieterwohnung", "nachbarhaus"];
+    const thirdPartyLocationKeywords = ["nachbarwohnung", "mieterwohnung", "nachbarhaus", "mieter", "nachbar"];
     const isThirdPartyLocation = thirdPartyLocationKeywords.some((keyword) =>
       lowerDescription.includes(keyword)
     );
 
     // Keywords indicating damage to insured's own property
     // Only specific phrases like "Einbauküche des Eigentümers", not just "Eigentümer" alone
-    const ownPropertyKeywords = ["einliegerwohnung", "einbauküche des eigentümers"];
+    const ownPropertyKeywords = ["einbauküche des eigentümers"];
     const isOwnPropertyDamage = ownPropertyKeywords.some((keyword) =>
       lowerDescription.includes(keyword)
     );
 
-    if (isThirdPartyLocation && !isOwnPropertyDamage) {
+    // Check for property damage indicators (Einliegerwohnung without third-party context)
+    const hasEinliegerwohnung = lowerDescription.includes("einliegerwohnung");
+    const isInsuredPropertyDamage = hasEinliegerwohnung && !isThirdPartyLocation;
+
+    if (isThirdPartyLocation && !isOwnPropertyDamage && !isInsuredPropertyDamage) {
       // T2-REQ-003: Damage in third-party property is covered (third-party liability)
       hints.push("kein Eigentumsschaden");
     } else {
