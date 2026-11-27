@@ -33,7 +33,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 ## Anforderungen
 
-<!-- Hier die Anforderungen nach der Vorlage eintragen. -->
+### T5-REQ-001: Listenansicht mit Schadennummer, Anspruchsteller und Status
+
+- **User Story:** Als Sachbearbeiter:in möchte ich alle Vorgänge mit ihren wichtigsten Infos in einer Listenansicht sehen, damit ich schnell sehe, was los ist.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Standardfall (SCH-2026-00101, Anspruchsteller Jonas Albers, Auto-Schaden), wenn die Listenansicht angezeigt wird, dann sieht man Schadennummer, Anspruchsteller und aktuelle Stage auf einen Blick.
+  2. Gegeben der Fall ist nach allen vier Phasen abgeschlossen (reguliert), wenn man die Listenansicht öffnet, dann sieht man einen grünen Haken und den Text „Abgeschlossen".
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/ui/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-001: 3 Tests grün. Test 1 prüft jetzt die richtige Phase (Deckungsprüfung), Test 3 prüft abgewandelte Akte (anderer Name, Nummer, Phase Bewertung; alte Werte dürfen nicht erscheinen). Alle 12 Musterakten durch run() geschickt: Nummer, Name und Phase stimmen, Abgeschlossen mit Haken nur bei abgeschlossener Regulierung. Lücke: Ablehnung am Ende zeigt ebenfalls grünen Haken (regelt erst spätere Anforderung); Namen werden nicht HTML-maskiert.
 
 ## Offene Fragen an die Fachperson
 
