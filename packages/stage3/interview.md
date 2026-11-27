@@ -11,3 +11,9 @@ Welchen Fall wollt ihr zuerst anschauen: einen Sachschaden, zum Beispiel ein bes
 **Fachperson:** Zuerst schaue ich, ob der Schaden überhaupt gedeckt ist. Wenn nicht, bewerte ich gar nicht. Wenn er gedeckt ist, ermittle ich den Grundbetrag aus den Unterlagen: beim Sachschaden aus dem Kostenvoranschlag, beim Personenschaden aus der Verletzung. Danach prüfe ich, ob etwas abzuziehen oder zu kürzen ist. Zum Schluss schaue ich auf die Forderung und den Selbstbehalt. Zu jedem Betrag schreibe ich eine kurze Rechnung dazu, sonst glaubt mir die Regulierung nichts.
 
 Wollt ihr einen Sachschaden oder einen Personenschaden durchrechnen? Dann gehe ich die einzelnen Schritte dafür mit euch durch.
+
+**Gruppe:** wertermittlung: Wann werden Zeitwert, wiederbeschaffungswert oder reperaturkosten angesetzt
+
+**Fachperson:** Zeitwert und Wiederbeschaffungswert als eigene Größen kommen in unseren Fällen nicht vor, dafür braucht ihr keine Regel. Ich gehe immer vom Kostenvoranschlag, also den Reparaturkosten, aus. Bei Fahrzeugreparaturen und bei Gebäudeteilen ziehe ich nichts ab. Bei Einrichtungsgegenständen, die älter als fünf volle Jahre sind, ziehe ich 30 % „neu für alt" ab.
+
+Wollt ihr das an einem Beispiel durchrechnen, zum Beispiel an einem älteren Möbelstück?
