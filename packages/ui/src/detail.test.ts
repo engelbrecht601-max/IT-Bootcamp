@@ -182,3 +182,164 @@ test("[T5-REQ-003] Abgelehnter Vorgang funktioniert mit abweichender Begründung
   // Check that the modified damage type is present
   assert.match(html, /Personenschaden/);
 });
+
+test("[T5-REQ-004] Detailansicht zeigt Bearbeitungshistorie mit allen Feldern", async () => {
+  // T5-REQ-004: Given a case SCH-2026-00101 with one processing step:
+  // Stage 1 on 03.11.2026 at 08:40, action "erfasst", note "Meldung vollständig, Kostenvoranschlag der Werkstatt liegt vor."
+  // When I open the detail view, then I see this entry with stage number, date, time, action and note
+  const historyCase: Claim = {
+    claimId: "SCH-2026-00101",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-03T08:12:00Z",
+      currentStage: 1,
+      testCase: "Standardfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-03T08:40:00Z",
+        action: "erfasst",
+        note: "Meldung vollständig, Kostenvoranschlag der Werkstatt liegt vor.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-03T08:12:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "gh 4711023",
+        incidentDate: "1.11.2026",
+        description: "Bei Sturm hat sich ein Dachziegel von unserem Mehrfamilienhaus gelöst und ist auf das geparkte Auto des Nachbarn gefallen.",
+        claimantName: "Jonas Albers",
+        claimantContact: "jonas.albers@example.org",
+        claimedAmount: "2.340 €",
+        costEstimate: "2.340,00 €",
+        damagedItem: "Auto, Baujahr 2021",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-03T08:40:00Z",
+      policyNumber: "GH-4711023",
+      incidentDate: "2026-11-01",
+      reportedAt: "2026-11-03T08:12:00Z",
+      damageType: "Sachschaden",
+      description: "Bei Sturm hat sich ein Dachziegel von unserem Mehrfamilienhaus gelöst und ist auf das geparkte Auto des Nachbarn gefallen.",
+      claimant: {
+        name: "Jonas Albers",
+        contact: "jonas.albers@example.org",
+      },
+      claimedAmount: 2340.0,
+      costEstimate: 2340.0,
+      damagedItem: {
+        kind: "Fahrzeug",
+        ageYears: 5,
+        label: "Auto",
+      },
+    },
+  };
+
+  const html = run(historyCase);
+
+  // Check that the trace date is in the HTML (03.11.2026)
+  assert.match(html, /03\.11\.2026/);
+
+  // Check that the trace time is in the HTML (08:40)
+  assert.match(html, /08:40/);
+
+  // Check that the action "erfasst" is in the HTML
+  assert.match(html, /erfasst/);
+
+  // Check that the trace note is in the HTML
+  assert.match(html, /Meldung vollständig, Kostenvoranschlag der Werkstatt liegt vor/);
+
+  // Check that the stage number is in the HTML
+  assert.match(html, /[Ss]tage\s*1|1[\s\:]|Stufe\s*1/i);
+});
+
+test("[T5-REQ-004] Bearbeitungshistorie funktioniert mit abweichenden Daten", async () => {
+  // Modified copy of history case with different:
+  // - Claim ID (SCH-2026-00105)
+  // - Stage 2 instead of stage 1
+  // - Different timestamp (02.12.2026 at 14:30)
+  // - Different action (geprüft instead of erfasst)
+  // - Different note
+  const differentHistoryCase: Claim = {
+    claimId: "SCH-2026-00105",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-12-02T14:00:00Z",
+      currentStage: 2,
+      testCase: "Standardfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-12-02T10:00:00Z",
+        action: "erfasst",
+        note: "Schaden erfasst.",
+      },
+      {
+        stage: 2,
+        at: "2026-12-02T14:30:00Z",
+        action: "geprüft",
+        note: "Deckung geprüft, Versicherungsschutz aktiv.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-12-02T10:00:00Z",
+      channel: "Telefon",
+      answers: {
+        policyNumber: "gh 4711025",
+        incidentDate: "1.12.2026",
+        description: "Rohrbuch in Wohnzimmer.",
+        claimantName: "Max Hoffmann",
+        claimantContact: "max@example.org",
+        claimedAmount: "15.000 €",
+        costEstimate: "15.000,00 €",
+        damagedItem: "Wohnzimmer",
+      },
+    },
+    stage1: {
+      completedAt: "2026-12-02T10:00:00Z",
+      policyNumber: "GH-4711025",
+      incidentDate: "2026-12-01",
+      reportedAt: "2026-12-02T10:00:00Z",
+      damageType: "Wasserschaden",
+      description: "Rohrbuch in Wohnzimmer.",
+      claimant: {
+        name: "Max Hoffmann",
+        contact: "max@example.org",
+      },
+      claimedAmount: 15000.0,
+      costEstimate: 15000.0,
+      damagedItem: {
+        kind: "Wohnzimmer",
+        ageYears: 10,
+        label: "Wohnraum",
+      },
+    },
+    stage2: {
+      completedAt: "2026-12-02T14:30:00Z",
+      coverageDecision: "gedeckt",
+      reasoning: "Versicherungsschutz aktiv.",
+      deductible: 500.0,
+    },
+  };
+
+  const html = run(differentHistoryCase);
+
+  // Check that the trace date for stage 2 is in the HTML (02.12.2026)
+  assert.match(html, /02\.12\.2026/);
+
+  // Check that the trace time for stage 2 is in the HTML (14:30)
+  assert.match(html, /14:30/);
+
+  // Check that the action "geprüft" is in the HTML
+  assert.match(html, /geprüft/);
+
+  // Check that the modified note is in the HTML
+  assert.match(html, /Deckung geprüft, Versicherungsschutz aktiv/);
+
+  // Check that the modified claim ID is present
+  assert.match(html, /SCH-2026-00105/);
+});
