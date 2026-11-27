@@ -73,6 +73,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-003: 3 Tests grün. Code gelesen: Rückweisung ohne Kostenvoranschlag setzt jetzt stage, code, message und hängt einen Verlaufseintrag an (früherer Blocker behoben). Abgewandelte Eingaben (anderer Betrag/Selbstbehalt, Schadenart Personenschaden, gedeckt ohne KVA) liefern erwartete Ergebnisse; nicht gedeckt gibt 0 € und den Grund. conformance 3: Musterakte Grenzfall (Personenschaden, unter Vorbehalt) schlägt fehl, gehört aber nicht zu dieser Anforderung. Lücke: Test 1 prüft nur den Meldungstext, nicht Stufe/Code/Verlauf.
 
+### T3-REQ-004: Hohe Kostenvoranschläge als vorläufig bewerten
+
+- **User Story:** Als Schadenbewerterin möchte ich, dass das Programm bei hohen Kostenvoranschlägen die Bewertung als vorläufig kennzeichnet und notiert, dass ein Gutachter beauftragt wird, damit wir bei großen Forderungen nicht leichtfertig zahlen.
+- **Akzeptanzkriterien:**
+  1. Gegeben: eine Akte mit Sachschaden, Kostenvoranschlag 8.900 € (über 5.000 €), Selbstbehalt 250 €
+  2. Wenn: das Programm die Akte bewertet
+  3. Dann: berechnet es die Ersatzleistung (8.650 €), markiert den Betrag als vorläufig und notiert „Gutachter beauftragt"
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
