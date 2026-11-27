@@ -55,6 +55,17 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-002: 3 Tests grün. Mit abgewandelten Akten geprüft: Vorbehalt erscheint nur bei 'unter Vorbehalt' (bei 'gedeckt' verschwindet er), 'Abgelehnt!' erscheint bei Ablehnungsfall und bei nicht gedeckt, nicht bei Standardfällen. Werte kommen aus der Akte. Lücken: Tests prüfen nicht, dass der Hinweis bei Standardfällen fehlt, und der Ablehnungstest akzeptiert auch das Wort 'Ablehnung'; 'nicht gedeckt' in Stage 2 zeigt ebenfalls 'Abgelehnt!' (nicht ausdrücklich verlangt). pnpm conformance gilt für Stages, nicht für die Oberfläche.
 
+### T5-REQ-003: Detailansicht für Ablehnungsfall mit Grund
+
+- **User Story:** Als Sachbearbeiter:in möchte ich bei einem abgelehnten Vorgang alle wichtigen Infos und deutlich den Grund sehen, damit ich den Fall auf einen Blick verstehe.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Ablehnungsfall (SCH-2026-00103, Hausverwaltung Kramer & Söhne GbR, Sachschaden, Stage 4 reguliert, Ablehnung), wenn die Detailansicht geöffnet wird, dann sieht man Schadennummer, Anspruchsteller, Schadenart und aktuelle Stage.
+  2. Gegeben derselbe Ablehnungsfall mit Grund "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung...", wenn die Detailansicht geöffnet wird, dann wird der Ablehnung-Grund mit mindestens 20 Pixeln Schriftgröße und fett angezeigt.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/ui/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-003: 3 Tests grün; sie prüfen Schriftgröße (mind. 20 px) und fett tatsächlich. Mit abgewandelter Akte (anderer Name, andere Schadenart, Entscheidung Zahlung/gedeckt) geprüft: Werte kommen aus der Akte, Grund erscheint nur bei Ablehnung. Lücken: Der Grund stammt nur aus der Deckungsprüfung; ohne diesen Text erscheint kein Grund. Texte werden nicht maskiert (nicht verlangt). Die ältere Notiz 'Test prüft Größe nicht' war überholt.
+
 ## Offene Fragen an die Fachperson
 
 - 
