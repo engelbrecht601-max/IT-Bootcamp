@@ -7,6 +7,9 @@ export type { Claim } from "./claim.js";
 
 interface PolicyMasterData {
   policyNumber: string;
+  policyHolder: string;
+  propertyManager: string | null;
+  property: string;
   deductible: number;
   start: string;
   end: string | null;
@@ -21,7 +24,7 @@ function loadPolicies(): PolicyMasterData[] {
   return JSON.parse(content);
 }
 
-function isCovered(policyNumber: string): { covered: boolean; deductible?: number } {
+function isCovered(policyNumber: string): { covered: boolean; deductible?: number; policyHolder?: string; propertyManager?: string | null } {
   const policies = loadPolicies();
   const policy = policies.find((p) => p.policyNumber.toUpperCase() === policyNumber.toUpperCase());
 
@@ -38,6 +41,8 @@ function isCovered(policyNumber: string): { covered: boolean; deductible?: numbe
   return {
     covered: isActive,
     deductible: isActive ? policy.deductible : undefined,
+    policyHolder: policy.policyHolder,
+    propertyManager: policy.propertyManager,
   };
 }
 
@@ -67,21 +72,34 @@ export function run(claim: Claim): Claim {
   const reportedAt = claim.stage1?.reportedAt as string;
   const damageType = claim.stage1?.damageType as string;
   const description = claim.stage1?.description as string;
+  const claimant = claim.stage1?.claimant;
 
-  const { covered, deductible } = isCovered(policyNumber);
+  const { covered, deductible, policyHolder, propertyManager } = isCovered(policyNumber);
 
   let coverageDecision = covered ? "gedeckt" : "nicht gedeckt";
   let finalDeductible = covered ? deductible : undefined;
   const hints: string[] = [];
 
   // T2-REQ-003: Check if damage is to insured's own property
+  // Property damage is not covered when it affects the insured's own building.
+  // If the claimant is a third party (not the insured or their representative), it's covered.
+  // If the claimant is the insured or their representative, check description for property damage indicators.
+  const claimantNameLower = claimant?.name?.toLowerCase() || "";
+  const isClaimantThirdParty =
+    policyHolder &&
+    propertyManager &&
+    claimantNameLower !== policyHolder.toLowerCase() &&
+    !claimantNameLower.includes(propertyManager.toLowerCase());
+
   const lowerDesc = description?.toLowerCase() || "";
   const isOwnPropertyDamage =
     damageType === "Sachschaden" &&
-    ((lowerDesc.includes("versicherungsnehmer") && lowerDesc.includes("selbst")) ||
-      lowerDesc.includes("vom eigentümer selbst") ||
-      lowerDesc.includes("des eigentümer") ||
-      (lowerDesc.includes("eigentümer") && lowerDesc.includes("selbst")));
+    !isClaimantThirdParty &&
+    (lowerDesc.includes("versicherungsnehmer") ||
+      lowerDesc.includes("eigentümer") ||
+      lowerDesc.includes("einliegerwohnung") ||
+      lowerDesc.includes("das haus") ||
+      lowerDesc.includes("gebäude"));
 
   if (isOwnPropertyDamage) {
     coverageDecision = "nicht gedeckt";
