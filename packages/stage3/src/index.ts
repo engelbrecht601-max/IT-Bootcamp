@@ -2,6 +2,13 @@ import type { Claim } from "./claim.js";
 
 export type { Claim } from "./claim.js";
 
+function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat("de-DE", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+}
+
 /**
  * Stage 3: Schadenbewertung.
  * Ermittelt die Höhe des ersatzfähigen Schadens.
@@ -10,5 +17,39 @@ export type { Claim } from "./claim.js";
  * Übergabe an: Regulierung (Task 4).
  */
 export function run(claim: Claim): Claim {
-  throw new Error(`Stage 3 ist noch nicht implementiert (${claim.claimId}).`);
+  // T3-REQ-001: Sachschadenbewertung mit Kostenvoranschlag und Selbstbehalt
+  const costEstimate = claim.stage1?.costEstimate as number | undefined;
+  const deductible = claim.stage2?.deductible as number;
+  const now = new Date().toISOString();
+
+  const stage3: Record<string, unknown> = {
+    ...claim.stage3,
+    completedAt: now,
+    provisional: false,
+  };
+
+  if (costEstimate !== undefined && costEstimate !== null) {
+    const assessedAmount = costEstimate - deductible;
+    stage3.assessedAmount = assessedAmount;
+    stage3.calculation = `${formatCurrency(costEstimate)} € KVA − ${formatCurrency(deductible)} € SB = ${formatCurrency(assessedAmount)} €`;
+  }
+
+  const updated = {
+    ...claim,
+    meta: {
+      ...claim.meta,
+      currentStage: 4 as const,
+    },
+    stage3,
+    trace: [
+      ...claim.trace,
+      {
+        stage: 3 as const,
+        at: now,
+        action: "bewertet" as const,
+      },
+    ],
+  };
+
+  return updated;
 }
