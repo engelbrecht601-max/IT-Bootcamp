@@ -25,6 +25,7 @@ export interface Stage1 {
 
 export interface Stage2 {
   coverageDecision?: string;
+  reasoning?: string;
   [key: string]: unknown;
 }
 
@@ -38,6 +39,8 @@ export interface Stage4 {
   settlementDecision?: string;
   payoutAmount?: number;
   completedAt?: string;
+  rejectionLetter?: string;
+  coverageNote?: string;
   [key: string]: unknown;
 }
 
