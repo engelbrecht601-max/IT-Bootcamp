@@ -45,7 +45,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 27.11.2026
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Spätmeldung wird bei manchen Daten nicht erkannt: Schadentag 20.05.2026 mit Meldung 19.12.2026 und 03.05. mit 02.12. (jeweils über sechs Monate) gelten fälschlich als rechtzeitig; die Monatsrechnung in isLateReport (packages/stage1/src/index.ts) ist falsch, und der Test für sechs Monate rechnet nur mit 180 Tagen.
+- **Verifiziert:** nein, 2026-11-27: Die Umsetzung rechnet die Sechs-Monats-Grenze jetzt richtig (von mir mit abgewandelten Daten geprüft), aber die Tests fangen einen Fehler an dieser Grenze nicht: Der Test für genau sechs Monate nimmt 180 Tage, also vier Tage vor der Grenze, und der Test für Spätmeldung nutzt nur die Musterakte mit rund zehn Monaten. Der Tag 'sechs Monate und ein Tag' ist nicht getestet, eine falsche Umsetzung bliebe grün (packages/stage1/src/intake.test.ts, Kriterium 2 und 3).
 
 ## Offene Fragen an die Fachperson
 

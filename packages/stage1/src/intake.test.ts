@@ -64,28 +64,28 @@ test("[T1-REQ-001] Gegeben vollständige Meldung mit unterschiedlichen Daten (Pe
   assert(!result.error, "no error block should be present");
 });
 
-// Criterion 2: Exactly 6 months → should NOT be marked as late report
+// Criterion 2: Exactly 6 months on same calendar day → should NOT be marked as late report
 test("[T1-REQ-001] Gegeben Meldung mit genau sechs Monaten zwischen Schadentag und Meldungstag, wenn verarbeitet, dann wird das nicht als Spätmeldung vermerkt", async () => {
-  const today = new Date("2026-11-04T14:05:00Z");
-  const incidentDate = new Date(today.getTime() - 180 * 24 * 60 * 60 * 1000); // exactly 180 days (6 months)
-  const incidentDateStr = incidentDate.toISOString().split("T")[0];
+  // Incident: 15.03.2026, Report: 15.09.2026 (exactly 6 calendar months)
+  const reportDate = new Date("2026-09-15T14:05:00Z");
+  const incidentDateStr = "2026-03-15";
 
   const incoming: Claim = {
     claimId: "SCH-2026-99994",
     meta: {
       contractVersion: "1.1.0",
-      createdAt: today.toISOString(),
+      createdAt: reportDate.toISOString(),
       currentStage: 1,
       testCase: "Grenzfall"
     },
     trace: [],
     report: {
-      receivedAt: today.toISOString(),
+      receivedAt: reportDate.toISOString(),
       channel: "Brief",
       answers: {
         policyNumber: "GH-4711587",
         incidentDate: incidentDateStr,
-        description: "Claim exactly 6 months after incident",
+        description: "Claim exactly 6 calendar months after incident",
         claimantName: "Test Person",
         claimantContact: "test@example.org"
       }
@@ -98,7 +98,7 @@ test("[T1-REQ-001] Gegeben Meldung mit genau sechs Monaten zwischen Schadentag u
   assert(result.stage1, "stage1 block must be created");
 
   // Should NOT be marked as late report (at boundary of 6 months)
-  assert.equal(result.stage1.isLateReport, false, "isLateReport must be false for exactly 6 months");
+  assert.equal(result.stage1.isLateReport, false, "isLateReport must be false for exactly 6 calendar months");
 
   // Trace note should NOT mention Spätmeldung
   if (result.trace[0].note) {
@@ -126,7 +126,52 @@ test("[T1-REQ-001] Gegeben Spätmeldung (mehr als sechs Monate zwischen Schadent
   assert.equal(result.meta.currentStage, 2, "claim should still advance despite being late");
 });
 
-// Criterion 3: Report from policyholder or property management → marked as possible self-damage
+// Criterion 3b: Exactly 6 months and 1 day → marked as late report (boundary test)
+test("[T1-REQ-001] Gegeben Spätmeldung genau einen Tag nach der Sechsmonats-Frist, wenn verarbeitet, dann wird das als Spätmeldung erkannt", async () => {
+  // Incident: 15.03.2026, Report: 16.09.2026 (6 months + 1 day)
+  const reportDate = new Date("2026-09-16T14:05:00Z");
+  const incidentDateStr = "2026-03-15";
+
+  const incoming: Claim = {
+    claimId: "SCH-2026-99995",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: reportDate.toISOString(),
+      currentStage: 1,
+      testCase: "Grenzfall"
+    },
+    trace: [],
+    report: {
+      receivedAt: reportDate.toISOString(),
+      channel: "Brief",
+      answers: {
+        policyNumber: "GH-4711587",
+        incidentDate: incidentDateStr,
+        description: "Claim 6 months and 1 day after incident",
+        claimantName: "Test Person",
+        claimantContact: "test@example.org"
+      }
+    }
+  };
+
+  const result = run(incoming);
+
+  // Should process successfully
+  assert(result.stage1, "stage1 block must be created");
+
+  // Should be marked as late report (1 day over the 6-month boundary)
+  assert.equal(result.stage1.isLateReport, true, "isLateReport must be true for 6 months + 1 day");
+
+  // Trace note should mention Spätmeldung
+  assert(result.trace[0].note, "trace note must be present");
+  assert(result.trace[0].note.includes("Spätmeldung"), "trace note must mention 'Spätmeldung'");
+
+  // Should still advance
+  assert.equal(result.meta.currentStage, 2, "claim should advance");
+  assert(!result.error, "no error block should be present");
+});
+
+// Criterion 4: Report from policyholder or property management → marked as possible self-damage
 test("[T1-REQ-001] Gegeben Meldung vom Versicherungsnehmer oder Hausverwaltung selbst, wenn verarbeitet, dann wird das als möglicher Eigenschaden vermerkt", async () => {
   const incoming = loadIncoming("ablehnungskandidat");
   const result = run(incoming);
