@@ -33,7 +33,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 ## Anforderungen
 
-<!-- Hier die Anforderungen nach der Vorlage eintragen. -->
+### T5-REQ-001: Aktuelle Stage und Status oben prominent zeigen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich oben in der Detailansicht groß sehen, in welcher Stage ein Vorgang gerade steht und ob er abgeschlossen oder abgebrochen wurde, damit ich sofort weiß, wo es weitergeht.
+- **Akzeptanzkriterien:**
+  1. Gegeben der Standardfall (SCH-2026-00101), wenn die Detailansicht geladen wird, dann zeigt sie oben groß: „Stage 4: Zahlung durchgeführt, 2.090,00 €"
+  2. Gegeben der Ablehnungsfall (SCH-2026-00103), wenn die Detailansicht geladen wird, dann zeigt sie oben groß: „Stage 4: Ablehnung – Keine Deckung"
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
 
