@@ -63,6 +63,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-003 gruen (5 Tests), pnpm conformance 3 gruen. Gegenprobe mit Musterakte Ablehnungskandidat: Entscheidung 'nicht gedeckt' gibt 0 EUR und 'Keine Bewertung mangels Deckung.' auch bei anderem oder fehlendem Kostenvoranschlag; mit 'gedeckt' wird normal bewertet (8.650). Ein Trace-Eintrag, naechste Stage gesetzt. Luecke: Der Text der Berechnung ist erwartungsgemaess fest, der Test prueft Betrag und Text exakt.
 
+### T3-REQ-004: Verdienstausfall bei Personenschaden – mit Nachweis
+
+- **User Story:** Als Sachbearbeiter:in möchte ich Verdienstausfälle bei Personenschaden berücksichtigen, damit die Schadenhöhe vollständig berechnet wird.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Personenschaden mit gebrochenen Handgelenk, Verdienstausfall mit Nachweis 500 €, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 3.250 € (3.000 € + 500 € − 250 €) und die Berechnung ist dokumentiert.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
