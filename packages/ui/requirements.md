@@ -64,7 +64,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Es gibt keine Vorgangsübersicht, nur die Statuszeile der Einzelansicht. Das Kriterium wurde nach dem ersten Blocker von 'Ablehnung – Keine Deckung' auf 'Abgelehnt – Keine Deckung' umformuliert und die Tests wurden angepasst. Die Notiz unter der Anforderung widerspricht dem. Die Fachperson muss den gewollten Wortlaut bestätigen.
+- **Verifiziert:** nein, 2026-11-27: Der Test für die rote Farbe prüft nichts: Er bleibt grün, auch wenn Abgelehnt blau statt rot angezeigt wird (geprüft mit Kopie, die color: blue setzt; der Test akzeptiert jedes fette oder gefärbte Element, die äußere Zeile ist immer fett). Das Kriterium 'rote Farbe' ist damit nicht abgesichert. Zudem prüfen die Tests den Zusatz 'Keine Deckung', den das Kriterium nicht nennt, und die Fachperson hat den Wortlaut Abgelehnt/Ablehnung noch nicht bestätigt (siehe frühere Notiz).
 
 > Das HTML zeigt „Abgelehnt" statt „Ablehnung", um die Handlung (das Ablehnen) deutlich zu machen.
 
