@@ -11,3 +11,11 @@ Wen meinen Sie genau: den Verursacher, oder den Eigentümer, dessen Gebäude bet
 **Fachperson:** Die Schuldfrage prüfe ich nicht. Ich entscheide nur, ob Versicherungsschutz besteht, und das hängt am Vertrag, nicht daran, wer schuld ist. Wie hoch die Haftung ausfällt, klärt die Bewertung, also die Kollegin oder der Kollege dort.
 
 Was ich dagegen prüfe: Besteht der Vertrag am Schadentag, geht es um einen Schaden, den ein Dritter erlitten hat, und wurde rechtzeitig gemeldet? Welchen dieser Punkte wollt ihr genauer wissen?
+
+**Gruppe:** Welcher Art von Versicherung ist es, und wird dann der Schaden gedeckt?
+
+**Fachperson:** Es ist eine Gebäudehaftpflichtversicherung. Sie zahlt Schäden, die Dritten durch das Gebäude entstehen. Ein Beispiel ist ein Passant, der auf einem ungeräumten Gehweg stürzt und sich verletzt.
+
+Ob ein gemeldeter Schaden gedeckt wird, entscheide ich erst nach der Prüfung. Zuerst muss der Vertrag am Schadentag bestehen. Dazu kommt, dass der Schaden einem Dritten entstanden ist und nicht am eigenen Gebäude des Versicherungsnehmers. Schäden am eigenen Gebäude gehören in eine andere Versicherung.
+
+Wollt ihr wissen, wie ich einen Dritten von einem Eigenschaden unterscheide, oder was ich zum Vertrag brauche?
