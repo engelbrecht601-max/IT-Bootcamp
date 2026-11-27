@@ -23,8 +23,9 @@ export function run(claim: Claim): Claim {
   const isAssessmentComplete = !isProvisional;
   const hasAmount = assessedAmount && assessedAmount > 0;
   const withinLimit = assessedAmount <= 10000;
+  const hasRecipient = !!(claim.stage1 as Record<string, unknown>)?.claimant?.name;
 
-  if (isGedeckt && isAssessmentComplete && hasAmount && withinLimit) {
+  if (isGedeckt && isAssessmentComplete && hasAmount && withinLimit && hasRecipient) {
     // Approve settlement
     const now = new Date().toISOString();
     const recipient = (claim.stage1 as Record<string, unknown>)?.claimant?.name || "Anspruchsteller";

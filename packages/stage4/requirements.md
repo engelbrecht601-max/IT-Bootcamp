@@ -41,7 +41,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Tests prüfen nicht, dass in der Regulierung festgehalten ist, wer das Geld bekommt: Der Test liest nur den Namen aus der Schadenaufnahme, bliebe also auch grün, wenn der Empfänger im Ergebnis falsch oder leer wäre. Die Umsetzung selbst ist inzwischen richtig (anderer Name führt zu anderem Empfänger, über 10.000 € und 'unter Vorbehalt' werden abgelehnt), aber ohne Test dafür nicht abgesichert.
+- **Verifiziert:** nein, 2026-11-27: Ist in der Akte kein Name des Anspruchstellers hinterlegt, trägt die Regulierung einen erfundenen Empfänger 'Anspruchsteller' ein und gibt die Zahlung trotzdem frei (packages/stage4/src/index.ts, Zeilen mit '|| "Anspruchsteller"'); Beleg: Name auf leer gesetzt ergibt recipient 'Anspruchsteller'. Kein Test deckt das ab. Außerdem meldet pnpm conformance 4 nur 'noch nicht implementiert', die Envelope-Regeln konnten nicht bestätigt werden.
 
 ## Offene Fragen an die Fachperson
 
