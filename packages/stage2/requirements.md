@@ -39,7 +39,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ist ein Schaden mit Vertrag GH-4711023, Schadentag 01.11.2026, gemeldet am 03.11.2026, Auto des Nachbarn. Wenn die Deckungsprüfung läuft, dann prüft sie (1) dass der Vertrag am Schadentag bestand, (2) dass es ein Drittschaden ist, (3) dass die Meldung innerhalb von 6 Monaten kam, und gibt aus: coverageDecision „gedeckt".
   2. Gegeben ist ein Schaden mit unbekannter oder beendeter Vertragnummer, oder Schadentag vor Vertragsbeginn, oder kein Drittschaden, oder Meldung nach mehr als 180 Tagen. Wenn die Deckungsprüfung läuft, dann gibt sie aus: coverageDecision „nicht gedeckt".
-- **Status:** umgesetzt
+- **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts packages/stage2/src/coverage.test.ts
 - **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Drittschaden ignoriert die Schadenart: Ein Personenschaden mit angegebenem Fahrzeug wird als gedeckt ausgegeben, obwohl die eigene Auslegung Personenschäden ausschließt. Zugleich wird ein zerstörtes Fenster des Nachbarn (Gebäudeteil) abgelehnt, obwohl die Auslegung Fenster als Drittschaden nennt; Test 9 sichert dieses falsche Verhalten ab (index.ts isThirdPartyDamage).
