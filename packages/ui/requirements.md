@@ -56,6 +56,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-002: 2 von 2 grün. Gegenprobe mit run(): Grenzfall zeigt '– unter Vorbehalt' in der großen Statuszeile; Standardfall und Grenzfall mit Entscheidung 'gedeckt' zeigen es nicht; 'nicht gedeckt' zeigt es nicht. Wert kommt aus der Akte (Deckungsentscheidung), nichts fest eingetragen. Lücken: Tests prüfen nur, dass der Text vorkommt, es gibt keinen Test, dass andere Fälle ihn nicht zeigen; Hinweis erscheint auch bei Akten in früheren Stages (Stage 2 mit leerem Status). Stage-Conformance nicht anwendbar (UI).
 
+### T5-REQ-003: Ablehnung in der Vorgangsübersicht anzeigen
+
+- **User Story:** Als Sachbearbeiterin möchte ich in der Vorgangsübersicht sofort erkennen, wenn ein Vorgang abgelehnt wurde, damit ich schnell sehe, welche Vorgänge Aufmerksamkeit brauchen.
+- **Akzeptanzkriterien:**
+  1. Gegeben die Vorgangsübersicht mit dem Ablehnungsfall (SCH-2026-00103), wenn sie geladen wird, dann zeigt sie einen deutlich sichtbaren Hinweis: „Abgelehnt – Keine Deckung"
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
