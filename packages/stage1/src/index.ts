@@ -244,7 +244,7 @@ export function run(claim: Claim): Claim {
       description: answers.description,
       claimant: {
         name: answers.claimantName,
-        ...(answers.claimantContact && { contact: answers.claimantContact }),
+        ...(isValidValue(answers.claimantContact) && { contact: answers.claimantContact }),
       },
       ...(claimedAmount !== undefined && { claimedAmount }),
       ...(costEstimate !== undefined && { costEstimate }),
