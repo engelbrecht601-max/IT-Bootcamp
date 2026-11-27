@@ -147,3 +147,133 @@ test("[T3-REQ-001] Sachschadenbewertung: Abgewandelter Kostenvoranschlag (5.000 
     "5.000,00 € KVA − 500,00 € SB = 4.500,00 €"
   );
 });
+
+test("[T3-REQ-002] Personenschadenbewertung: Schmerzensgeld × Haftungsquote − Selbstbehalt (3.000 € × 50% − 250 € = 1.250 €)", () => {
+  // Gegeben: Ein Personenschaden mit Schmerzensgeld 3.000 €, Haftungsquote 50%, Selbstbehalt 250 €
+  const claim: Claim = {
+    claimId: "SCH-2026-00102",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-04T14:05:00Z",
+      currentStage: 3,
+      testCase: "Grenzfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-04T14:30:00Z",
+        action: "erfasst",
+        note: "Spätmeldung: rund elf Monate nach dem Schaden.",
+      },
+      {
+        stage: 2,
+        at: "2026-11-06T16:20:00Z",
+        action: "geprüft",
+        note: "Deckung unter Vorbehalt wegen Spätmeldung.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-04T14:05:00Z",
+      channel: "Brief",
+      answers: {
+        policyNumber: "GH4711587",
+        incidentDate: "19.12.2025",
+        description:
+          "Ein Paketzusteller ist im letzten Winter auf dem vereisten Gehweg vor dem Haus gestürzt und hat sich das Handgelenk gebrochen.",
+        claimantName: "Emre Yıldız",
+        claimantContact: "Kanzlei Vogt, kanzlei.vogt@example.org",
+        injury: "Handgelenk gebrochen",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-04T14:30:00Z",
+      policyNumber: "GH-4711587",
+      incidentDate: "2025-12-19",
+      reportedAt: "2026-11-04T14:05:00Z",
+      damageType: "Personenschaden",
+      description:
+        "Ein Paketzusteller ist im letzten Winter auf dem vereisten Gehweg vor dem Haus gestürzt und hat sich das Handgelenk gebrochen.",
+      claimant: {
+        name: "Emre Yıldız",
+        contact: "Kanzlei Vogt, kanzlei.vogt@example.org",
+      },
+      injury: "Handgelenk gebrochen",
+    },
+    stage2: {
+      completedAt: "2026-11-06T16:20:00Z",
+      coverageDecision: "unter Vorbehalt",
+      reasoning:
+        "Der Vertrag bestand am Schadentag, der Schaden ist gedeckt.",
+      deductible: 250.0,
+      schmerzensgeldAmount: 3000.0,
+      haftungsquotePercent: 0.5,
+    } as any,
+  };
+
+  // Wenn: Die Bewertung durchgeführt wird
+  const result = run(claim);
+
+  // Dann: Der Versicherungsanteil wird mit (3.000 € × 50% − 250 €) = 1.250 € berechnet
+  assert.equal(result.stage3?.assessedAmount, 1250.0);
+
+  // Und: Die Berechnung wird aufgezeichnet
+  assert.match(result.stage3?.calculation || "", /1.250,00 €/);
+
+  // Und: Ein Trace-Eintrag mit action "bewertet" wird hinzugefügt
+  const latestTrace = result.trace[result.trace.length - 1];
+  assert.equal(latestTrace.stage, 3);
+  assert.equal(latestTrace.action, "bewertet");
+});
+
+test("[T3-REQ-002] Personenschadenbewertung: Abgewandelter Fall (5.000 € Schmerzensgeld × 75% − 150 € = 3.600 €)", () => {
+  // Gegeben: Ein Personenschaden mit Schmerzensgeld 5.000 €, Haftungsquote 75%, Selbstbehalt 150 €
+  const claim: Claim = {
+    claimId: "SCH-2026-00301",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-05T10:00:00Z",
+      currentStage: 3,
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-05T10:30:00Z",
+        action: "erfasst",
+      },
+      {
+        stage: 2,
+        at: "2026-11-05T11:00:00Z",
+        action: "geprüft",
+      },
+    ],
+    stage1: {
+      completedAt: "2026-11-05T10:30:00Z",
+      policyNumber: "GH-9999999",
+      incidentDate: "2026-11-05",
+      reportedAt: "2026-11-05T10:00:00Z",
+      damageType: "Personenschaden",
+      description: "Personenschaden durch Sturz",
+      claimant: {
+        name: "Test Person",
+        contact: "test@example.org",
+      },
+      injury: "Unterschenkelbruch",
+    },
+    stage2: {
+      completedAt: "2026-11-05T11:00:00Z",
+      coverageDecision: "gedeckt",
+      deductible: 150.0,
+      schmerzensgeldAmount: 5000.0,
+      haftungsquotePercent: 0.75,
+    } as any,
+  };
+
+  // Wenn: Die Bewertung durchgeführt wird
+  const result = run(claim);
+
+  // Dann: Der Versicherungsanteil wird mit (5.000 € × 75% − 150 €) = 3.600 € berechnet
+  assert.equal(result.stage3?.assessedAmount, 3600.0);
+
+  // Und: Die Berechnung wird aufgezeichnet
+  assert.match(result.stage3?.calculation || "", /3.600,00 €/);
+});
