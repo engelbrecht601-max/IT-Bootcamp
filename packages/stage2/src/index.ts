@@ -57,20 +57,16 @@ function formatDaysDifference(daysDiff: number): string {
 
 function isWinterServiceCase(description: string): boolean {
   // T2-REQ-002: Check if this is a winter service obligation case
-  // A case qualifies if it mentions winter/snow damage AND shows clear signs of winter service relevance
   const desc_lower = description.toLowerCase();
 
-  // Look for winter/snow damage indicators with word boundaries to avoid false matches like "Preis" matching "eis"
-  const hasWinterDamage = /\b(schnee|eis|glätte|glatt|frost|schneeschaufel|streudienst|winterdienst|glatteis|schneelast)\b/.test(desc_lower) || /vereist/.test(desc_lower);
+  // Winter damage indicators – match word prefixes to handle variations
+  const hasWinterDamage = /\b(schnee|eis|glätt|glatt|frost|vereist|winterdienst)/.test(desc_lower);
 
-  // Look for property/obligation-related keywords
-  const hasPropertyContext = /\b(gehweg|gehwegen|eingang|treppen|treppe|auffahrt|parkplatz|dach|rinne|gutter)\b/.test(desc_lower);
+  // Context – property or damage event – match word prefixes
+  const hasContext = /\b(gehweg|eingang|trepp|auffahrt|parkplatz|dach|rinne|gutter|haus|hof|balkon|weg|sturz|stürz|rutsch|fall|gefallen|verletz|schaden)/.test(desc_lower);
 
-  // Winter damage in context of property access/safety (falls, slips, etc.)
-  const hasDamageEvent = /\b(sturz|rutsch|ausgerutscht|gefallen)\b/.test(desc_lower);
-
-  // Must have winter damage AND either property context or damage event
-  return hasWinterDamage && (hasPropertyContext || hasDamageEvent);
+  // Must have winter damage AND context (property or damage event)
+  return hasWinterDamage && hasContext;
 }
 
 /**
