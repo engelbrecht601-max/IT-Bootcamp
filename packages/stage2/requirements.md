@@ -81,7 +81,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Die Begründung behauptet 'Vertrag bestand am Schadentag', prüft das aber nie: Es wird nur verglichen, ob der Vertrag heute noch läuft, nicht ob er am Schadentag galt. Schaden 2018 vor Vertragsbeginn (GH-4711023, Start 2019) wird 'gedeckt' mit dieser Begründung; Schaden 2022 bei GH-4700001 (damals aktiv, Ende 2023) wird fälschlich 'Vertrag bestand nicht'. Außerdem sind die Tests zu schwach (prüfen nur Wörter wie 'schaden', 'vertrag'), und die Ablehnungsbegründung nennt fest 'Einliegerwohnung', auch wenn der Grund etwas anderes ist.
 
 ## Offene Fragen an die Fachperson
 
