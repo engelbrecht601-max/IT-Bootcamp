@@ -80,7 +80,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Die Zuweisung wird nur aus einem Feld auf oberster Ebene der Akte gelesen (packages/stage4/src/index.ts, Zeilen mit updatedClaim.assignedTo), das im Contract nicht existiert (Wurzel hat additionalProperties false). Eine gültige Akte kann es nie enthalten; mit assignedTo in stage4/stage3/stage2 kommt im Ergebnis kein assignedTo an. Die Tests setzen das Feld nur per 'as any' und bleiben deshalb grün.
 
 ## Offene Fragen an die Fachperson
 
