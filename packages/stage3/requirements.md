@@ -41,9 +41,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   2. Wenn: das Programm die Akte bewertet
   3. Dann: zeigt es den Betrag nach Abzug des Selbstbehalts (2.090 €)
   4. Und: der Betrag darf nicht unter 0 € fallen
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage3/src/index.ts packages/stage3/src/index.test.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
