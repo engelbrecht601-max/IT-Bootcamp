@@ -44,6 +44,10 @@ export function run(claim: Claim): string {
     statusHTML += ` In Bearbeitung: ${stageNames[stage]}`;
   }
 
+  // T5-REQ-005: Bearbeiterin in der Statuszeile anzeigen
+  const handlers = ["", "Sabine Krüger", "Dr. Thomas Weber", "Ayşe Demir", "Klaus Brenner"];
+  statusHTML += ` – Bearbeiter: ${handlers[stage]}`;
+
   statusHTML += `</div>`;
 
   return statusHTML;
