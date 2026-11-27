@@ -6,12 +6,13 @@ Wenn jemand einen Schaden meldet, muss die Versicherung das schnell und genau er
 ## Lösung: Fünf Prüfungen beim Erfassen
 
 ### 1. Ist die Meldung vollständig?
-Die Sachbearbeiter:in muss fünf Angaben haben:
+Die Sachbearbeiter:in muss vier Angaben haben:
 - Versicherungsscheinnummer (Format: GH-NNNNNNN)
 - Schadentag (muss realistisch sein – nicht in der Zukunft, nicht zu alt)
 - Hergang (Was ist passiert?)
 - Anspruchsteller (Wer macht den Anspruch geltend?)
-- Schadenart (Sachschaden, Personenschaden oder beides?)
+
+Die Schadenart erkennt das Programm automatisch aus den Details: Gibt es eine Verletzung, ist es ein Personenschaden. Sind Gegenstände beschädigt, ist es ein Sachschaden. Manchmal beides.
 
 Wenn etwas davon fehlt oder ungültig ist (z. B. Schadentag nur „1.11" ohne Jahr), wird die Meldung abgelehnt.
 
