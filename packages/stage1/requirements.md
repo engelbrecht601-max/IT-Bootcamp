@@ -90,6 +90,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (3 von 3), Konformität Stufe 1 grün. Gegenprobe mit abgewandelten Eingaben: Note kommt nur, wenn der Melder die im Vertragsbestand eingetragene Hausverwaltung ist (auch bei anderer Hausverwaltung GH-4711587); Versicherungsnehmer selbst, Hausverwaltung unter fremdem Vertrag oder Vertrag ohne Hausverwaltung ergeben keine Note. Lücke (nicht im Kriterium): Name wird exakt verglichen, ein Leerzeichen am Ende oder andere Groß-/Kleinschreibung löst die Note nicht aus.
 
+### T1-REQ-004: Rückweg zum Anspruchsteller erfassen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich eine Telefonnummer oder E-Mail-Adresse des Anspruchstellers erfassen, damit der Kollege in der nächsten Stelle nachfragen kann.
+- **Akzeptanzkriterien:**
+  1. Gegeben: Eine Meldung mit Telefonnummer. Wenn: Die Aufnahme läuft. Dann: Die Telefonnummer wird in `stage1.claimant.contact` erfasst.
+  2. Gegeben: Eine Meldung mit E-Mail-Adresse. Wenn: Die Aufnahme läuft. Dann: Die E-Mail wird in `stage1.claimant.contact` erfasst.
+  3. Gegeben: Eine Meldung ohne Telefonnummer und ohne E-Mail. Wenn: Die Aufnahme läuft. Dann: Der Vorgang wird trotzdem angelegt und es gibt einen Vermerk „Rückruf nicht möglich" im Trace-Eintrag.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - Wie geht die Schadenaufnahme damit um, wenn die Angabe des Melders und der Hergang nicht zusammenpassen? (Die Fachperson hat darum gebeten, einen Fall durchzuspielen.)
