@@ -60,9 +60,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ist die Musterakte 1-2/ablehnungskandidat: Vertrag GH-4712390, Schadentag 28.10.2026, Rohrbruch setzt die vom Eigentümer selbst genutzte Einliegerwohnung unter Wasser, Anspruch stellt die Hausverwaltung des Versicherungsnehmers (Hausverwaltung Kramer & Söhne GbR). Wenn die Deckungsprüfung läuft, dann ist coverageDecision „nicht gedeckt“, deductible 250, und reasoning erklärt in Kundensprache, dass es ein Schaden am eigenen Gebäude ist und die Wohngebäudeversicherung zuständig ist.
   2. Gegeben dieselbe Akte, bei der im Hergang „vermietet“ statt „selbst genutzt“ steht und ein Mieter den Anspruch stellt, wenn die Deckungsprüfung läuft, dann ist es ein Drittschaden und coverageDecision „gedeckt“.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** –
 
 > **Auslegungsentscheidungen (nach Aussagen der Fachperson):**

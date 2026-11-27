@@ -7,6 +7,9 @@ export type { Claim } from "./claim.js";
 
 interface PolicyRecord {
   policyNumber: string;
+  policyHolder: string;
+  propertyManager: string | null;
+  property: string;
   start: string;
   end: string | null;
   deductible: number;
@@ -27,11 +30,34 @@ function isPolicyValid(policy: PolicyRecord, incidentDate: string): boolean {
   return true;
 }
 
-function isThirdPartyDamage(claim: Claim): boolean {
-  // T2-REQ-001/002: Drittschaden – ob Mensch oder Sache, entscheidend ist der Geschädigte
+function isPropertyDamage(claim: Claim, policies: PolicyRecord[]): boolean {
+  // T2-REQ-003: Eigenschaden – wenn die Beschreibung auf selbst genutztes Gebäude hinweist
+  const description = (claim.stage1?.description || "").toLowerCase();
+
+  // Beschreibung enthält Hinweise auf Eigennutzung
+  const isSelfOccupied = description.includes("selbst genutzt") ||
+    description.includes("selbst bewohnt") ||
+    description.includes("selbst bewohnter");
+
+  // Kein Hinweis auf Vermietung
+  const notRented = !description.includes("vermietet");
+
+  return isSelfOccupied && notRented;
+}
+
+function isThirdPartyDamage(claim: Claim, policies: PolicyRecord[]): boolean {
+  // T2-REQ-001/002/003: Drittschaden – prüfe zuerst auf Eigenschaden
+
+  // T2-REQ-003: Wenn es Eigenschaden ist, ist es kein Drittschaden
+  if (isPropertyDamage(claim, policies)) {
+    return false;
+  }
+
+  // T2-REQ-001/002: Wenn Personenschaden, ist es Drittschaden
   if (claim.stage1?.damageType === "Personenschaden") {
     return true;
   }
+
   const damagedItem = claim.stage1?.damagedItem;
   if (!damagedItem) return false;
   const thirdPartyKinds = ["Fahrzeug", "Fenster", "Einrichtungsgegenstand"];
@@ -114,7 +140,7 @@ function isLateReport(reportedAt: string, incidentDate: string): boolean {
  * Übergabe an: Schadenbewertung (Task 3).
  */
 export function run(claim: Claim): Claim {
-  // T2-REQ-001/002: Deckungsprüfung mit Spätmeldungsbehandlung
+  // T2-REQ-001/002/003: Deckungsprüfung mit Spätmeldungsbehandlung und Eigenschaden
   const policies = loadPolicies();
   const policyNumber = claim.stage1?.policyNumber;
   const policy = policies.find((p) => p.policyNumber === policyNumber);
@@ -129,7 +155,10 @@ export function run(claim: Claim): Claim {
     reasoning = "Versicherungsnehmer unbekannt.";
   } else if (!isPolicyValid(policy, claim.stage1?.incidentDate)) {
     reasoning = "Versicherungsvertrag war am Schadentag nicht aktiv.";
-  } else if (!isThirdPartyDamage(claim)) {
+  } else if (isPropertyDamage(claim, policies)) {
+    // T2-REQ-003: Eigenschaden am eigenen Gebäude
+    reasoning = "Dies ist ein Schaden am eigenen Gebäude und wird durch die Wohngebäudeversicherung abgedeckt. Die Gebäudehaftpflicht ist nicht zuständig.";
+  } else if (!isThirdPartyDamage(claim, policies)) {
     reasoning = "Schaden ist kein versicherter Drittschaden.";
   } else {
     // T2-REQ-002: Prüfe Frist und Spätmeldung
