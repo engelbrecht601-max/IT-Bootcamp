@@ -46,6 +46,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 > Betrag immer mit zwei Dezimalstellen formatiert (z. B. "2.090,00 €"), Euro-Symbol manuell angehängt für konsistente Ausgabe.
 
+### T5-REQ-002: Grenzfall verdeutlichen (unter Vorbehalt)
+
+- **User Story:** Als Sachbearbeiterin möchte ich in der Detailansicht sofort erkennen, dass eine Deckungsentscheidung „unter Vorbehalt" ist, damit ich das mit besonderem Augenmerk verfolge.
+- **Akzeptanzkriterien:**
+  1. Gegeben der Grenzfall (SCH-2026-00102), wenn die Detailansicht geladen wird, dann zeigt sie deutlich an, dass die Deckungsentscheidung „unter Vorbehalt" ist.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/ui/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-002: 2 von 2 grün. Gegenprobe mit run(): Grenzfall zeigt '– unter Vorbehalt' in der großen Statuszeile; Standardfall und Grenzfall mit Entscheidung 'gedeckt' zeigen es nicht; 'nicht gedeckt' zeigt es nicht. Wert kommt aus der Akte (Deckungsentscheidung), nichts fest eingetragen. Lücken: Tests prüfen nur, dass der Text vorkommt, es gibt keinen Test, dass andere Fälle ihn nicht zeigen; Hinweis erscheint auch bei Akten in früheren Stages (Stage 2 mit leerem Status). Stage-Conformance nicht anwendbar (UI).
+
 ## Offene Fragen an die Fachperson
 
 - 

@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { run } from "./index.js";
 import type { Claim } from "./claim.js";
 
-// Load standard fixtures
+// Load fixtures
 import standardfallInput from "../../../fixtures/3-4/standardfall.json" assert { type: "json" };
+import grenzfallInput from "../../../fixtures/3-4/grenzfall.json" assert { type: "json" };
 
 test("[T4-REQ-001] Gegeben gedeckter Fall, stage4-Block mit Zahlung und payoutAmount", () => {
   const claim = structuredClone(standardfallInput) as unknown as Claim;
@@ -52,4 +53,60 @@ test("[T4-REQ-001] Wenn Vorgang abgeschlossen, Trace-Eintrag mit stage 4, reguli
   // Check for note as specified in criterion 2
   assert.ok(lastEntry.note, "Trace entry must have a note");
   assert.ok(typeof lastEntry.note === "string" && lastEntry.note.length > 0, "Note must be a non-empty string");
+});
+
+test("[T4-REQ-002] Gegeben unter Vorbehalt, stage4-Block mit Zahlung und payoutAmount", () => {
+  const claim = structuredClone(grenzfallInput) as unknown as Claim;
+
+  // Modify the assessed amount to verify the payout follows the amount, not the fixture value
+  if (claim.stage3) {
+    claim.stage3.assessedAmount = 999.75;
+    claim.stage3.calculation = "1.249,75 € − 250,00 € SB = 999,75 €";
+  }
+
+  // Verify input conditions
+  assert.equal(claim.stage2?.coverageDecision, "unter Vorbehalt", "Case must have coverage 'unter Vorbehalt'");
+  assert.equal(claim.stage3?.provisional, false, "Case must have non-provisional assessment");
+  assert.equal(claim.stage3?.assessedAmount, 999.75, "Case must have assessed amount");
+  assert.ok(claim.stage1?.claimant?.name, "Case must have claimant name");
+  assert.ok(claim.stage1?.claimant?.contact, "Case must have claimant contact");
+
+  const result = run(claim);
+
+  // Check stage4 block was created with correct values
+  assert.ok(result.stage4, "stage4 block must exist");
+  assert.equal(result.stage4.settlementDecision, "Zahlung", "settlementDecision must be 'Zahlung'");
+  assert.equal(result.stage4.payoutAmount, 999.75, "payoutAmount must equal assessed amount");
+  assert.ok(result.stage4.completedAt, "stage4 must have completedAt timestamp");
+});
+
+test("[T4-REQ-002] Wenn Vorbehalt-Fall, coverageNote aus stage2.reasoning im stage4", () => {
+  const claim = structuredClone(grenzfallInput) as unknown as Claim;
+
+  // Verify input condition: coverageDecision is "unter Vorbehalt" and reasoning exists
+  assert.equal(claim.stage2?.coverageDecision, "unter Vorbehalt", "Case must have 'unter Vorbehalt' coverage decision");
+  assert.ok(claim.stage2?.reasoning, "Case must have reasoning from stage2");
+
+  const result = run(claim);
+
+  // Check that coverageNote in stage4 is populated with stage2 reasoning
+  assert.ok(result.stage4, "stage4 block must exist");
+  assert.ok(result.stage4.coverageNote, "stage4 must have coverageNote field");
+  assert.equal(result.stage4.coverageNote, claim.stage2?.reasoning, "coverageNote must equal stage2 reasoning");
+});
+
+test("[T4-REQ-002] Wenn Vorbehalt-Fall abgeschlossen, Trace-Eintrag mit reguliert und Notiz", () => {
+  const claim = structuredClone(grenzfallInput) as unknown as Claim;
+  const traceCountBefore = claim.trace.length;
+
+  const result = run(claim);
+
+  // Check that exactly one trace entry was added
+  assert.equal(result.trace.length, traceCountBefore + 1, "Exactly one trace entry must be added");
+
+  const lastEntry = result.trace[result.trace.length - 1];
+  assert.equal(lastEntry.stage, 4, "Trace entry must have stage 4");
+  assert.equal(lastEntry.action, "reguliert", "Trace entry action must be 'reguliert'");
+  assert.ok(lastEntry.at, "Trace entry must have 'at' timestamp");
+  assert.ok(lastEntry.note, "Trace entry must have a note");
 });
