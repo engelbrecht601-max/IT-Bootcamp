@@ -80,7 +80,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Befindet sich ein Vorgang noch in der Schadenaufnahme (Stufe 1), zeigt die Ansicht nur 'In Bearbeitung: ' ohne Schrittnamen, obwohl die User Story die Schadenaufnahme als Schritt nennt; die Namensliste im Code hat für Stufe 1 einen leeren Text. Die vier Kriterien selbst sind erfüllt und getestet.
 
 ## Offene Fragen an die Fachperson
 
