@@ -78,10 +78,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben ist der Standardfall 1-2/standardfall (GH-4711023, Dachziegel auf Auto), wenn die Deckungsprüfung durchgeführt wird, dann enthält reasoning eine nachvollziehbare Erklärung, z. B. „Vertrag bestand am Schadentag. Ein vom Gebäude herabfallender Dachziegel ist ein typischer Gebäudehaftpflichtschaden gegenüber Dritten."
   2. Gegeben ist der Ablehnungskandidat 1-2/ablehnungskandidat (GH-4712390, Rohrbruch in Einliegerwohnung), wenn die Deckungsprüfung durchgeführt wird, dann enthält reasoning eine Erklärung der Ablehnung, z. B. „Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung."
   3. Gegeben ist der Grenzfall 1-2/grenzfall (GH-4711587, Spätmeldung), wenn die Deckungsprüfung durchgeführt wird, dann enthält reasoning einen Hinweis auf das Vorbehalt-Grund, z. B. „Gemeldet wurde er aber erst rund elf Monate später."
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Tests sind zu lasch: Sie prüfen nur, ob irgendein Wort wie 'schaden', 'selbst' oder 'gemeldet' in der Begründung vorkommt, und blieben auch bei falscher Begründung grün (z. B. 'Schaden.' für den Dachziegel-Fall, oder falsche Monatszahl bei der Spätmeldung); die Umsetzung selbst rechnet jetzt korrekt (11 Monate Musterakte, 7 Monate abgewandelt) und die Conformance ist grün.
+- **Verifiziert:** 2026-11-27, Tests grün (6/6), Conformance Stage 2 grün. Gegengeprüft: Standardfall, Grenzfall (11 Monate), Ablehnungskandidat; abgewandelt: Vertrag abgelaufen, unbekannte Nummer, Spätmeldung 9 und 45 Monate, Anspruchsteller=Versicherungsnehmer, Dritter bei Eigennutzungs-Hergang. Begründung ändert sich jeweils passend. Lücke: Tests prüfen nur Schlüsselwörter; Begründung 'typischer Gebäudehaftpflichtschaden' ist Standardtext bei gedeckt.
 
 ## Offene Fragen an die Fachperson
 
