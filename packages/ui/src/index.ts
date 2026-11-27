@@ -44,13 +44,16 @@ export function run(claim: Claim): string {
     detailsSection += `<div class="rejection-reason" style="font-size: 24px; font-weight: bold; padding: 12px; background-color: #fff3cd; border-left: 4px solid #d39e00; margin: 12px 0;"><p style="margin: 0; color: #333;">${rejectionReason}</p></div>`;
   }
 
-  return `<div class="claim-row">
-    <div class="claim-id">${claim.claimId}</div>
-    <div class="claimant-name">${claimantName}</div>
-    ${statusSection}
-    ${criticalStatus}
-    ${detailsSection}
-  </div>`;
+  // T5-REQ-004: Pfefferminzgrüner Hintergrund für die Oberfläche
+  return `<main style="background-color: #98DF94; padding: 20px; min-height: 100vh;">
+    <div class="claim-row">
+      <div class="claim-id">${claim.claimId}</div>
+      <div class="claimant-name">${claimantName}</div>
+      ${statusSection}
+      ${criticalStatus}
+      ${detailsSection}
+    </div>
+  </main>`;
 }
 
 function getStageLabel(stage: number): string {

@@ -144,6 +144,12 @@ function isPossibleOwnDamage(
   return false;
 }
 
+function isCallbackNotPossible(contact: string | undefined): boolean {
+  // T1-REQ-005: Markiere „Rückruf nicht möglich", wenn weder Telefon noch E-Mail vorhanden.
+  // Returns true if contact info is missing or empty.
+  return !contact || contact.trim() === "";
+}
+
 function parseAmount(input: string): number | null {
   // Extract number from strings like "2.340 €" or "2.340,00 € (Kostenvoranschlag Autohaus Brandt)"
   const match = input.match(/[\d.,]+/);
@@ -285,10 +291,14 @@ export function run(claim: Claim): Claim {
     contracts,
   );
 
+  // T1-REQ-005: Check if callback is not possible
+  const callbackNotPossible = isCallbackNotPossible(answers.claimantContact);
+
   // Build trace notes
   const notesParts: string[] = [];
   if (lateReport) notesParts.push("Spätmeldung");
   if (possibleOwnDamage) notesParts.push("Eigenschaden");
+  if (callbackNotPossible) notesParts.push("Rückruf nicht möglich");
   const traceNote = notesParts.length > 0 ? notesParts.join(", ") : undefined;
 
   // Create stage1 block
@@ -304,6 +314,7 @@ export function run(claim: Claim): Claim {
     },
     isLateReport: lateReport,
     isPossibleOwnDamage: possibleOwnDamage,
+    callbackNotPossible: callbackNotPossible,
   };
 
   // Add optional claimant contact

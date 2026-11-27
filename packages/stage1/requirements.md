@@ -83,6 +83,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T1-REQ-004 grün (7 Tests, prüfen Fehlercode, kein Vorgang angelegt, Jahr 2026 bzw. 2025). Abgewandelt geprüft: 1.11, 11.2026, leer, 31.11.2026, 29.02.2026, 01.11.0026, 1.11.2026x, 01.11.226, 01.13.26 werden mit UNVOLLSTAENDIGE_MELDUNG abgelehnt; 01.11.26 wird 2026-11-01, 29.02.24 wird 2024-02-29. Der frühere Blocker (0026) ist behoben. pnpm conformance 1 grün. Lücke: Leerzeichen am Rand werden abgelehnt statt bereinigt.
 
+### T1-REQ-005: Rückruf nicht möglich markieren
+
+- **User Story:** Als Sachbearbeiter:in möchte ich erkennen, wenn ich den Anspruchsteller nicht erreichen kann, und das markieren, damit niemand vergeblich versucht, ihn anzurufen.
+- **Akzeptanzkriterien:**
+  1. Gegeben eine Meldung, bei der der Anspruchsteller weder Telefonnummer noch E-Mail-Adresse hat; wenn ich sie verarbeite, dann wird das als „Rückruf nicht möglich" markiert.
+  2. Gegeben eine Meldung mit Telefonnummer aber ohne E-Mail; wenn ich sie verarbeite, dann wird das nicht als „Rückruf nicht möglich" markiert.
+  3. Gegeben eine Meldung mit E-Mail aber ohne Telefonnummer; wenn ich sie verarbeite, dann wird das nicht als „Rückruf nicht möglich" markiert.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage1/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T1-REQ-005 grün (3 Tests, prüfen den Wert true/false je Kriterium). pnpm conformance 1 grün. Abgewandelt: Kontakt fehlt, leer oder nur Leerzeichen gibt Rückruf nicht möglich; Telefonnummer oder E-Mail gibt nicht markiert; Wert kommt aus der Eingabe. Lücke: Platzhalter wie '-' oder 'keine' gelten als Kontakt (von den Kriterien nicht verlangt). Hinweis: Stammdaten werden über relativen Pfad gelesen, läuft nur aus dem Hauptverzeichnis.
+
 ## Offene Fragen an die Fachperson
 
 - 
