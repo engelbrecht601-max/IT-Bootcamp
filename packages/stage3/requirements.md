@@ -100,7 +100,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ein Sachschaden mit Kostenvoranschlag 5.500 €, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 5.250 € (5.500 € − 250 €) und die Bewertung ist als vorläufig markiert.
   2. Gegeben ein Sachschaden mit Kostenvoranschlag 5.000 €, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 4.750 € (5.000 € − 250 €) und die Bewertung ist nicht als vorläufig markiert.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
