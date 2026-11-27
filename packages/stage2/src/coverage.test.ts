@@ -274,8 +274,7 @@ test("[T2-REQ-002] Modifizierter Fall: Schaden am 2026-07-15, Meldung am 2026-11
     "Reasoning should explain the late reporting"
   );
   assert.ok(
-    result.stage2?.reasoning && result.stage2.reasoning.toLowerCase().includes("monat") ||
-    result.stage2?.reasoning?.toLowerCase().includes("spät"),
+    result.stage2?.reasoning && (result.stage2.reasoning.toLowerCase().includes("monat") || result.stage2.reasoning.toLowerCase().includes("spät")),
     "Reasoning should reference late reporting / Spätmeldung"
   );
 
