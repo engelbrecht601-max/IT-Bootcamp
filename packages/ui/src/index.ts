@@ -189,7 +189,7 @@ export function run(claim: Claim): string {
               <td>${escapeHtml(claim.claimId)}</td>
               <td>${escapeHtml(claim.stage1?.claimant?.name || 'N/A')}</td>
               <td>${escapeHtml(claim.stage1?.damageType || 'N/A')}</td>
-              <td>${isCompleted ? 'Abgeschlossen' : `Stage ${claim.meta.currentStage}`}</td>
+              <td>${isCompleted ? 'Abgeschlossen' : claim.meta.currentStage}</td>
               <td>${escapeHtml(statusMessage)}</td>
               <td><button onclick="document.getElementById('detail-section').classList.toggle('visible')">Details</button> ${isCompleted ? 'Abgeschlossen' : `Stage ${claim.meta.currentStage}: ${escapeHtml(stageLabel)}`}</td>
             </tr>

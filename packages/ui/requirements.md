@@ -108,10 +108,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich sehen, wenn ein Vorgang abgeschlossen ist, statt Stage 5 zu sehen, damit ich weiß, dass der Fall fertig bearbeitet ist.
 - **Akzeptanzkriterien:**
   1. Gegeben ein abgeschlossener Vorgang aus `fixtures/4-ende/standardfall.json`. Wenn ich die Vorgangsliste aufrufe, dann sehe ich „Abgeschlossen" statt „Stage 5".
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Ein Vorgang gilt schon als abgeschlossen, sobald er in der Regulierung ankommt, auch wenn noch nichts reguliert wurde: Die Musterakte aus fixtures/3-4/standardfall.json (ohne Ergebnis der Regulierung) zeigt fälschlich 'Abgeschlossen'. Der Code prüft nur currentStage===4 (packages/ui/src/index.ts), nicht ob die Regulierung entschieden hat; die Tests nutzen nur Akten mit fertiger Regulierung und würden das nicht merken.
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-007 grün (2 Tests). Gegenprobe mit run(): 4-ende Standardfall und Grenzfall zeigen 'Abgeschlossen' ohne 'Stage 5'; 3-4 Standardfall/Grenzfall (Regulierung noch ohne Ergebnis) zeigen es nicht mehr (früherer Blocker behoben); 4-ende Standardfall ohne Entscheidung der Regulierung zeigt es nicht; Ablehnungskandidat zeigt es nicht. Lücke: kein Test für 'noch nicht abgeschlossen'; Kriterium verlangt es nicht. Stage-Konformität nicht relevant (UI).
 
 ## Offene Fragen an die Fachperson
 
