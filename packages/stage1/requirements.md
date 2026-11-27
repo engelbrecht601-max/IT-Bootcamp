@@ -74,7 +74,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Fristprüfung rechnet richtig (7 Tests grün, abgewandelte Daten ändern das Ergebnis), aber das Feld isOverdue ist im gemeinsamen Datenvertrag nicht angelegt: pnpm conformance 1 scheitert bei allen drei Musterakten mit 'stage1 must NOT have additional properties', die Akte wäre für die Deckungsprüfung ungültig (fehlt in contracts/patches, nur isComplete ist dort).
+- **Verifiziert:** nein, 2026-11-27: Die Fristprüfung rechnet richtig, aber das Feld für verspätete Meldungen ist im gemeinsamen Datenvertrag nicht angelegt: pnpm conformance 1 scheitert bei allen drei Musterakten mit 'stage1 must NOT have additional properties'; die Akte wäre für die Deckungsprüfung ungültig (packages/stage1/src/index.ts schreibt isOverdue, contracts/patches enthält nur isComplete).
 
 > Auslegungsentscheidung:
 > - Sechs-Monats-Frist: Genau sechs Monate nach dem Schadentag. Wenn der Schadentag der 31. eines Monats ist und es sechs Monate später keinen 31. gibt, gilt der Monatsletzte (z.B. 31.08. → 28.02.). Die Berechnung erfolgt immer nach deutscher Zeit (Europe/Berlin), nicht nach UTC. Ist die Meldung älter als diese Frist, wird `isOverdue` auf `true` gesetzt.
