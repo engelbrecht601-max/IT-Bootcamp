@@ -40,8 +40,17 @@ export function run(claim: Claim): string {
   }
 
   // T5-REQ-005: Bearbeiterin in der Statuszeile anzeigen
-  const handlers = ["", "Sabine Krüger", "Dr. Thomas Weber", "Ayşe Demir", "Klaus Brenner"];
-  statusHTML += ` – Bearbeiter: ${handlers[stage]}`;
+  const stage1 = claim.stage1 as any;
+  const stage3 = claim.stage3 as any;
+  const assignedTo =
+    stage === 1 ? stage1?.assignedTo :
+    stage === 2 ? stage2?.assignedTo :
+    stage === 3 ? stage3?.assignedTo :
+    stage === 4 ? stage4?.assignedTo :
+    undefined;
+  if (assignedTo) {
+    statusHTML += ` – Bearbeiter: ${assignedTo}`;
+  }
 
   statusHTML += `</div>`;
 
