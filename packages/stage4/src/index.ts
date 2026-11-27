@@ -12,26 +12,54 @@ export type { Claim } from "./claim.js";
 export function run(claim: Claim): Claim {
   // T4-REQ-001: Freigabe zur Zahlung, wenn Deckung gedeckt und Bewertung fertig
   const updated = { ...claim };
+  const now = new Date().toISOString();
 
+  // Check if assessment is not provisional (complete)
+  if (updated.stage3?.provisional === true) {
+    updated.error = {
+      stage: 4,
+      code: "RUECKGABE_BEWERTUNG",
+      message: "Bewertung ist noch nicht abgeschlossen",
+    };
+    updated.trace.push({
+      stage: 4,
+      at: now,
+      action: "abgebrochen",
+    });
+    return updated;
+  }
+
+  // Check if amount is greater than 0
+  const amount = updated.stage3?.assessedAmount ?? 0;
+  if (amount <= 0) {
+    updated.error = {
+      stage: 4,
+      code: "ABLEHNUNG",
+      message: "Betrag ist nicht größer als 0",
+    };
+    updated.trace.push({
+      stage: 4,
+      at: now,
+      action: "abgebrochen",
+    });
+    return updated;
+  }
+
+  // All conditions met: approve for payment
   if (!updated.stage4) {
     updated.stage4 = {};
   }
 
-  const now = new Date().toISOString();
-
-  // Set settlement decision and payout amount
   updated.stage4.settlementDecision = "Zahlung";
-  updated.stage4.payoutAmount = updated.stage3?.assessedAmount;
+  updated.stage4.payoutAmount = amount;
   updated.stage4.completedAt = now;
 
-  // Add trace entry
   updated.trace.push({
     stage: 4,
     at: now,
     action: "reguliert",
   });
 
-  // Update current stage
   updated.meta.currentStage = 4;
 
   return updated;
