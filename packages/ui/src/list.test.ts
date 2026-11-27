@@ -404,3 +404,180 @@ test("[T5-REQ-005] Detailansicht rot für abgelehnten Vorgang mit Ablehnungsgrun
   assert.match(html, /Klaus Weber/);
 });
 
+test("[T5-REQ-005] Detailansicht enthält Vorgangsnummer in der Detailansicht-Sektion", async () => {
+  // T5-REQ-005 Criterion 1: The detail view must display the claim number.
+  // This test verifies that the detail section (not just the list row) contains
+  // the claim ID in a way that would be shown when the detail view is opened.
+  const html = run(standardCaseFixture);
+
+  // The detail section should contain a heading "Details" or similar
+  assert.match(html, /[Dd]etails|Detailansicht/);
+
+  // The detail section should explicitly mention the claim number.
+  // This is the key requirement: the detail view must show the claim ID.
+  // The claim ID should appear somewhere in the detail div with id="detail-section"
+  const detailSectionMatch = html.match(/<div id="detail-section">([\s\S]*?)<\/div>/);
+  assert(detailSectionMatch, "Detail section div must exist");
+
+  const detailContent = detailSectionMatch![1];
+  assert.match(detailContent, /SCH-2026-00101/, "Claim number must appear in detail section");
+});
+
+test("[T5-REQ-005] Detailansicht mit abweichenden Daten enthält korrekte Vorgangsnummer", async () => {
+  // Modified fixture with different claim ID to verify that the detail view
+  // correctly shows the specific claim number, not just a hardcoded one
+  const modifiedCase: Claim = {
+    ...standardCaseFixture,
+    claimId: "SCH-2026-00099",
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-02T07:30:00Z",
+        action: "erfasst",
+        note: "Schaden erfasst.",
+      },
+    ],
+    stage1: {
+      ...standardCaseFixture.stage1!,
+      claimant: {
+        name: "Anna Schmidt",
+        contact: "anna.schmidt@example.org",
+      },
+    },
+  };
+
+  const html = run(modifiedCase);
+
+  // Check that the modified claim ID appears in the detail section
+  const detailSectionMatch = html.match(/<div id="detail-section">([\s\S]*?)<\/div>/);
+  assert(detailSectionMatch, "Detail section div must exist");
+
+  const detailContent = detailSectionMatch![1];
+  assert.match(detailContent, /SCH-2026-00099/, "Modified claim number must appear in detail section");
+
+  // Verify that the old claim ID does NOT appear in the detail section
+  assert(!detailContent.includes("SCH-2026-00101"), "Old claim number must not appear in detail section");
+});
+
+test("[T5-REQ-005] Detailansicht zeigt alle Bearbeitungsschritte aus der Trace", async () => {
+  // T5-REQ-005 Criterion 1: The detail view must display all processing steps (trace entries).
+  const caseWithMultipleSteps: Claim = {
+    claimId: "SCH-2026-00110",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-01T08:00:00Z",
+      currentStage: 3,
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-01T08:15:00Z",
+        action: "erfasst",
+        note: "Initialer Schaden erfasst.",
+      },
+      {
+        stage: 2,
+        at: "2026-11-02T10:00:00Z",
+        action: "geprüft",
+        note: "Deckung geprüft: gedeckt.",
+      },
+      {
+        stage: 3,
+        at: "2026-11-03T11:30:00Z",
+        action: "bewertet",
+        note: "Schadensumme bewertet: 1.500 €.",
+      },
+    ],
+    report: standardCaseFixture.report,
+    stage1: {
+      ...standardCaseFixture.stage1!,
+      incidentDate: "2026-11-01",
+    },
+  };
+
+  const html = run(caseWithMultipleSteps);
+
+  // Extract the detail section
+  const detailSectionMatch = html.match(/<div id="detail-section">([\s\S]*?)<\/div>/);
+  assert(detailSectionMatch, "Detail section div must exist");
+
+  const detailContent = detailSectionMatch![1];
+
+  // Verify claim number is in detail section
+  assert.match(detailContent, /SCH-2026-00110/, "Claim number must appear in detail section");
+
+  // Verify all three trace entries are present in detail section
+  assert.match(detailContent, /erfasst/, "First trace action must appear");
+  assert.match(detailContent, /geprüft/, "Second trace action must appear");
+  assert.match(detailContent, /bewertet/, "Third trace action must appear");
+
+  // Verify all trace notes are present
+  assert.match(detailContent, /Initialer Schaden erfasst/, "First trace note must appear");
+  assert.match(detailContent, /Deckung geprüft/, "Second trace note must appear");
+  assert.match(detailContent, /Schadensumme bewertet/, "Third trace note must appear");
+
+  // Verify all stage numbers are shown
+  assert.match(detailContent, /[Ss]tage\s*1/i, "Stage 1 must appear");
+  assert.match(detailContent, /[Ss]tage\s*2/i, "Stage 2 must appear");
+  assert.match(detailContent, /[Ss]tage\s*3/i, "Stage 3 must appear");
+});
+
+test("[T5-REQ-005] Detailansicht rot für abgelehnten Vorgang mit Grund in Detailbereich", async () => {
+  // T5-REQ-005 Criterion 2: For rejected claims, the detail view must be red
+  // and show the rejection reason specifically in the detail view.
+  const rejectedCase: Claim = {
+    claimId: "SCH-2026-00111",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-05T09:00:00Z",
+      currentStage: 2,
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-05T09:30:00Z",
+        action: "erfasst",
+        note: "Schaden erfasst.",
+      },
+      {
+        stage: 2,
+        at: "2026-11-05T13:45:00Z",
+        action: "geprüft",
+        note: "Deckung geprüft: nicht gedeckt.",
+      },
+    ],
+    report: standardCaseFixture.report,
+    stage1: {
+      ...standardCaseFixture.stage1!,
+      incidentDate: "2026-11-05",
+    },
+    stage2: {
+      completedAt: "2026-11-05T13:45:00Z",
+      coverageDecision: "nicht gedeckt",
+      reasoning: "Der Versicherungsnehmer hat die Police gekündigt. Versicherungsschutz bestand am Schadentag nicht.",
+      deductible: 0,
+    },
+  };
+
+  const html = run(rejectedCase);
+
+  // Extract the detail section
+  const detailSectionMatch = html.match(/<div id="detail-section">([\s\S]*?)<\/div>/);
+  assert(detailSectionMatch, "Detail section div must exist");
+
+  const detailContent = detailSectionMatch![1];
+
+  // Verify the detail section contains the claim number
+  assert.match(detailContent, /SCH-2026-00111/, "Claim number must appear in detail section");
+
+  // Verify the detail section shows red styling for rejection
+  assert.match(detailContent, /red|background.*red|rot|ablehnung/i, "Detail section must show red styling for rejection");
+
+  // Verify the rejection reason is specifically in the detail section
+  assert.match(
+    detailContent,
+    /Der Versicherungsnehmer hat die Police gekündigt/,
+    "Rejection reason must appear in detail section"
+  );
+});
+
