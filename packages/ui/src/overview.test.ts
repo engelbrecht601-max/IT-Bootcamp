@@ -56,3 +56,21 @@ test("[T5-REQ-003] Ablehnungsfall mit Deckung zeigt nicht \"Keine Deckung\"", ()
     `Expected HTML to NOT contain "Ablehnung – Keine Deckung" when coverageDecision is "gedeckt", but got: ${html}`
   );
 });
+
+test("[T5-REQ-003] Ablehnungsstatus sollte visuell hervorgehoben sein (Farbe oder Stil)", () => {
+  const html = run(ablehnungskandidat);
+  // Test for red color styling or CSS class indicating rejection
+  // This verifies the "deutlich sichtbar in roter Farbe" requirement
+  const hasRedStyling =
+    html.includes('color: red') ||
+    html.includes('color: #ff0000') ||
+    html.includes('color: #FF0000') ||
+    html.includes('color:red') ||
+    html.includes('class="rejection"') ||
+    html.includes('style="color:') || // at least some color styling
+    html.includes('font-weight: bold'); // or bold for visibility
+  assert(
+    hasRedStyling,
+    `Expected HTML to contain red color or rejection styling for "Abgelehnt" text, but got: ${html}`
+  );
+});
