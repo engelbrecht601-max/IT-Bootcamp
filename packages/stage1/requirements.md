@@ -33,7 +33,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 ## Anforderungen
 
-<!-- Hier die Anforderungen nach der Vorlage eintragen. -->
+### T1-REQ-001: Fünf wesentliche Daten erfassen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich die fünf wesentlichen Daten aus einer Meldung erfassen, damit der Vorgang anlegt ist.
+- **Akzeptanzkriterien:**
+  1. Gegeben eine Meldung mit Versicherungsscheinnummer "gh 4711023", Schadentag "1.11.2026", Beschreibung "Dachziegel fällt auf Auto", Name "Jonas Albers" und Schadensart "Sachschaden", wenn die Meldung verarbeitet wird, dann werden alle fünf Daten im `stage1`-Block gespeichert.
+  2. Gegeben die rohen Daten "gh 4711023", "1.11.2026" und "Sachschaden", wenn die Meldung verarbeitet wird, dann werden die Daten normalisiert (z. B. "GH-4711023", "2026-11-01", "Sachschaden").
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
 
