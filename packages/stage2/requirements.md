@@ -71,6 +71,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (5/5). Gegengeprüft mit abgewandelten Akten: Hausverwaltung aus Vertrag, Versicherungsnehmer (andere Schreibweise), 'selbst genutzt'/'selbst bewohnt' lösen nicht gedeckt mit Selbstbehalt 250 und Begründung aus; Albers ohne Merkmal, Müller, 'vermietet' bleiben gedeckt; Personenschaden ändert nichts. Namen kommen aus dem Vertragsbestand. Conformance Stage 2 grün. Lücke: nur Hinweis auf reasoning fehlt (spätere Anforderung).
 
+### T2-REQ-004: Begründung der Entscheidung dokumentieren
+
+- **User Story:** Als Sachbearbeiter:in möchte ich die Begründung meiner Entscheidung dokumentieren, damit die nächste Station versteht, warum ich den Schaden gedeckt, unter Vorbehalt oder nicht gedeckt habe.
+- **Akzeptanzkriterien:**
+  1. Gegeben ist der Standardfall 1-2/standardfall (GH-4711023, Dachziegel auf Auto), wenn die Deckungsprüfung durchgeführt wird, dann enthält reasoning eine nachvollziehbare Erklärung, z. B. „Vertrag bestand am Schadentag. Ein vom Gebäude herabfallender Dachziegel ist ein typischer Gebäudehaftpflichtschaden gegenüber Dritten."
+  2. Gegeben ist der Ablehnungskandidat 1-2/ablehnungskandidat (GH-4712390, Rohrbruch in Einliegerwohnung), wenn die Deckungsprüfung durchgeführt wird, dann enthält reasoning eine Erklärung der Ablehnung, z. B. „Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung."
+  3. Gegeben ist der Grenzfall 1-2/grenzfall (GH-4711587, Spätmeldung), wenn die Deckungsprüfung durchgeführt wird, dann enthält reasoning einen Hinweis auf das Vorbehalt-Grund, z. B. „Gemeldet wurde er aber erst rund elf Monate später."
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
