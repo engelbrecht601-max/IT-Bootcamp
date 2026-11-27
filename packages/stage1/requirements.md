@@ -40,10 +40,17 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben: Ein Melder mit Versicherungsscheinnummer, Namen des Anspruchstellers, Schadentag, Hergang und Schadensart. Wenn: Alle fünf Angaben vorhanden sind. Dann: Der Vorgang wird angelegt und als vollständig markiert.
   2. Gegeben: Ein Melder ohne eine der fünf Pflichtangaben. Wenn: Die Meldung eingegeben wird. Dann: Der Vorgang wird nicht angelegt, sondern die fehlende Angabe wird angefordert.
   3. Gegeben: Ein Melder mit Pflichtangaben und zusätzlich Betrag, Kostenvoranschlag, Schadensart-Details (Sachschaden mit Beschreibung oder Personenschaden mit Verletzung). Wenn: Diese optionalen Angaben eingegeben werden. Dann: Der Vorgang wird angelegt und alle optionalen Angaben werden erfasst.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** –
+
+> Auslegungsentscheidungen:
+> - Versicherungsscheinnummer: Normalisierung mit Bindestrichen und Großbuchstaben (z. B. "gh 4711023" → "GH-4711023")
+> - Schadendatum: Umwandlung von deutschem Format zu ISO-Format (z. B. "1.11.2026" → "2026-11-01")
+> - Beträge: Parsing von deutschen Formaten mit Punkt-Tausender-Trennzeichen (z. B. "2.340 €" → 2340.0)
+> - Beschädigtes Objekt: Automatische Kategorisierung nach Schlüsselwörtern in der Beschreibung (Auto → Fahrzeug, Haus → Gebäude, Küche → Möbel)
+> - Alter berechnet: Differenz zwischen aktuelles Jahr und Baujahr aus der Beschreibung
 
 ## Offene Fragen an die Fachperson
 
