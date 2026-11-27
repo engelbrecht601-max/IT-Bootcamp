@@ -71,7 +71,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben: Betrag nach Selbstbehalt ist 2.090 € (≤ 10.000 €). Wenn: Ich den Vorgang reguliere. Dann: Status wird „reguliert", Zahlung wird angewiesen.
   2. Gegeben: Betrag nach Selbstbehalt ist 12.500 € (> 10.000 €). Wenn: Ich den Vorgang reguliere. Dann: Status wird „in Freigabe" (nicht direkt bezahlt).
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –

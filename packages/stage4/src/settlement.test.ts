@@ -276,3 +276,90 @@ test("[T4-REQ-003] Mit verschiedenem Schaden auch Ablehnung schreiben", () => {
   const lastEntry = result.trace[result.trace.length - 1];
   assert.equal(lastEntry.action, "reguliert");
 });
+
+test("[T4-REQ-004] Gegeben Betrag ≤ 10.000 €, dann direkt reguliert zur Zahlung", () => {
+  // Load standard fixture and modify to test the threshold
+  const fixturePath = new URL(
+    "../../../fixtures/3-4/standardfall.json",
+    import.meta.url
+  );
+  const claimAtThreshold = JSON.parse(readFileSync(fixturePath, "utf-8"));
+
+  // Set amount to 10,000 € (at the threshold)
+  claimAtThreshold.stage3.assessedAmount = 10000;
+  claimAtThreshold.stage3.calculation = "10.250,00 € KVA − 250,00 € SB = 10.000,00 €";
+  claimAtThreshold.claimId = "SCH-2026-00201";
+
+  // Verify the conditions
+  assert.equal(claimAtThreshold.stage2.coverageDecision, "gedeckt");
+  assert.equal(claimAtThreshold.stage3.provisional, false);
+  assert.equal(claimAtThreshold.stage3.assessedAmount, 10000);
+
+  // Run the regulation
+  const result = run(claimAtThreshold);
+
+  // Check that stage4 is set for direct payment
+  assert.ok(result.stage4, "stage4 block should be present");
+  assert.equal(
+    result.stage4.settlementDecision,
+    "Zahlung",
+    "Settlement decision should be 'Zahlung' (direct payment) for amount ≤ 10.000 €"
+  );
+  assert.equal(
+    result.stage4.payoutAmount,
+    10000,
+    "Payout amount should be 10000"
+  );
+
+  // Check that there's no error
+  assert.ok(!result.error, "There should be no error for amounts at the threshold");
+
+  // Check trace
+  const lastEntry = result.trace[result.trace.length - 1];
+  assert.equal(lastEntry.action, "reguliert");
+});
+
+test("[T4-REQ-004] Gegeben Betrag > 10.000 €, dann in Freigabe bis zur Kollegin", () => {
+  // Load standard fixture and modify for the amount-over-threshold case
+  const fixturePath = new URL(
+    "../../../fixtures/3-4/standardfall.json",
+    import.meta.url
+  );
+  const claimOverThreshold = JSON.parse(readFileSync(fixturePath, "utf-8"));
+
+  // Set amount to 12,500 € (over the threshold)
+  claimOverThreshold.stage3.assessedAmount = 12500;
+  claimOverThreshold.stage3.calculation = "12.750,00 € KVA − 250,00 € SB = 12.500,00 €";
+  claimOverThreshold.claimId = "SCH-2026-00202";
+
+  // Verify the conditions
+  assert.equal(claimOverThreshold.stage2.coverageDecision, "gedeckt");
+  assert.equal(claimOverThreshold.stage3.provisional, false);
+  assert.equal(claimOverThreshold.stage3.assessedAmount, 12500);
+
+  // Run the regulation
+  const result = run(claimOverThreshold);
+
+  // Check that stage4 is set but pending approval
+  assert.ok(result.stage4, "stage4 block should be present");
+  assert.equal(
+    result.stage4.settlementDecision,
+    "in Freigabe",
+    "Settlement decision should be 'in Freigabe' (pending release) for amount > 10.000 €"
+  );
+
+  // The payout amount should NOT be directly set when pending approval
+  // or should be conditional - check that it's not marked as "Zahlung"
+  assert.notEqual(
+    result.stage4.settlementDecision,
+    "Zahlung",
+    "Should NOT be directly paid when amount exceeds 10.000 €"
+  );
+
+  // Check that there's no error
+  assert.ok(!result.error, "There should be no error; this is a valid settlement state");
+
+  // Check trace
+  const lastEntry = result.trace[result.trace.length - 1];
+  assert.equal(lastEntry.action, "reguliert");
+});
