@@ -101,7 +101,8 @@ export function run(claim: Claim): Claim {
     const regress: string[] = [];
     if (stage2?.hints) {
       for (const hint of stage2.hints) {
-        if (hint.toLowerCase().includes("mieter")) {
+        const lowerHint = hint.toLowerCase();
+        if (lowerHint.includes("übertragen") && lowerHint.includes("mieter")) {
           if (!regress.includes("Mieter")) {
             regress.push("Mieter");
           }

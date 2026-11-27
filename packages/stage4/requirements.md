@@ -95,7 +95,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Regress gegenüber Mietern wird schon bei jedem Hinweis mit dem Wort Mieter dokumentiert (z. B. Mieter wohnt im 2. OG oder Rohrbruch durch Mieter), ohne dass ein übertragener Winterdienst erkannt wird; der Text Mieter ist fest im Code (index.ts, Regress-Schleife), und die Tests prüfen den Gegenfall nicht.
 
 ## Offene Fragen an die Fachperson
 
