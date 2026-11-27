@@ -66,7 +66,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Prüfung erkennt Eigentumsschäden nur an wenigen Stichwörtern im Freitext (Einliegerwohnung, Nachbarwohnung, Einbauküche des Eigentümers). Jeder andere Sachschaden wird ohne Beleg als Eigentumsschaden am Gebäude des Versicherungsnehmers abgelehnt, z. B. Wasserschaden im Treppenhaus bei Mieter Schmidt oder Wasser aus der Wohnung darüber. Auch Einliegerwohnung des Nachbarn wird abgelehnt. Wer die Wohnung nutzt, wird nie geprüft.
+- **Verifiziert:** nein, 2026-11-27: Die Prüfung lehnt jeden Sachschaden als Eigentumsschaden ab, sobald im Freitext nicht zufällig Nachbarwohnung, Mieterwohnung oder Nachbarhaus steht. Wasserschaden im Treppenhaus bei Mieter Schmidt, Wasser aus der Wohnung darüber und Einliegerwohnung des Nachbarn werden fälschlich als nicht gedeckt mit Hinweis Eigentumsschaden abgelehnt. Die Begründung wird nicht geprüft, und wer die Wohnung nutzt, wird nie ausgewertet.
 
 ## Offene Fragen an die Fachperson
 
