@@ -23,8 +23,8 @@ test("[T5-REQ-001] Standardfall zeigt Stage und Zahlungsbetrag", () => {
 test("[T5-REQ-001] Ablehnungsfall zeigt Stage und Ablehnungsgrund", () => {
   const html = run(ablehnungskandidat);
   assert(
-    html.includes("Stage 4") && html.includes("Ablehnung") && html.includes("Keine Deckung"),
-    `Expected HTML to contain "Stage 4", "Ablehnung", and "Keine Deckung", but got: ${html}`
+    html.includes("Stage 4") && html.includes("Abgelehnt") && html.includes("Keine Deckung"),
+    `Expected HTML to contain "Stage 4", "Abgelehnt", and "Keine Deckung", but got: ${html}`
   );
 });
 
