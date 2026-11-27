@@ -83,7 +83,7 @@ export function run(claim: Claim): Claim {
   // T2-REQ-003: Check if damage is to insured's own property
   // Property damage is not covered when it affects the insured's own building.
   // If the claimant is a third party (not the insured or their representative), it's covered.
-  // If the claimant is the insured or their representative, check description for property damage indicators.
+  // If the claimant is the insured or their representative, it's property damage and not covered.
   const claimantNameLower = claimant?.name?.toLowerCase() || "";
   const isClaimantThirdParty =
     policyHolder &&
@@ -91,19 +91,15 @@ export function run(claim: Claim): Claim {
     claimantNameLower !== policyHolder.toLowerCase() &&
     !claimantNameLower.includes(propertyManager.toLowerCase());
 
-  const lowerDesc = description?.toLowerCase() || "";
   const isOwnPropertyDamage =
+    covered &&
     damageType === "Sachschaden" &&
-    !isClaimantThirdParty &&
-    (lowerDesc.includes("versicherungsnehmer") ||
-      lowerDesc.includes("eigentümer") ||
-      lowerDesc.includes("einliegerwohnung") ||
-      lowerDesc.includes("das haus") ||
-      lowerDesc.includes("gebäude"));
+    !isClaimantThirdParty;
 
   if (isOwnPropertyDamage) {
     coverageDecision = "nicht gedeckt";
     finalDeductible = undefined;
+    hints.push("Eigentumsschaden am Gebäude des Versicherungsnehmers.");
   }
   // T2-REQ-002: Check for late reporting
   else if (covered && incidentDate && reportedAt && isLateReport(incidentDate, reportedAt)) {
