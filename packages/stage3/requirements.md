@@ -48,10 +48,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich Schäden unter Vorbehalt vorläufig bewerten, damit ich Rechtsstreitigkeiten vermeiden kann und die Option behalte, den Betrag später zurückzufordern.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Personenschaden mit gebrochenen Handgelenk, Deckung „unter Vorbehalt" und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 2.750 € (3.000 € − 250 €) und die Bewertung ist als vorläufig markiert.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-002 grün (5 Tests); pnpm conformance 3 grün. Gegenprobe mit abgewandelter Grenzfall-Akte: Selbstbehalt 300 gibt 2.700, Prellung gibt 250 (500-250), Deckung gedeckt oder unbekannte Verletzung gibt Fehler, ohne Selbstbehalt 3.000; Betrag und Rechenweg folgen der Eingabe. Lücken: Tabelle enthält den Eintrag 'Schädigung durch Sturz' mit 3.000 €, der im Interview nicht genannt wurde (sollte laut Fachperson 'nicht in Tabelle' sein, spätere Anforderung). Der Test mit anderer Verletzung prüft den Betrag nicht, nur dass einer da ist und vorläufig gesetzt ist.
 
 ## Offene Fragen an die Fachperson
 
