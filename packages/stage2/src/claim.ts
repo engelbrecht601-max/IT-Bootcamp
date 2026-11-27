@@ -22,6 +22,7 @@ export interface Stage2 {
   completedAt: string;
   coverageDecision: "gedeckt" | "nicht gedeckt" | "unter Vorbehalt";
   deductible?: number;
+  hints?: string[];
   reasoning: string;
 }
 

@@ -42,6 +42,33 @@ function isLateReport(incidentDate: string, reportedDate: string): boolean {
   return daysDiff > 60;
 }
 
+function formatDaysDifference(daysDiff: number): string {
+  // T2-REQ-002: Format days difference as human-readable duration
+  if (daysDiff < 7) {
+    return `${Math.round(daysDiff)} Tag${Math.round(daysDiff) !== 1 ? "e" : ""}`;
+  } else if (daysDiff < 30) {
+    const weeks = Math.round(daysDiff / 7);
+    return `${weeks} Woche${weeks !== 1 ? "n" : ""}`;
+  } else {
+    const months = Math.round(daysDiff / 30);
+    return `${months} Monat${months !== 1 ? "e" : ""}`;
+  }
+}
+
+function isWinterServiceCase(description: string): boolean {
+  // T2-REQ-002: Check if this is a winter service obligation case
+  const desc_lower = description.toLowerCase();
+
+  // Winter damage indicators – strict word boundaries to avoid false matches like "Preis" matching "eis"
+  const hasWinterDamage = /\b(schnee|eis|glätt|glatt|frost|vereist|winterdienst)/.test(desc_lower);
+
+  // Context – lenient to handle word forms like "gestürzt", "verletzter"
+  const hasContext = /(gehweg|eingang|trepp|auffahrt|parkplatz|dach|rinne|gutter|haus|hof|balkon|weg|sturz|stürz|rutsch|fall|gefallen|verletz|schaden)/.test(desc_lower);
+
+  // Must have winter damage AND context (property or damage event)
+  return hasWinterDamage && hasContext;
+}
+
 /**
  * Stage 2: Deckungsprüfung.
  * Prüft, ob für den gemeldeten Schaden Versicherungsschutz besteht.
@@ -60,6 +87,7 @@ export function run(claim: Claim): Claim {
 
   let coverageDecision: "gedeckt" | "nicht gedeckt" | "unter Vorbehalt" = "nicht gedeckt";
   let reasoning = "";
+  let hints: string[] = [];
 
   if (!contract) {
     reasoning = `Vertragsnummer ${policyNumber} nicht im Bestand gefunden.`;
@@ -67,12 +95,21 @@ export function run(claim: Claim): Claim {
   } else if (!isContractValidOnDate(contract, incidentDate)) {
     reasoning = `Vertrag war am Schadentag ${incidentDate} nicht aktiv.`;
     coverageDecision = "nicht gedeckt";
+  } else if (isLateReport(incidentDate, reportedDate)) {
+    // T2-REQ-002: Spätmeldung erkannt und unter Vorbehalt kennzeichnen
+    const incident = new Date(incidentDate);
+    const reported = new Date(reportedDate);
+    const daysDiff = (reported.getTime() - incident.getTime()) / (1000 * 60 * 60 * 24);
+    const duration = formatDaysDifference(daysDiff);
+    reasoning = `Spätmeldung: Der Schaden wurde ${duration} nach dem Ereignis gemeldet. Deckung unter Vorbehalt aufgrund von Obliegenheitsverletzung.`;
+    coverageDecision = "unter Vorbehalt";
+    // Hinweis zur Bewertung
+    if (isWinterServiceCase(description)) {
+      hints.push("Winterdienst-Obliegenheit zu prüfen.");
+    }
   } else if (!isThirdPartyDamage(description)) {
     reasoning = "Der Schaden ist kein Drittschaden und daher nicht in der Gebäudehaftpflicht gedeckt.";
     coverageDecision = "nicht gedeckt";
-  } else if (isLateReport(incidentDate, reportedDate)) {
-    reasoning = `Spätmeldung: Der Schaden wurde mehr als 2 Monate nach dem Ereignis gemeldet. Deckung unter Vorbehalt.`;
-    coverageDecision = "unter Vorbehalt";
   } else {
     reasoning = "Vertrag aktiv, Drittschaden, rechtzeitig gemeldet. Deckung bewilligt.";
     coverageDecision = "gedeckt";
@@ -92,6 +129,7 @@ export function run(claim: Claim): Claim {
       ...claim.stage2,
       coverageDecision,
       deductible: coverageDecision !== "nicht gedeckt" ? contract?.deductible : undefined,
+      hints: hints.length > 0 ? hints : undefined,
       reasoning,
       completedAt: now
     },

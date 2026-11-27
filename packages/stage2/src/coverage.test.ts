@@ -140,9 +140,11 @@ test("[T2-REQ-001] Modifizierter Fall: Vertrag abgelaufen, dann nicht gedeckt", 
   assert.strictEqual(lastTraceEntry.action, "geprüft", "Last trace entry action should be 'geprüft'");
 });
 
-test("[T2-REQ-001] Late claim mit möglicher Obliegenheitsverletzung, dann unter Vorbehalt", () => {
-  // Edge case: late claim (11 months after incident) - Grenzfall from fixtures
-  // This should result in "unter Vorbehalt" with a note about late reporting
+test("[T2-REQ-002] Gegeben Schaden 2025-12-19 mit Spätmeldung am 2026-11-04 (elf Monate), Vertrag GH-4711587 mit Winterdienst-Obliegenheit, dann unter Vorbehalt mit Hinweis", () => {
+  // Requirement T2-REQ-002: given damage on 2025-12-19, contract GH-4711587 (since 2021-01-15, running),
+  // when notification arrives on 2026-11-04 (about 11 months later),
+  // then decide "unter Vorbehalt" with reasoning for breach of duty (Obliegenheitsverletzung),
+  // pass deductible 250 € and hint about winter service.
   const inputClaim: Claim = {
     claimId: "SCH-2026-00102",
     meta: {
@@ -177,21 +179,127 @@ test("[T2-REQ-001] Late claim mit möglicher Obliegenheitsverletzung, dann unter
 
   const result = run(inputClaim);
 
-  // For a late claim, coverage decision should be either "unter Vorbehalt" or "nicht gedeckt"
-  // depending on the exact policy and rules
-  assert.ok(
-    result.stage2?.coverageDecision === "unter Vorbehalt" || result.stage2?.coverageDecision === "nicht gedeckt",
-    "Coverage decision for late claim should be 'unter Vorbehalt' or 'nicht gedeckt'"
+  // Verify coverage decision is "unter Vorbehalt" for a late claim (11 months)
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "unter Vorbehalt",
+    "Coverage decision for late claim (11 months) should be 'unter Vorbehalt'"
   );
 
-  // Verify reasoning explains the issue
+  // Verify deductible is set to 250 from contract GH-4711587
+  assert.strictEqual(result.stage2?.deductible, 250, "Deductible should be 250 from contract GH-4711587");
+
+  // Verify reasoning explains late reporting / breach of duty (Obliegenheitsverletzung)
   assert.ok(
     result.stage2?.reasoning && result.stage2.reasoning.length > 0,
-    "Reasoning should explain the late reporting or coverage issue"
+    "Reasoning should explain the Obliegenheitsverletzung and late reporting"
+  );
+  assert.ok(
+    result.stage2?.reasoning && result.stage2.reasoning.toLowerCase().includes("obliegenheit"),
+    "Reasoning should mention 'Obliegenheitsverletzung' or related concept"
   );
 
-  // Verify deductible is set if covered
-  if (result.stage2?.coverageDecision !== "nicht gedeckt") {
-    assert.ok(result.stage2?.deductible !== undefined, "Deductible should be set when coverage is not fully denied");
-  }
+  // Verify hint about winter service is passed to assessment stage
+  assert.ok(result.stage2?.hints && Array.isArray(result.stage2.hints), "Hints should be an array");
+  assert.ok(
+    result.stage2?.hints && result.stage2.hints.length > 0,
+    "Should provide at least one hint about winter service responsibility"
+  );
+  assert.ok(
+    result.stage2?.hints && result.stage2.hints.some(h => h.toLowerCase().includes("winterdienst")),
+    "Hints should mention 'Winterdienst' (winter service)"
+  );
+
+  // Verify completedAt is set
+  assert.ok(result.stage2?.completedAt, "completedAt should be set");
+
+  // Verify trace has been updated
+  assert.ok(result.trace.length > inputClaim.trace.length, "Trace should have a new entry");
+  const lastTraceEntry = result.trace[result.trace.length - 1];
+  assert.strictEqual(lastTraceEntry.stage, 2, "Last trace entry should be from stage 2");
+  assert.strictEqual(lastTraceEntry.action, "geprüft", "Last trace entry action should be 'geprüft'");
+
+  // Verify currentStage has been advanced
+  assert.strictEqual(result.meta.currentStage, 3, "currentStage should be advanced to 3");
 });
+
+test("[T2-REQ-002] Modifizierter Fall: Schaden am 2026-07-15, Meldung am 2026-11-15 (vier Monate später), Drittschaden ohne Winterbezug, dann unter Vorbehalt ohne Winterdienst-Hinweis", () => {
+  // Modified case to verify late report detection works with different dates (not hardcoded fixture values)
+  // Incident 2026-07-15, reported 2026-11-15 (about 4 months = 123 days > 60 day threshold)
+  // Contract GH-4711023 (deductible 250), third-party damage WITHOUT winter keywords
+  // This verifies the implementation doesn't add winter service hint to non-winter cases
+  const inputClaim: Claim = {
+    claimId: "SCH-2026-00105",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-15T10:00:00Z",
+      currentStage: 2
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-15T10:30:00Z",
+        action: "erfasst",
+        note: "Spätmeldung: vier Monate nach dem Schaden."
+      }
+    ],
+    stage1: {
+      completedAt: "2026-11-15T10:30:00Z",
+      policyNumber: "GH-4711023",
+      incidentDate: "2026-07-15",
+      reportedAt: "2026-11-15T10:00:00Z",
+      damageType: "Sachschaden",
+      description: "Nachbar hat sein Auto beim Parken beim Wenden beschädigt, Meldung verzögert sich durch Urlaubszeit.",
+      claimant: {
+        name: "Test Person"
+      },
+      claimedAmount: 1500.0
+    }
+  };
+
+  const result = run(inputClaim);
+
+  // Verify coverage decision is "unter Vorbehalt" for late report (> 60 days)
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "unter Vorbehalt",
+    "Coverage decision for late claim (4 months = 123 days) should be 'unter Vorbehalt'"
+  );
+
+  // Verify deductible is still provided despite late report
+  assert.strictEqual(result.stage2?.deductible, 250, "Deductible should be 250 from contract GH-4711023");
+
+  // Verify reasoning explains the late reporting / Obliegenheitsverletzung
+  assert.ok(
+    result.stage2?.reasoning && result.stage2.reasoning.length > 0,
+    "Reasoning should explain the late reporting"
+  );
+  assert.ok(
+    result.stage2?.reasoning && (result.stage2.reasoning.toLowerCase().includes("monat") || result.stage2.reasoning.toLowerCase().includes("spät")),
+    "Reasoning should reference late reporting / Spätmeldung"
+  );
+
+  // Verify that hints are NOT provided for non-winter cases
+  // (Winter service hint should only appear when description contains winter keywords)
+  if (result.stage2?.hints && result.stage2.hints.length > 0) {
+    const hasWinterHint = result.stage2.hints.some(h => h.toLowerCase().includes("winterdienst"));
+    assert.strictEqual(
+      hasWinterHint,
+      false,
+      "Winterdienst hint should NOT appear for late claims without winter keywords in description"
+    );
+  }
+
+  // Verify completedAt is set
+  assert.ok(result.stage2?.completedAt, "completedAt should be set");
+
+  // Verify trace has been updated
+  assert.ok(result.trace.length > inputClaim.trace.length, "Trace should have a new entry");
+  const lastTraceEntry = result.trace[result.trace.length - 1];
+  assert.strictEqual(lastTraceEntry.stage, 2, "Last trace entry should be from stage 2");
+  assert.strictEqual(lastTraceEntry.action, "geprüft", "Last trace entry action should be 'geprüft'");
+
+  // Verify currentStage advancement
+  assert.strictEqual(result.meta.currentStage, 3, "currentStage should be advanced to 3");
+});
+
