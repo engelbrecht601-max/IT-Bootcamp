@@ -88,7 +88,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Tests prüfen den Klick auf den Details-Button nicht: Ohne den Button und ohne das Verstecken der Detailansicht bleiben alle 7 Tests grün (selbst nachgestellt, danach zurückgesetzt). Dass die Detailansicht erst nach dem Klick erscheint, ist durch nichts abgesichert.
+- **Verifiziert:** nein, 2026-11-27: Der Test für Kriterium 2 (Detailansicht rot hinterlegt) würde auch grün bleiben, wenn die rote Hinterlegung fehlt: Er akzeptiert schon das Wort 'Ablehnung' als Beleg (list.test.ts, Test 'Detailansicht rot für abgelehnten Vorgang', Prüfung /red|...|ablehnung/i). Nachgestellt: Die rote Farbe in der Detailansicht entfernt, alle 7 Tests bleiben grün. Button und Verstecken sind inzwischen abgesichert.
 
 ## Offene Fragen an die Fachperson
 

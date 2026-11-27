@@ -588,8 +588,8 @@ test("[T5-REQ-005] Detailansicht rot für abgelehnten Vorgang mit Grund in Detai
   // Verify the detail section contains the claim number
   assert.match(detailContent, /SCH-2026-00111/, "Claim number must appear in detail section");
 
-  // Verify the detail section shows red styling for rejection
-  assert.match(detailContent, /red|background.*red|rot|ablehnung/i, "Detail section must show red styling for rejection");
+  // Verify the detail section shows red styling for rejection - must have actual red background color in style attribute
+  assert.match(detailContent, /style="[^"]*background-color:\s*red/, "Detail section must have red background color in style attribute");
 
   // Verify the rejection reason is specifically in the detail section
   assert.match(
