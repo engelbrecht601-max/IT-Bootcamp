@@ -82,9 +82,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ein Fall (SCH-2026-00101) mit einem bestehenden `stage4` Block; Wenn die Regulierung den Fall verarbeitet; Dann wird ein Fehler zurückgegeben und kein neuer `stage4` Block erstellt.
   2. Gegeben ein Fall ohne `stage4` Block; Wenn die Regulierung den Fall verarbeitet; Dann wird normal ein `stage4` Block erstellt.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage4/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson

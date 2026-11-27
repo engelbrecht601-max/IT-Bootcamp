@@ -10,6 +10,11 @@ export type { Claim } from "./claim.js";
  * Übergabe an: Endzustand der Akte (UI, Task 5).
  */
 export function run(claim: Claim): Claim {
+  // T4-REQ-005: Prevent double processing of already regulated claims
+  if (claim.stage4) {
+    throw new Error(`Doppelverarbeitung: Akte ${claim.claimId} wurde bereits reguliert.`);
+  }
+
   // T4-REQ-001: Freigabe eines Falles bis 10.000€
   // T4-REQ-002: Zahlung bei "unter Vorbehalt"
   // T4-REQ-003: Ablehnung eines nicht gedeckten Falles
