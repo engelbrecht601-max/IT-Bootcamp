@@ -85,10 +85,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben: Die Meldung SCH-2026-00103 mit Versicherungsscheinnummer „GH-4712390" (Versicherungsnehmer: Heinrich Kramer, Hausverwaltung: Hausverwaltung Kramer & Söhne GbR), Anspruchsteller „Hausverwaltung Kramer & Söhne GbR". Wenn: Die Aufnahme läuft. Dann: Im Trace-Eintrag steht eine Note „Möglicher Eigenschaden: Die Hausverwaltung des Versicherungsnehmers meldet."
   2. Gegeben: Die Meldung SCH-2026-00101 mit Versicherungsscheinnummer „GH-4711023" (Versicherungsnehmer: Marta Albrecht, keine Hausverwaltung eingetragen), Anspruchsteller „Marta Albrecht". Wenn: Die Aufnahme läuft. Dann: Im Trace-Eintrag steht keine solche Note.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, Tests grün (3 von 3), Konformität Stufe 1 grün. Gegenprobe mit abgewandelten Eingaben: Note kommt nur, wenn der Melder die im Vertragsbestand eingetragene Hausverwaltung ist (auch bei anderer Hausverwaltung GH-4711587); Versicherungsnehmer selbst, Hausverwaltung unter fremdem Vertrag oder Vertrag ohne Hausverwaltung ergeben keine Note. Lücke (nicht im Kriterium): Name wird exakt verglichen, ein Leerzeichen am Ende oder andere Groß-/Kleinschreibung löst die Note nicht aus.
 
 ## Offene Fragen an die Fachperson
 
