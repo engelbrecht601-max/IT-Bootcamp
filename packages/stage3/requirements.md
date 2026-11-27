@@ -43,6 +43,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (2). Mit abgewandelten Werten (KVA 1.234,50 €, SB 100 €) ändern sich Betrag und Berechnungstext korrekt; genau ein Trace-Eintrag; Standardfall und Ablehnungskandidat der Konformitätsprüfung ok. Hinweis: Grenzfall 2-3 verletzt den Vertrag (kein Bewertungsbetrag bei fehlendem Kostenvoranschlag), das regelt eine spätere Anforderung.
 
+### T3-REQ-002: Personenschadenbewertung nach Fachperson-Prozess
+
+- **User Story:** Als Sachbearbeiter:in möchte ich Personenschäden nach dem systematischen Prozess bewerten (Schmerzensgeld nach Tabelle, Verdienstausfall, Haftungsquote, Forderungsprüfung, Selbstbehalt), damit die Bewertung nachvollziehbar und korrekt erfolgt.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Personenschaden mit Schmerzensgeld 3.000 € (gebrochenes Handgelenk), Haftungsquote 50 % (Winterdienst übertragen), Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann wird der Versicherungsanteil mit 1.250 € berechnet und die Berechnung aufgezeichnet.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
