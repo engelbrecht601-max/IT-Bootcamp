@@ -17,3 +17,9 @@ Am wichtigsten ist mir, wo ein Vorgang gerade steht und ob etwas hakt. Wenn du m
 **Fachperson:** Ja, in der Übersicht auf jeden Fall. Ich will dort bei jedem Vorgang gleich sehen, in welcher Stage er steht und welches Ergebnis es gibt, falls schon eines da ist. Sonst muss ich erst reinklicken, und das kostet im Alltag zu viele Klicks.
 
 Meinen Sie den Stand eines einzelnen Vorgangs oder den Überblick über alle? Und denken Sie an eine bestimmte Situation, zum Beispiel an eine Ablehnung oder an einen abgebrochenen Vorgang?
+
+**Gruppe:** Was für anforderungen hast du an die oberfläche noch, eventuell auch optisch?
+
+**Fachperson:** Mir ist vor allem wichtig, dass ich auf einen Blick sehe, wo ein Vorgang steht und was hakt. Dazu brauche ich eine Übersicht aller Vorgänge und eine Detailansicht pro Vorgang. Optisch spielen Farben bei uns eine Rolle, weil sie schnell zeigen, was los ist.
+
+Was genau wollt ihr wissen? Geht es euch eher um die Übersicht, die Detailansicht oder um die Optik?
