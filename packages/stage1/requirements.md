@@ -45,7 +45,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 27.11.2026
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Spätmeldung wird zu spät erkannt: Schadentag 2. Mai 2026 und Meldung 3. November 2026 (sechs Monate und ein Tag) wird nicht als Spätmeldung vermerkt, erst ab sieben vollen Monaten (index.ts, isLateReport: monthDiff > 6); die Tests prüfen nur einen Fall weit über der Grenze.
+- **Verifiziert:** nein, 2026-11-27: Spätmeldung wird zu spät erkannt: Schadentag 20.05.2026 und Meldung 19.12.2026 (sechs Monate und 29 Tage) gelten nicht als Spätmeldung, ebenso 03.05. bis 02.12.; die Monatsrechnung in isLateReport (index.ts) zieht bei früherem Tag im Monat fälschlich einen Monat ab. Der Test für genau sechs Monate rechnet nur mit 180 Tagen und fängt das nicht.
 
 ## Offene Fragen an die Fachperson
 
