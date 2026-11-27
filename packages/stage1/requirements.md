@@ -43,7 +43,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Ohne Schadensart verletzt die Stage den Contract (damageType ist Pflichtfeld, Conformance 3 von 3 rot, z. B. Musterakte Standardfall ohne Schadensart in der Meldung); die Benachrichtigung der Sachbearbeitung steht nur als Hilfsfeld requiresClassification da, nicht im Verlauf, und kein Test prüft sie.
+- **Verifiziert:** nein, 2026-11-27: Fehlt die Schadensart in der Meldung, verletzt die Schadenaufnahme die Vorgaben der Akte (Pflichtfeld damageType fehlt): pnpm conformance 1 ist bei allen 3 Musterakten rot; die Benachrichtigung der Sachbearbeitung steht nur als Hilfsfeld im Ergebnis, nicht im Verlauf der Akte.
 
 > Die Benachrichtigung wird als Hilfsfeld `requiresClassification` umgesetzt, nicht als Trace-Eintrag oder Note.
 
