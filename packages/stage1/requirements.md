@@ -41,9 +41,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   2. Gegeben eine Spätmeldung (mehr als sechs Monate zwischen Schadentag und Meldungstag), wenn ich sie verarbeite, dann wird das als Spätmeldung vermerkt.
   3. Gegeben eine Meldung von Versicherungsnehmer oder Hausverwaltung selbst, wenn ich sie verarbeite, dann wird das als möglicher Eigenschaden vermerkt.
   4. Gegeben eine Meldung mit ungültiger Versicherungsscheinnummer oder ungültigem Schadentag, wenn ich sie verarbeite, dann wird sie nicht angelegt.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 27.11.2026
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
