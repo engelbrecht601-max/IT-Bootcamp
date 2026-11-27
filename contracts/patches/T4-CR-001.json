@@ -1,0 +1,23 @@
+{
+  "id": "T4-CR-001",
+  "task": 4,
+  "requirementId": "T4-REQ-002",
+  "rationale": "Dokumentiert den Zahlungsempfänger bei der Regulierung.",
+  "fragment": {
+    "properties": {
+      "stage4": {
+        "properties": {
+          "payee": {
+            "description": "Zahlungsempfänger – Name oder Kontakt des Anspruchstellers",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T12:54:26.269Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T12:54:26.269Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
