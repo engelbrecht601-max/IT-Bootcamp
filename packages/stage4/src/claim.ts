@@ -36,8 +36,9 @@ export interface Stage3 {
 
 export interface Stage4 {
   settlementDecision: string;
-  payoutAmount: number;
-  recipient: string;
+  payoutAmount?: number;
+  recipient?: string;
+  rejectionLetter?: string;
   completedAt: string;
   [key: string]: unknown;
 }
