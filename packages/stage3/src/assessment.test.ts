@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { run } from "./index.js";
 import type { Claim } from "./claim.js";
 
@@ -146,4 +147,156 @@ test("[T3-REQ-001] Sachschadenbewertung: Abgewandelter Kostenvoranschlag (5.000 
     result.stage3?.calculation,
     "5.000,00 € KVA − 500,00 € SB = 4.500,00 €"
   );
+});
+
+test("[T3-REQ-002] Personenschadenbewertung: Grenzfall mit Handgelenk und Winterdienst-Hinweis (1.250 €)", () => {
+  // Gegeben: Ein Personenschaden mit der Verletzung "Handgelenk gebrochen" (3.000 € per Tabelle),
+  // dem Hinweis der Deckungsprüfung "Winterdienst war per Mietvertrag an die Mieter im Erdgeschoss übertragen." (50% Haftungsquote)
+  // und Selbstbehalt 250 €, ohne dass Schmerzensgeld oder Haftungsquote in der Akte vorab stehen
+  const fixtureText = readFileSync(
+    "/home/node/desks/luka/fixtures/2-3/grenzfall.json",
+    "utf-8"
+  );
+  const claim: Claim = JSON.parse(fixtureText);
+
+  // Wenn: Die Bewertung durchgeführt wird
+  const result = run(claim);
+
+  // Dann: Der Versicherungsanteil wird mit 1.250 € berechnet
+  assert.equal(result.stage3?.assessedAmount, 1250.0);
+
+  // Und: Die Berechnung wird aufgezeichnet mit genau diesem Text
+  assert.equal(
+    result.stage3?.calculation,
+    "3.000,00 € Schmerzensgeld (Handgelenk) × 50 % Haftungsquote = 1.500,00 € − 250,00 € SB = 1.250,00 €"
+  );
+
+  // Und: Ein Trace-Eintrag mit action "bewertet" wird hinzugefügt
+  const latestTrace = result.trace[result.trace.length - 1];
+  assert.equal(latestTrace.stage, 3);
+  assert.equal(latestTrace.action, "bewertet");
+});
+
+test("[T3-REQ-002] Personenschadenbewertung: Prellung mit 100% Haftungsquote (ohne Winterdienst-Hinweis)", () => {
+  // Gegeben: Ein Personenschaden mit der Verletzung "Prellung" (500 € per Tabelle),
+  // OHNE Hinweis auf Winterdienst (also 100% Haftungsquote) und Selbstbehalt 200 €
+  const claim: Claim = {
+    claimId: "SCH-2026-00401",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-05T10:00:00Z",
+      currentStage: 3,
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-05T10:30:00Z",
+        action: "erfasst",
+      },
+      {
+        stage: 2,
+        at: "2026-11-05T11:00:00Z",
+        action: "geprüft",
+      },
+    ],
+    stage1: {
+      completedAt: "2026-11-05T10:30:00Z",
+      policyNumber: "GH-9999999",
+      incidentDate: "2026-11-05",
+      reportedAt: "2026-11-05T10:00:00Z",
+      damageType: "Personenschaden",
+      description: "Personenschaden durch Sturz auf nasser Fläche",
+      claimant: {
+        name: "Test Person",
+        contact: "test@example.org",
+      },
+      injury: "Prellung",
+    },
+    stage2: {
+      completedAt: "2026-11-05T11:00:00Z",
+      coverageDecision: "gedeckt",
+      deductible: 200.0,
+      hints: [],
+    },
+  };
+
+  // Wenn: Die Bewertung durchgeführt wird
+  const result = run(claim);
+
+  // Dann: Der Versicherungsanteil wird mit (500 € × 100% − 200 €) = 300 € berechnet
+  assert.equal(result.stage3?.assessedAmount, 300.0);
+
+  // Und: Die Berechnung wird aufgezeichnet mit dem Schmerzensgeld für Prellung
+  assert.equal(
+    result.stage3?.calculation,
+    "500,00 € Schmerzensgeld (Prellung) × 100 % Haftungsquote = 500,00 € − 200,00 € SB = 300,00 €"
+  );
+
+  // Und: Ein Trace-Eintrag mit action "bewertet" wird hinzugefügt
+  const latestTrace = result.trace[result.trace.length - 1];
+  assert.equal(latestTrace.stage, 3);
+  assert.equal(latestTrace.action, "bewertet");
+});
+
+test("[T3-REQ-002] Personenschadenbewertung: Armbruch mit 50% Haftungsquote", () => {
+  // Gegeben: Ein Personenschaden mit der Verletzung "Arm gebrochen" (3.000 € per Tabelle),
+  // mit Hinweis auf Winterdienst (50% Haftungsquote) und Selbstbehalt 300 €
+  const claim: Claim = {
+    claimId: "SCH-2026-00501",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-05T12:00:00Z",
+      currentStage: 3,
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-05T12:30:00Z",
+        action: "erfasst",
+      },
+      {
+        stage: 2,
+        at: "2026-11-05T13:00:00Z",
+        action: "geprüft",
+      },
+    ],
+    stage1: {
+      completedAt: "2026-11-05T12:30:00Z",
+      policyNumber: "GH-9999888",
+      incidentDate: "2026-11-05",
+      reportedAt: "2026-11-05T12:00:00Z",
+      damageType: "Personenschaden",
+      description: "Personenschaden durch Sturz auf vereister Treppe",
+      claimant: {
+        name: "Anna Schmidt",
+        contact: "anna@example.org",
+      },
+      injury: "Arm gebrochen",
+    },
+    stage2: {
+      completedAt: "2026-11-05T13:00:00Z",
+      coverageDecision: "gedeckt",
+      deductible: 300.0,
+      hints: [
+        "Winterdienst war per Mietvertrag an die Mieter im Erdgeschoss übertragen.",
+      ],
+    },
+  };
+
+  // Wenn: Die Bewertung durchgeführt wird
+  const result = run(claim);
+
+  // Dann: Der Versicherungsanteil wird mit (3.000 € × 50% − 300 €) = 1.200 € berechnet
+  assert.equal(result.stage3?.assessedAmount, 1200.0);
+
+  // Und: Die Berechnung wird aufgezeichnet mit genauem Text
+  assert.equal(
+    result.stage3?.calculation,
+    "3.000,00 € Schmerzensgeld (Arm) × 50 % Haftungsquote = 1.500,00 € − 300,00 € SB = 1.200,00 €"
+  );
+
+  // Und: Ein Trace-Eintrag mit action "bewertet" wird hinzugefügt
+  const latestTrace = result.trace[result.trace.length - 1];
+  assert.equal(latestTrace.stage, 3);
+  assert.equal(latestTrace.action, "bewertet");
 });
