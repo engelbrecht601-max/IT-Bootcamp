@@ -182,7 +182,7 @@ describe("[T3-REQ-002] Schmerzensgeld mit Quote und Selbstbehalt abrechnen", () 
     assert.strictEqual(result.stage3?.assessedAmount, 0);
   });
 
-  test("berechnet mit abweichenden Werten korrekt (1000 € mit 50% Quote und 100 € SB ergibt 400 €)", () => {
+  test("[T3-REQ-002] ohne explizite Haftungsquote bei 'unter Vorbehalt': 1000 € Schmerzensgeld, 100 € SB ergibt 900 €", () => {
     const claim: Claim = {
       claimId: "test-008",
       meta: {
@@ -204,7 +204,10 @@ describe("[T3-REQ-002] Schmerzensgeld mit Quote und Selbstbehalt abrechnen", () 
 
     const result = run(claim);
 
-    assert.strictEqual(result.stage3?.assessedAmount, 400);
+    // T3-REQ-002 Kriterium 5-7: ohne Haftungsquote → 1000 € × 100 % = 1000 € − 100 € SB = 900 €
+    assert.strictEqual(result.stage3?.assessedAmount, 900);
+    assert(result.stage3?.calculation);
+    assert(result.stage3?.calculation.includes("100"));
   });
 
   test("hängt einen Trace-Eintrag mit Action 'bewertet' an", () => {
@@ -368,10 +371,74 @@ describe("[T3-REQ-002] Schmerzensgeld mit Quote und Selbstbehalt abrechnen", () 
 
     const result = run(claim);
 
-    // 1000 * 100% = 1000, 1000 - 100 = 900
+    // T3-REQ-002 Kriterium 5-7: 1000 € × 100% = 1000 € − 100 € SB = 900 €
     assert.strictEqual(result.stage3?.assessedAmount, 900);
     assert(result.stage3?.calculation);
     assert(result.stage3?.calculation?.includes("1000"));
     assert(result.stage3?.calculation?.includes("100"));
+  });
+
+  test("[T3-REQ-002] modifizierte Grenzfall-Akte: Personenschaden mit Schmerzensgeld 1500 €, keine Quote, 250 € SB ergibt 1250 €", () => {
+    // Basierend auf grenzfall.json aus fixtures/2-3/, erweitert um painAndSuffering
+    const claim: Claim = {
+      claimId: "SCH-2026-00102-modified",
+      meta: {
+        contractVersion: "1.1.0",
+        createdAt: "2026-11-04T14:05:00Z",
+        currentStage: 3,
+        testCase: "Grenzfall",
+      },
+      trace: [
+        {
+          stage: 1,
+          at: "2026-11-04T14:30:00Z",
+          action: "erfasst",
+          note: "Spätmeldung: rund elf Monate nach dem Schaden.",
+        },
+        {
+          stage: 2,
+          at: "2026-11-06T16:20:00Z",
+          action: "geprüft",
+          note: "Deckung unter Vorbehalt wegen Spätmeldung.",
+        },
+      ],
+      report: {
+        receivedAt: "2026-11-04T14:05:00Z",
+        channel: "Brief",
+        answers: {
+          injury: "Handgelenk gebrochen",
+        },
+      },
+      stage1: {
+        completedAt: "2026-11-04T14:30:00Z",
+        policyNumber: "GH-4711587",
+        incidentDate: "2025-12-19",
+        reportedAt: "2026-11-04T14:05:00Z",
+        damageType: "Personenschaden",
+        description: "Ein Paketzusteller ist im letzten Winter gestürzt.",
+        claimant: {
+          name: "Emre Yıldız",
+          contact: "Kanzlei Vogt, kanzlei.vogt@example.org",
+        },
+        injury: "Handgelenk gebrochen",
+        painAndSuffering: 1500,
+      },
+      stage2: {
+        completedAt: "2026-11-06T16:20:00Z",
+        coverageDecision: "unter Vorbehalt",
+        reasoning: "Der Vertrag bestand am Schadentag, der Schaden ist gedeckt.",
+        deductible: 250,
+        hints: ["Winterdienst war übertragen."],
+      },
+    };
+
+    const result = run(claim);
+
+    // T3-REQ-002 Kriterium 5-7: ohne Haftungsquote → 1500 € × 100% = 1500 € − 250 € SB = 1250 €
+    assert.strictEqual(result.stage3?.assessedAmount, 1250);
+    assert(result.stage3?.calculation);
+    assert(result.stage3?.calculation?.includes("1500"));
+    assert(result.stage3?.calculation?.includes("100"));
+    assert(result.stage3?.calculation?.includes("1250"));
   });
 });
