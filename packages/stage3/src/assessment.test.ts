@@ -260,7 +260,7 @@ test("[T3-REQ-002] Gegeben Personenschaden unter Vorbehalt mit anderer Verletzun
     ...grenfall002Input,
     stage1: {
       ...grenfall002Input.stage1!,
-      injury: "Schädigung durch Sturz",
+      injury: "Prellung",
     },
     stage2: {
       ...grenfall002Input.stage2!,
@@ -270,7 +270,7 @@ test("[T3-REQ-002] Gegeben Personenschaden unter Vorbehalt mit anderer Verletzun
 
   const result = run(alternativeInput);
 
-  // For a different injury, we expect a different base amount or the same 3000 baseline
+  // For a different injury, we expect a different base amount
   // This test checks that the calculation is applied correctly and not hardcoded
   assert.ok(
     result.stage3?.assessedAmount !== undefined,
