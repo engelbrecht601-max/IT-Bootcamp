@@ -125,6 +125,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-008 gruen (7 Tests). Gegenprobe mit run() ueber alle 12 Musterakten und abgewandelte Eingaben: Nummer, Name, Schadenart, Stage kommen aus der Akte; Ablehnung (rotes Banner ABGELEHNT, rote Statusanzeige, Grund) nur bei 'nicht gedeckt' oder KEINE_DECKUNG, nicht bei 'gedeckt'; Modal zeigt Vorgangsnummer, Schaden-/Meldedatum und Verlauf mit Stage, Datum, Uhrzeit (Berlin, 21:30Z wird 23:30), Aktion, Notiz aus der Akte. Luecken: einige Test-Muster sind schwach (z.B. 'Meldedatum' als Wortvergleich); Stage steht als '2 (Deckungsprüfung)' statt 'Stage 2: Deckungsprüfung'; abgelehnte Karte hat weissen Grund mit rotem Banner/Rand statt vollflaechig rot; run() rendert eine Akte, keine Liste. Conformance nicht relevant (UI).
 
+### T5-REQ-009: Vorgangsübersicht als Tabelle mit Spalten und Ablehnung-Indikator
+
+- **User Story:** Als Sachbearbeiter:in möchte ich beim Öffnen der Oberfläche auf dem Startbildschirm sofort eine Tabellenübersicht aller Vorgänge mit Schadennummer, Anspruchsteller, Schadensart, Stage und Statusmeldung sehen, damit ich auf einen Blick erfasse, wo jeder Vorgang steht. Abgelehnte Vorgänge sollen einen roten Indikator in einer zusätzlichen Spalte haben statt rot hinterlegt zu sein.
+- **Akzeptanzkriterien:**
+  1. Gegeben alle Vorgänge aus den Musterakten. Wenn ich die Startseite öffne, dann sehe ich eine Tabellenübersicht, nicht eine Kartenansicht, mit einer Zeile pro Vorgang. Jede Zeile zeigt Schadennummer (z.B. SCH-2026-00101), Anspruchsteller (z.B. Jonas Albers), Schadensart (z.B. Sachschaden), Stage (z.B. „Stage 2") und Statusmeldung.
+  2. Gegeben ein Vorgang SCH-2026-00101 in Stage 2. Wenn ich die Startseite öffne, dann ist die Tabellenzeile nicht rot hinterlegt.
+  3. Gegeben ein abgelehnter Vorgang SCH-2026-00103, Anspruchsteller Hausverwaltung Kramer & Söhne GbR, Schadensart Sachschaden, Stage 3. Wenn ich die Startseite öffne, dann ist die Tabellenzeile nicht rot hinterlegt, aber die letzte Spalte zeigt einen roten Punkt, um anzuzeigen, dass dieser Vorgang abgelehnt wurde.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
