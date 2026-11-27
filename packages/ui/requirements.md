@@ -77,10 +77,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   2. Gegeben die Standardfallakte nach Deckungsprüfung (fixtures/2-3/standardfall), wenn die Detailansicht geladen wird, dann zeigt sie an: „In Bearbeitung: Schadenbewertung"
   3. Gegeben die Standardfallakte nach Schadenbewertung (fixtures/3-4/standardfall), wenn die Detailansicht geladen wird, dann zeigt sie an: „In Bearbeitung: Regulierung"
   4. Gegeben die Standardfallakte nach Regulierung (fixtures/4-ende/standardfall), wenn die Detailansicht geladen wird, dann zeigt sie nicht „In Bearbeitung"
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Befindet sich ein Vorgang noch in der ersten Stufe, zeigt die Ansicht 'In Bearbeitung: Schadensmeldung' statt des in der Anforderung genannten Schritts 'Schadenaufnahme'; die vier Kriterien selbst sind erfüllt, dieser Fall ist aber nicht getestet.
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-004: 5 Tests grün. Alle zwölf Musterakten und abgewandelte Stufen (1 bis 4) durch run() geschickt: Anzeige folgt der Stufe (Schadenaufnahme, Deckungsprüfung, Schadenbewertung, Regulierung), bei Zahlung/Ablehnung in Stufe 4 keine Anzeige 'In Bearbeitung'. Keine festen Werte. Der frühere Hinweis auf 'Schadensmeldung' trifft nicht zu. Lücke: Stufe 1 und Stufe-4-in-Arbeit haben keinen eigenen Test; der Test mit geänderter Akte ändert nur die Schadennummer.
 
 ## Offene Fragen an die Fachperson
 
