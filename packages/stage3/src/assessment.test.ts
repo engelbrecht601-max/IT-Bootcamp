@@ -300,3 +300,106 @@ test("[T3-REQ-002] Personenschadenbewertung: Armbruch mit 50% Haftungsquote", ()
   assert.equal(latestTrace.stage, 3);
   assert.equal(latestTrace.action, "bewertet");
 });
+
+test("[T3-REQ-003] Bewertung bei nicht gedecktem Schaden: Ablehnungskandidat mit 8.900 €", () => {
+  // Gegeben: Ein Schaden mit Deckungsentscheidung "nicht gedeckt" und Forderung 8.900 €
+  const fixtureText = readFileSync(
+    "/home/node/desks/luka/fixtures/2-3/ablehnungskandidat.json",
+    "utf-8"
+  );
+  const claim: Claim = JSON.parse(fixtureText);
+
+  // Wenn: Die Bewertung durchgeführt wird
+  const result = run(claim);
+
+  // Dann: Der Versicherungsanteil wird mit 0 € berechnet
+  assert.equal(result.stage3?.assessedAmount, 0.0);
+
+  // Und: Die Berechnung wird aufgezeichnet
+  assert.equal(
+    result.stage3?.calculation,
+    "Forderung 8.900,00 € − nicht gedeckt, anerkannt 0,00 €"
+  );
+
+  // Und: Ein Trace-Eintrag mit action "bewertet" wird hinzugefügt
+  const latestTrace = result.trace[result.trace.length - 1];
+  assert.equal(latestTrace.stage, 3);
+  assert.equal(latestTrace.action, "bewertet");
+});
+
+test("[T3-REQ-003] Bewertung bei nicht gedecktem Schaden: Abgewandelter Fall mit 5.500 €", () => {
+  // Gegeben: Ein Schaden mit Deckungsentscheidung "nicht gedeckt" und Forderung 5.500 €
+  const claim: Claim = {
+    claimId: "SCH-2026-00601",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-06T10:00:00Z",
+      currentStage: 3,
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-06T10:30:00Z",
+        action: "erfasst",
+      },
+      {
+        stage: 2,
+        at: "2026-11-06T11:00:00Z",
+        action: "geprüft",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-06T10:00:00Z",
+      channel: "Brief",
+      answers: {
+        policyNumber: "GH-9999777",
+        incidentDate: "2026-11-01",
+        description: "Sachschaden nicht gedeckt",
+        claimantName: "Test Claimant",
+        claimantContact: "test@example.org",
+        claimedAmount: "5.500 €",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-06T10:30:00Z",
+      policyNumber: "GH-9999777",
+      incidentDate: "2026-11-01",
+      reportedAt: "2026-11-06T10:00:00Z",
+      damageType: "Sachschaden",
+      description: "Sachschaden nicht gedeckt",
+      claimant: {
+        name: "Test Claimant",
+        contact: "test@example.org",
+      },
+      claimedAmount: 5500.0,
+      costEstimate: 5500.0,
+      damagedItem: {
+        kind: "Einrichtungsgegenstand",
+        label: "Möbel",
+      },
+    },
+    stage2: {
+      completedAt: "2026-11-06T11:00:00Z",
+      coverageDecision: "nicht gedeckt",
+      reasoning: "Dieser Schaden ist nicht versichert.",
+      deductible: 250.0,
+    },
+  };
+
+  // Wenn: Die Bewertung durchgeführt wird
+  const result = run(claim);
+
+  // Dann: Der Versicherungsanteil wird mit 0 € berechnet
+  assert.equal(result.stage3?.assessedAmount, 0.0);
+
+  // Und: Die Berechnung wird aufgezeichnet mit dem genau ermittelten Betrag
+  assert.equal(
+    result.stage3?.calculation,
+    "Forderung 5.500,00 € − nicht gedeckt, anerkannt 0,00 €"
+  );
+
+  // Und: Ein Trace-Eintrag mit action "bewertet" wird hinzugefügt
+  const latestTrace = result.trace[result.trace.length - 1];
+  assert.equal(latestTrace.stage, 3);
+  assert.equal(latestTrace.action, "bewertet");
+});
