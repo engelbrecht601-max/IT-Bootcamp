@@ -3,11 +3,20 @@ import type { Claim } from "./claim.js";
 export type { Claim } from "./claim.js";
 
 function formatDateToGermanFormat(dateString: string): string {
-  // Handle ISO date format (YYYY-MM-DD) or ISO timestamp format (YYYY-MM-DDTHH:MM:SSZ)
+  // T5-REQ-002: Convert to German time (Europe/Berlin) before formatting
   const date = new Date(dateString);
-  const day = String(date.getUTCDate()).padStart(2, '0');
-  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-  const year = date.getUTCFullYear();
+  const berlinFormatter = new Intl.DateTimeFormat('de-DE', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'Europe/Berlin'
+  });
+
+  const parts = berlinFormatter.formatToParts(date);
+  const day = parts.find(p => p.type === 'day')?.value || '01';
+  const month = parts.find(p => p.type === 'month')?.value || '01';
+  const year = parts.find(p => p.type === 'year')?.value || '0000';
+
   return `${day}.${month}.${year}`;
 }
 

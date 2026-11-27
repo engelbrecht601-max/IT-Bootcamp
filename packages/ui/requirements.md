@@ -53,7 +53,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Das Meldedatum wird in UTC statt in deutscher Zeit angezeigt: Eine Meldung vom 04.11.2026 um 23:30 UTC (also 05.11.2026, 00:30 Uhr in Deutschland) erscheint als 04.11.2026; ebenso 30.06.2025 22:30 UTC statt 01.07.2025. Ursache: index.ts formatDateToGermanFormat nutzt getUTC*, die Regel verlangt Europe/Berlin. Kein Test deckt das ab.
 
 ## Offene Fragen an die Fachperson
 
