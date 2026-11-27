@@ -65,9 +65,20 @@ function isLateReport(reportedAt: string, incidentDate: string): boolean {
   const incidentDateOnly = getDateOnly(incidentDate);
   const reportedDateOnly = getDateOnly(reportedAt);
 
-  const deadline = new Date(incidentDateOnly);
-  deadline.setMonth(deadline.getMonth() + 6);
+  // Berechne die Deadline als 6 Monate später; JavaScript handhelt Monatsenden automatisch
+  const incidentYear = incidentDateOnly.getFullYear();
+  const incidentMonth = incidentDateOnly.getMonth();
+  const incidentDay = incidentDateOnly.getDate();
 
+  let deadlineYear = incidentYear;
+  let deadlineMonth = incidentMonth + 6;
+
+  if (deadlineMonth > 11) {
+    deadlineYear += Math.floor(deadlineMonth / 12);
+    deadlineMonth = deadlineMonth % 12;
+  }
+
+  const deadline = new Date(deadlineYear, deadlineMonth, incidentDay);
   return reportedDateOnly > deadline;
 }
 
@@ -103,8 +114,8 @@ export function run(claim: Claim): Claim {
     if (isLate) {
       coverageDecision = "unter Vorbehalt";
       reasoning = "Schaden wurde zu spät gemeldet (Spätmeldung ist eine Obliegenheitsverletzung). Die Bewertung berücksichtigt diesen Hinweis.";
-      // T2-REQ-002: Hinweis auf Winterdienst nur wenn relevant für diese Akte
-      if (claim.stage1?.description && /Winterdienst|vereist/i.test(claim.stage1.description)) {
+      // T2-REQ-002: Hinweis auf Winterdienst nur wenn die Akte ein Mietvertrag-Thema erwähnt
+      if (claim.stage1?.description && /Mietvertrag/.test(claim.stage1.description)) {
         hints.push("Winterdienst war per Mietvertrag an die Mieter im Erdgeschoss übertragen.");
       }
     } else {
