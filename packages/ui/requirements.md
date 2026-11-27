@@ -60,8 +60,8 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 - **User Story:** Als Sachbearbeiterin möchte ich in der Vorgangsübersicht sofort erkennen, wenn ein Vorgang abgelehnt wurde, damit ich schnell sehe, welche Vorgänge Aufmerksamkeit brauchen.
 - **Akzeptanzkriterien:**
-  1. Gegeben die Vorgangsübersicht mit dem Ablehnungsfall (SCH-2026-00103), wenn sie geladen wird, dann zeigt sie einen deutlich sichtbaren Hinweis: „Abgelehnt – Keine Deckung"
-- **Status:** offen
+  1. Gegeben die Vorgangsübersicht mit dem Ablehnungsfall (SCH-2026-00103), wenn sie geladen wird, dann zeigt sie einen deutlich sichtbaren Hinweis: „Ablehnung – Keine Deckung"
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
