@@ -82,13 +82,13 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-004: 5 Tests grün. Alle zwölf Musterakten und abgewandelte Stufen (1 bis 4) durch run() geschickt: Anzeige folgt der Stufe (Schadenaufnahme, Deckungsprüfung, Schadenbewertung, Regulierung), bei Zahlung/Ablehnung in Stufe 4 keine Anzeige 'In Bearbeitung'. Keine festen Werte. Der frühere Hinweis auf 'Schadensmeldung' trifft nicht zu. Lücke: Stufe 1 und Stufe-4-in-Arbeit haben keinen eigenen Test; der Test mit geänderter Akte ändert nur die Schadennummer.
 
-### T5-REQ-005: Bearbeiterin in der Statuszeile anzeigen
+### T5-REQ-005: Bearbeiterin in der Statuszeile anzeigen (wenn verfügbar)
 
 - **User Story:** Als Sachbearbeiterin möchte ich in der Statuszeile oben sehen, wer den Vorgang aktuell bearbeitet, damit ich bei Fragen weiß, wen ich ansprechen kann.
 - **Akzeptanzkriterien:**
-  1. Gegeben der Standardfall nach Schadenaufnahme (fixtures/1-2/standardfall), wenn die Detailansicht geladen wird, dann zeigt die Statuszeile: „Stage 2: Deckungsprüfung – Bearbeiter: Dr. Thomas Weber"
-  2. Gegeben der Standardfall nach Schadenbewertung (fixtures/3-4/standardfall), wenn die Detailansicht geladen wird, dann zeigt die Statuszeile: „Stage 4: Regulierung – Bearbeiter: Klaus Brenner"
-- **Status:** umgesetzt
+  1. Gegeben der Standardfall mit einem Bearbeiter in stage2, wenn die Detailansicht geladen wird, dann zeigt die Statuszeile nach dem Stufennamen einen Namen an.
+  2. Gegeben der Standardfall ohne Bearbeiter in stage2, wenn die Detailansicht geladen wird, dann zeigt die Statuszeile keinen zusätzlichen Namen.
+- **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die Bearbeiternamen stehen nur in den Musterakten, weil die Oberfläche die gemeinsamen Dateien in fixtures/ selbst verändert hat (assignedTo ergänzt). Der Contract kennt kein Feld für den Bearbeiter, mit den echten Musterakten zeigt die Statuszeile keinen Bearbeiter; die Tests sind nur dank der geänderten Akten grün.
