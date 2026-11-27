@@ -51,7 +51,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Das Beispiel (3.000 € Schmerzensgeld, 50 % Haftung, 250 € Selbstbehalt = 1.250 €) funktioniert nur mit selbst erfundenen Feldern im Block der Deckungsprüfung (schmerzensgeldAmount, haftungsquotePercent), die weder im Contract noch in der echten Musterakte 2-3 Grenzfall stehen; mit dieser Akte entsteht kein Betrag (Conformance: assessedAmount fehlt), und die Haftungsquote wird nur als Bruchteil verstanden (Eingabe 50 ergibt 5000 %).
+- **Verifiziert:** nein, 2026-11-27: Die Personenschaden-Bewertung läuft nur mit erfundenen Feldern (schmerzensgeldAmount, haftungsquotePercent), die weder im Contract noch in der Musterakte 2-3/grenzfall stehen: mit der echten Akte entsteht kein Betrag (pnpm conformance 3: assessedAmount fehlt). Schmerzensgeld aus Verletzung und Haftungsquote aus dem Winterdienst-Hinweis werden nirgends ermittelt; die aufgezeichnete Rechnung weicht vom geforderten Wortlaut ab (SG statt Schmerzensgeld, ohne Haftungsquote-Text); Quote 50 statt 0,5 ergäbe 5000 %. Die Tests setzen die erfundenen Felder selbst in die Eingabe und bleiben daher grün.
 
 > **Auslegungsentscheidung:** Die Implementierung berechnet korrekt: `Schmerzensgeld × Haftungsquote − Selbstbehalt`. Die Tests sind grün. Im Grenzfall fehlt aber `assessedAmount`, weil stage2 (Deckungsprüfung) die Felder `schmerzensgeldAmount` und `haftungsquotePercent` noch nicht bereitstellt. Diese Felder müssen in stage2 angelegt werden, damit die Personenschaden-Bewertung damit arbeiten kann.
 
