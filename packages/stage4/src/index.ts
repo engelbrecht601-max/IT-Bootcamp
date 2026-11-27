@@ -10,28 +10,19 @@ export type { Claim } from "./claim.js";
  * Übergabe an: Endzustand der Akte (UI, Task 5).
  */
 export function run(claim: Claim): Claim {
-  // T4-REQ-001: Freigabe zur Zahlung, wenn Deckung gedeckt und Bewertung fertig
+  // T4-REQ-001: Freigabe zur Zahlung
+  // T4-REQ-002: Zahlung mit Deckung unter Vorbehalt
+  // T4-REQ-003: Ablehnung bei fehlender Deckung oder Betrag 0
   const updated = { ...claim };
   const now = new Date().toISOString();
 
-  // Check if coverage is confirmed or conditional
   const coverage = updated.stage2?.coverageDecision;
-  if (coverage !== "gedeckt" && coverage !== "unter Vorbehalt") {
-    updated.error = {
-      stage: 4,
-      code: "ABLEHNUNG",
-      message: "Deckung ist nicht vorhanden",
-    };
-    updated.trace.push({
-      stage: 4,
-      at: now,
-      action: "abgebrochen",
-    });
-    return updated;
-  }
+  const isProvisional = updated.stage3?.provisional === true;
+  const amount = (updated.stage3?.assessedAmount as number) ?? 0;
+  const reasoning = (updated.stage2?.reasoning as string) || "";
 
-  // Check if assessment is not provisional (complete)
-  if (updated.stage3?.provisional === true) {
+  // Check if assessment is provisional (incomplete) - must return to assessment
+  if (isProvisional) {
     updated.error = {
       stage: 4,
       code: "RUECKGABE_BEWERTUNG",
@@ -45,19 +36,25 @@ export function run(claim: Claim): Claim {
     return updated;
   }
 
-  // Check if amount is greater than 0
-  const amount = (updated.stage3?.assessedAmount as number) ?? 0;
-  if (amount <= 0) {
-    updated.error = {
-      stage: 4,
-      code: "ABLEHNUNG",
-      message: "Betrag ist nicht größer als 0",
-    };
+  // Check for rejection cases: no coverage or amount is 0 or less
+  const isRejection = amount <= 0 || (coverage !== "gedeckt" && coverage !== "unter Vorbehalt");
+
+  if (isRejection) {
+    // T4-REQ-003: Reject claim and create rejection notice
+    if (!updated.stage4) {
+      updated.stage4 = {};
+    }
+    updated.stage4.settlementDecision = "Ablehnung";
+    updated.stage4.rejectionReason = reasoning;
+    updated.stage4.completedAt = now;
+
     updated.trace.push({
       stage: 4,
       at: now,
-      action: "abgebrochen",
+      action: "reguliert",
     });
+
+    updated.meta.currentStage = 4;
     return updated;
   }
 
@@ -66,7 +63,7 @@ export function run(claim: Claim): Claim {
     updated.stage4 = {};
   }
 
-  // T4-REQ-002: Document payee for settlement
+  // T4-REQ-001, T4-REQ-002: Document payee for settlement
   updated.stage4.payee = (updated.stage1?.claimant?.contact as string | undefined) || "";
   updated.stage4.settlementDecision = "Zahlung";
   updated.stage4.payoutAmount = amount;
