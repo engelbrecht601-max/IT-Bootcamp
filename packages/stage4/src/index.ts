@@ -66,6 +66,8 @@ export function run(claim: Claim): Claim {
     updated.stage4 = {};
   }
 
+  // T4-REQ-002: Document payee for settlement
+  updated.stage4.payee = (updated.stage1?.claimant?.contact as string | undefined) || "";
   updated.stage4.settlementDecision = "Zahlung";
   updated.stage4.payoutAmount = amount;
   updated.stage4.completedAt = now;
