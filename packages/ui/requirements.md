@@ -44,6 +44,17 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-001: 3 Tests grün. Test 1 prüft jetzt die richtige Phase (Deckungsprüfung), Test 3 prüft abgewandelte Akte (anderer Name, Nummer, Phase Bewertung; alte Werte dürfen nicht erscheinen). Alle 12 Musterakten durch run() geschickt: Nummer, Name und Phase stimmen, Abgeschlossen mit Haken nur bei abgeschlossener Regulierung. Lücke: Ablehnung am Ende zeigt ebenfalls grünen Haken (regelt erst spätere Anforderung); Namen werden nicht HTML-maskiert.
 
+### T5-REQ-002: Kritische Vorgangsstatus deutlich anzeigen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich Vorgänge, die unter Vorbehalt oder abgelehnt sind, deutlich erkannt haben, damit ich keine Fehler in der Bearbeitung übersehe.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Grenzfall (SCH-2026-00102, Status „Deckung unter Vorbehalt" in Stage 2), wenn die Detailansicht angezeigt wird, dann sieht man den Text „Vorbehalt" oder „unter Vorbehalt" in der Ansicht.
+  2. Gegeben ein Ablehnungsfall (SCH-2026-00103, Status „Abgelehnt!"), wenn die Detailansicht angezeigt wird, dann sieht man den Text „Abgelehnt!" deutlich angezeigt.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
