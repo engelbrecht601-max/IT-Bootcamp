@@ -610,9 +610,9 @@ test("[T5-REQ-006] Vorgangsliste zeigt Stage 2 mit korrekter Stagennummer und id
   // The stage column must contain the stage number 2
   assert.match(html, /<td>\s*2\s*<\/td>/);
 
-  // The HTML should reference stage information that can be used to generate the label
-  // This passes if either "Deckung" (the label text) or the stage info appears correctly
-  assert.match(html, /Stage|2|Deckung/i);
+  // The stage label must appear: "Deckungsprüfung" for Stage 2
+  // Check in the Details button which shows "Stage 2: Deckungsprüfung"
+  assert.match(html, /Stage\s+2[:\s]+Deckungsprüfung/i);
 });
 
 test("[T5-REQ-006] Vorgangsliste zeigt Stage 1 mit Bezeichnung bei abweichender Stage", async () => {

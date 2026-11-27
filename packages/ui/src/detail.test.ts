@@ -715,10 +715,10 @@ test("[T5-REQ-006] Ablehnungsgründe mit Sonderzeichen werden korrekt angezeigt"
   // Check that the HTML is valid and contains the rejection notice
   assert.match(html, /background-color:\s*red|background.*red/i);
 
-  // Check that the rejection reason with special characters appears in the HTML
-  // The characters should appear as-is in the HTML output (not escaped)
-  assert.match(html, /nicht versichert/);
-  assert.match(html, /bestimmte Höhe/);
+  // Check that special characters are properly escaped as HTML entities
+  // "<" should be escaped as &lt;, ">" as &gt;, "&" as &amp;
+  assert.match(html, /&lt;nicht versichert&gt;/);
+  assert.match(html, /&amp;/);
 
   // Check that the HTML still contains expected structure elements
   assert.match(html, /Ablehnung/i);
