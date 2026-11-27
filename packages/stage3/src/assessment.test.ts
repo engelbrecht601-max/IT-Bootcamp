@@ -217,7 +217,10 @@ test("[T3-REQ-002] Personenschadenbewertung: Schmerzensgeld × Haftungsquote −
   assert.equal(result.stage3?.assessedAmount, 1250.0);
 
   // Und: Die Berechnung wird aufgezeichnet
-  assert.match(result.stage3?.calculation || "", /1.250,00 €/);
+  assert.equal(
+    result.stage3?.calculation,
+    "3.000,00 € Schmerzensgeld × 50 % Haftungsquote = 1.500,00 € − 250,00 € SB = 1.250,00 €"
+  );
 
   // Und: Ein Trace-Eintrag mit action "bewertet" wird hinzugefügt
   const latestTrace = result.trace[result.trace.length - 1];
@@ -275,5 +278,8 @@ test("[T3-REQ-002] Personenschadenbewertung: Abgewandelter Fall (5.000 € Schme
   assert.equal(result.stage3?.assessedAmount, 3600.0);
 
   // Und: Die Berechnung wird aufgezeichnet
-  assert.match(result.stage3?.calculation || "", /3.600,00 €/);
+  assert.equal(
+    result.stage3?.calculation,
+    "5.000,00 € Schmerzensgeld × 75 % Haftungsquote = 3.750,00 € − 150,00 € SB = 3.600,00 €"
+  );
 });

@@ -44,7 +44,7 @@ export function run(claim: Claim): Claim {
     const finalAmount = Math.max(0, assessedAmount);
 
     stage3.assessedAmount = finalAmount;
-    stage3.calculation = `${formatCurrency(schmerzensgeldAmount)} € SG × ${(haftungsquotePercent * 100).toFixed(0)} % = ${formatCurrency(afterHaftung)} € − ${formatCurrency(deductible)} € SB = ${formatCurrency(finalAmount)} €`;
+    stage3.calculation = `${formatCurrency(schmerzensgeldAmount)} € Schmerzensgeld × ${(haftungsquotePercent * 100).toFixed(0)} % Haftungsquote = ${formatCurrency(afterHaftung)} € − ${formatCurrency(deductible)} € SB = ${formatCurrency(finalAmount)} €`;
   }
 
   const updated = {
