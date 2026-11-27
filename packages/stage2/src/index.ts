@@ -46,12 +46,12 @@ function isLateReport(incidentDateStr: string, reportedAtStr: string): boolean {
   const incidentDate = new Date(incidentDateStr);
   const reportedDate = new Date(reportedAtStr);
 
-  // Calculate months difference
-  const years = reportedDate.getFullYear() - incidentDate.getFullYear();
-  const months = reportedDate.getMonth() - incidentDate.getMonth();
-  const totalMonths = years * 12 + months;
+  // Calculate the date 6 months after the incident
+  const sixMonthsAfter = new Date(incidentDate);
+  sixMonthsAfter.setMonth(sixMonthsAfter.getMonth() + 6);
 
-  return totalMonths > 6;
+  // Report is late if it arrives after the 6-month deadline
+  return reportedDate > sixMonthsAfter;
 }
 
 /**

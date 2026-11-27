@@ -53,7 +53,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Die Sechs-Monats-Frist wird nur nach Kalendermonaten gezählt, nicht nach Tagen: Schaden 01.04.2026, Meldung 31.10.2026 (sechs Monate und 30 Tage) wird als rechtzeitig 'gedeckt' gewertet statt 'unter Vorbehalt' (packages/stage2/src/index.ts, isLateReport). Die Tests prüfen nur 11 Monate, 7,5 Monate und 3 Monate, nie den Grenzbereich.
 
 ## Offene Fragen an die Fachperson
 
