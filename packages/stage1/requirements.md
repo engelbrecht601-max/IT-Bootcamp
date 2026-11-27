@@ -90,7 +90,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben eine Meldung mit claimedAmount "2.340 €" und costEstimate "2.340,00 € (Kostenvoranschlag Autohaus Brandt)", wenn die Meldung verarbeitet wird, dann werden der normalisierte Kostenvoranschlag-Betrag "2340.00" im `stage1`-Block erfasst.
   2. Gegeben eine Meldung ohne costEstimate (wie beim Personenschaden mit Handgelenksbruch), wenn die Meldung verarbeitet wird, dann bleibt das Kostenvoranschlag-Feld leer (null).
   3. Gegeben eine Meldung mit costEstimate "5.000 €" aber claimedAmount "4.500 €", wenn die Meldung verarbeitet wird, dann werden beide unterschiedlichen Beträge erfasst (Kostenvoranschlag "5000.00", Forderung "4500.00").
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
