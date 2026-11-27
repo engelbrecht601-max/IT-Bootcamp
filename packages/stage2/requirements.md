@@ -42,7 +42,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Meldefrist rechnet mit Uhrzeit statt mit Tagen: Schadentag 07.05.2026 und Meldung am 03.11.2026 um 08:00 Uhr sind genau 180 Tage, werden aber als zu spät abgelehnt. Außerdem gilt nur ein beschädigtes Fahrzeug als Drittschaden, ein verletzter Nachbar (Personenschaden) oder anderes fremdes Eigentum wird pauschal als kein Drittschaden abgelehnt, und kein Test fängt beides ab.
+- **Verifiziert:** nein, 2026-11-27: Die Deckungsprüfung lehnt jeden fremden Sachschaden außer Fahrzeugen ab (z. B. Gartenzaun oder Fenster des Nachbarn als nicht gedeckt), obwohl die eigene Auslegungsentscheidung ausdrücklich Fenster und Einrichtung als Drittschaden nennt; kein Test fängt das ab (packages/stage2/src/index.ts, isThirdPartyDamage).
 
 > **Auslegungsentscheidungen:**
 > - Drittschaden: Ein Schaden ist ein Drittschaden, wenn die beschädigte Sache fremdes Eigentum ist (z.B. Fahrzeug, Fenster, Einrichtung), aber nicht das versicherte Gebäude und nicht Personenschäden.
