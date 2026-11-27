@@ -41,3 +41,11 @@ Ein Beispiel: Der Vertrag von Frau Hoffmann lief vom 01.01.2015 bis 31.12.2023. 
 **Fachperson:** Welcher Fall ist das genau? Das Ergebnis hängt immer vom einzelnen Fall ab. Bei mir gibt es am Ende drei mögliche Ausgänge: gedeckt, unter Vorbehalt oder nicht gedeckt. Welcher es wird, sehe ich erst, wenn ich Vertragsnummer, Schadentag, Meldetag, Anspruchsteller und Hergang kenne.
 
 Was noch zu beachten ist, kann ich nicht abgleichen, weil ich Ihre bisherigen Fragen hier nicht vor mir habe. Sagen Sie mir, welchen Fall Sie meinen und was Sie schon wissen. Dann sage ich Ihnen, worauf ich dort schaue.
+
+**Gruppe:** Was ist dann mein Output – also was gebe ich weiter an die Schadenbewertung? Und was muss ich aktiv selber entscheiden anhand meiner Informationen?
+
+**Fachperson:** Am Ende der Prüfung gebe ich der Bewertung ein Ergebnis weiter, und davon gibt es drei: gedeckt, unter Vorbehalt oder nicht gedeckt. Bei "nicht gedeckt" und "unter Vorbehalt" gehört eine Begründung dazu, die auch ein Kunde versteht. Den Selbstbehalt gebe ich immer mit, denn die Bewertung braucht ihn für die Höhe. Abziehen tue ich ihn nicht.
+
+Aktiv entscheide ich, ob überhaupt Versicherungsschutz besteht. Die Höhe des Schadens bewerte ich nicht, das macht die Bewertung. Ich prüfe zum Beispiel, ob der Vertrag am Schadentag bestand und ob es ein Drittschaden ist. Mehr verrate ich erst, wenn ihr konkret nachfragt.
+
+Mit welchem Fall wollt ihr anfangen, einem klaren Standardfall oder einem Grenzfall?
