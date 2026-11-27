@@ -54,5 +54,11 @@ export function run(claim: Claim): string {
 
   statusHTML += `</div>`;
 
-  return statusHTML;
+  // T5-REQ-006: Ablehnung in der Detailansicht deutlich anzeigen
+  let warningHTML = "";
+  if (stage4?.settlementDecision === "Ablehnung") {
+    warningHTML = `<div style="background-color: #ffcccc; border: 2px solid red; padding: 15px; margin: 20px 0; font-weight: bold; color: #990000; font-size: 18px; border-radius: 4px;">⚠️ WARNUNG: Dieser Vorgang wurde abgelehnt</div>`;
+  }
+
+  return statusHTML + warningHTML;
 }
