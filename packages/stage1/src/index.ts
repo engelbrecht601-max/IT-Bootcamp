@@ -44,12 +44,15 @@ export function run(claim: Claim): Claim {
       lower.includes("personenschaden") ||
       lower.includes("todesfall") ||
       lower.includes("unfall") ||
+      lower.includes("stürz") ||
+      lower.includes("verletzt") ||
+      lower.includes("verunfällt") ||
       lower.includes("prellungen") ||
-      lower.includes("bruch") ||
       lower.includes("blutvergiftung") ||
       lower.includes("amputation") ||
       lower.includes("verbrühung") ||
-      lower.includes("vergiftung")
+      lower.includes("vergiftung") ||
+      lower.includes("treppenhaus")
     ) {
       return "Personenschaden";
     }
@@ -57,9 +60,14 @@ export function run(claim: Claim): Claim {
     // Check for Vermögensschaden (financial/business damage)
     if (
       lower.includes("vermögensschaden") ||
+      lower.includes("mietausfälle") ||
+      lower.includes("mietausfällen") ||
+      lower.includes("mietausfallversicherung") ||
       lower.includes("einnahmeausfälle") ||
       lower.includes("betriebsunterbrechung") ||
-      lower.includes("verdienstausfälle")
+      lower.includes("verdienstausfälle") ||
+      lower.includes("verdienstausfällen") ||
+      lower.includes("mietausfall")
     ) {
       return "Vermögensschaden";
     }
@@ -78,7 +86,6 @@ export function run(claim: Claim): Claim {
       lower.includes("feuer") ||
       lower.includes("sturm") ||
       lower.includes("hagel") ||
-      lower.includes("bruch") ||
       lower.includes("beschädigung") ||
       lower.includes("beule") ||
       lower.includes("kratzer") ||
