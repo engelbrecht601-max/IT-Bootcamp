@@ -43,12 +43,26 @@ export function run(claim: Claim): string {
   }
 
   // T5-REQ-002: Format dates for detail view
+  // T5-REQ-003: Highlight rejection reason in detail view
+  let detailHeaderStyle = '';
+  let rejectionDisplay = '';
+
+  if (claim.stage2?.coverageDecision === 'nicht gedeckt') {
+    detailHeaderStyle = 'background-color: red; color: white; padding: 10px;';
+    rejectionDisplay = `
+      <div style="${detailHeaderStyle}">
+        <strong>Ablehnung:</strong> ${claim.stage2.reasoning}
+      </div>
+    `;
+  }
+
   let detailSection = '';
   if (claim.stage1?.incidentDate || claim.stage1?.reportedAt) {
     const incidentDate = claim.stage1?.incidentDate ? formatDateToGermanFormat(claim.stage1.incidentDate) : 'N/A';
     const reportedDate = claim.stage1?.reportedAt ? formatDateToGermanFormat(claim.stage1.reportedAt) : 'N/A';
     detailSection = `
       <h2>Details</h2>
+      ${rejectionDisplay}
       <dl>
         <dt>Schadendatum</dt>
         <dd>${incidentDate}</dd>

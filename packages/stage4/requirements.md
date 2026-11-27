@@ -43,6 +43,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage4/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (3). Mit abgewandelten Akten geprüft: anderer Name wird übernommen (Eva Muster), anderer Betrag (10.000 wird gezahlt, 10.000,01 abgelehnt), vorläufige Bewertung, nicht gedeckt und fehlende Bewertung werden nicht freigegeben, leerer Name führt zu Abbruch statt erfundenem Empfänger (früherer Blocker behoben; der Ersatztext 'Anspruchsteller' im Code ist nicht mehr erreichbar). Lücken: fehlt das Feld 'vorläufig' ganz, wird freigegeben; ein Name nur aus Leerzeichen wird akzeptiert; keine Tests für Betragsgrenze/vorläufig/nicht gedeckt. pnpm conformance 4 meldet nur 'noch nicht implementiert', weil Grenz- und Ablehnungsakte erst spätere Anforderungen betreffen; Standardfall schreibt nur stage4 und hängt genau einen Trace-Eintrag an.
 
+### T4-REQ-002: Zahlung bei "unter Vorbehalt"
+
+- **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich einen Fall mit Deckung "unter Vorbehalt", abgeschlossener Bewertung und bewerteter Betrag über 0€ automatisch freigeben, damit auch schwierige Fälle zeitnah abgeschlossen werden.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Fall (SCH-2026-00102) mit Deckung "unter Vorbehalt", Bewertung abgeschlossen (nicht vorläufig), bewerteter Betrag 1.250€; Wenn die Regulierung den Fall prüft; Dann wird der Fall mit Ergebnis "Zahlung" freigegeben.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage4/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T4-REQ-002: 3 Tests grün (Musterakte 00102: 1.250 Euro, Empfänger Emre Yıldız; anderer Betrag 3.500; anderer Name Eva Muster). Mit abgewandelten Akten geprüft: Betrag 0, vorläufige Bewertung, 'nicht gedeckt' und leerer Name führen zu Abbruch; Betrag 50.000 wird gezahlt (laut Anforderung ohne Obergrenze); Name kommt aus der Akte, Ergebnis ändert sich mit der Eingabe; genau ein Trace-Eintrag. Lücken: fehlt das Feld 'vorläufig', wird freigegeben; Name nur aus Leerzeichen wird akzeptiert; keine eigenen Tests für Betrag 0, vorläufig, nicht gedeckt. pnpm conformance 4 meldet nur 'noch nicht implementiert' (Grenz-/Ablehnungsakte betreffen spätere Anforderungen).
+
 ## Offene Fragen an die Fachperson
 
 - 
