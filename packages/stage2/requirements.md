@@ -55,6 +55,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T2-REQ-002 grün (3 Tests). Abgewandelte Akten: Schaden 19.12.2025/Meldung 04.11.2026 und Schaden 01.04.2026/Meldung 31.10.2026 ergeben unter Vorbehalt mit Spätmeldungs-Hinweis; Meldung 30.09.2026 ergibt gedeckt ohne Hinweis; unbekannter Vertrag bleibt nicht gedeckt. Der frühere Blocker (Grenzbereich) ist behoben. conformance 2 grün. Lücken: Tests prüfen den Grenzbereich um genau sechs Monate nicht; eine Meldung mit Uhrzeit am selben Kalendertag nach sechs Monaten gilt als spät. Das Kriterium nennt nur den Fall mit 11 Monaten.
 
+### T2-REQ-003: Eigentumsschaden nicht gedeckt
+
+- **User Story:** Als Sachbearbeiter:in möchte ich überprüfen, ob der Schaden am eigenen Gebäude des Versicherungsnehmers entstanden ist, damit ich die korrekte Entscheidung treffe.
+- **Akzeptanzkriterien:**
+  1. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-28 (Rohrbruch in der Einliegerwohnung: Wasserschaden an Parkett und Küche, vom Versicherungsnehmer selbst genutzt), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt".
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
