@@ -96,7 +96,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Der Button 'Nächster abgelehnter Fall' tut beim Anklicken nichts: Er ist ein Button mit einem wirkungslosen Link-Attribut, die nächste Akte mit ihrem Ablehnungsgrund erscheint nie (Kriterium 2; Gegenprobe mit zwei Akten: Grund der zweiten Akte fehlt in der Ausgabe). Ohne Liste oder bei einer Akte, die nicht in der Liste steht, bleibt der Button aktiv, obwohl es kein Ziel gibt. Die Tests sind zu lasch (Name im Text genügt, Test 4 akzeptiert schon den Namen).
+- **Verifiziert:** nein, 2026-11-27: Der Button 'Nächster abgelehnter Fall' tut beim Anklicken nichts: Die nächste Akte mit ihrem Ablehnungsgrund erscheint nie (Gegenprobe mit zwei Akten: Grund der zweiten Akte fehlt in der Ausgabe). Steht die Akte nicht in der Liste, bleibt der Button aktiv ohne Ziel. Die Tests sind zu lasch (Name im Text genügt).
 
 > **Auslegungsentscheidung 2026-11-27:** `run()`-Signatur wird zu `run(claim, rejectedClaims)`. Die Funktion erhält die komplette Liste aller abgelehnten Fälle, damit sie für den Button das nächste Element ermitteln und den Button am Ende deaktivieren kann.
 
