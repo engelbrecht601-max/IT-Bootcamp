@@ -363,3 +363,131 @@ test("[T4-REQ-004] Gegeben Betrag > 10.000 €, dann in Freigabe bis zur Kollegi
   const lastEntry = result.trace[result.trace.length - 1];
   assert.equal(lastEntry.action, "reguliert");
 });
+
+test("[T4-REQ-005] Gegeben Betrag 0€ und Ablehnung, dann Ablehnungsschreiben erstellen", () => {
+  // Load rejection candidate fixture (Ablehnungskandidat)
+  const fixturePath = new URL(
+    "../../../fixtures/3-4/ablehnungskandidat.json",
+    import.meta.url
+  );
+  const rejectionClaim = JSON.parse(readFileSync(fixturePath, "utf-8"));
+
+  // Ensure the input conditions match the criterion
+  assert.equal(
+    rejectionClaim.stage3.assessedAmount,
+    0,
+    "Amount should be 0"
+  );
+  assert.equal(
+    rejectionClaim.stage2.coverageDecision,
+    "nicht gedeckt",
+    "Coverage should be 'nicht gedeckt'"
+  );
+  assert.equal(
+    rejectionClaim.claimId,
+    "SCH-2026-00103",
+    "Claim ID should be SCH-2026-00103"
+  );
+  assert.equal(
+    rejectionClaim.stage2.reasoning,
+    "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung.",
+    "Reasoning should match the criterion"
+  );
+
+  // Run the regulation
+  const result = run(rejectionClaim);
+
+  // Check that stage4 is set correctly
+  assert.ok(result.stage4, "stage4 block should be present");
+
+  // The main criterion: system should create a rejection letter
+  assert.ok(
+    result.stage4.rejectionLetter,
+    "Should create a rejection letter"
+  );
+
+  // The letter must contain the claim number (Schadennummer)
+  const letter = result.stage4.rejectionLetter as string;
+  assert.ok(
+    letter.includes("SCH-2026-00103"),
+    "Rejection letter must contain the claim number (SCH-2026-00103)"
+  );
+
+  // The letter must contain the reason in understandable language
+  assert.ok(
+    letter.includes("Gebäudehaftpflicht") &&
+    letter.includes("Schäden Dritter"),
+    "Rejection letter must contain the reason about third-party damage"
+  );
+
+  // The letter must contain information about the 1-month objection period
+  assert.ok(
+    (letter.toLowerCase().includes("1") && letter.toLowerCase().includes("monat")) ||
+    letter.toLowerCase().includes("widerspruch") ||
+    letter.toLowerCase().includes("einspruch"),
+    "Rejection letter must contain information about the 1-month objection period"
+  );
+
+  // Check that trace entry was added
+  assert.ok(result.trace.length > 0, "Trace should have entries");
+  const lastEntry = result.trace[result.trace.length - 1];
+  assert.equal(lastEntry.stage, 4, "Last trace entry should be from stage 4");
+  assert.equal(lastEntry.action, "reguliert", "Last trace action should be 'reguliert'");
+});
+
+test("[T4-REQ-005] Mit verschiedenem Grund auch Ablehnungsschreiben mit angepasstem Grund erstellen", () => {
+  // Load rejection candidate fixture and modify it
+  const fixturePath = new URL(
+    "../../../fixtures/3-4/ablehnungskandidat.json",
+    import.meta.url
+  );
+  const modifiedClaim = JSON.parse(readFileSync(fixturePath, "utf-8"));
+
+  // Modify the claim ID and reasoning to simulate a different rejection scenario
+  modifiedClaim.claimId = "SCH-2026-00105";
+  const differentReasoning = "Der Versicherungsnehmer hat die Obliegenheit verletzt: Spätmeldung nach 12 Monaten statt 7 Tagen.";
+  modifiedClaim.stage2.reasoning = differentReasoning;
+
+  // Verify conditions
+  assert.equal(modifiedClaim.stage3.assessedAmount, 0);
+  assert.equal(modifiedClaim.stage2.coverageDecision, "nicht gedeckt");
+
+  // Run the regulation
+  const result = run(modifiedClaim);
+
+  // Check that stage4 is set correctly
+  assert.ok(result.stage4, "stage4 block should be present");
+
+  // The letter must be created
+  assert.ok(
+    result.stage4.rejectionLetter,
+    "Should create a rejection letter for different rejection reason"
+  );
+
+  // The letter must contain the new claim number
+  const letter = result.stage4.rejectionLetter as string;
+  assert.ok(
+    letter.includes("SCH-2026-00105"),
+    "Rejection letter must contain the modified claim number (SCH-2026-00105)"
+  );
+
+  // The letter must contain the modified reason
+  assert.ok(
+    letter.includes("Obliegenheit") ||
+    letter.includes("Spätmeldung"),
+    "Rejection letter must contain the modified reason about late notification"
+  );
+
+  // The letter must still contain information about objection period
+  assert.ok(
+    (letter.toLowerCase().includes("1") && letter.toLowerCase().includes("monat")) ||
+    letter.toLowerCase().includes("widerspruch") ||
+    letter.toLowerCase().includes("einspruch"),
+    "Rejection letter must still contain 1-month objection information"
+  );
+
+  // Check trace
+  const lastEntry = result.trace[result.trace.length - 1];
+  assert.equal(lastEntry.stage, 4, "Trace entry should be from stage 4");
+  assert.equal(lastEntry.action, "reguliert", "Trace action should be 'reguliert'");
+});
