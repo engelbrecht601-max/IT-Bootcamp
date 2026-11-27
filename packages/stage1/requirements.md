@@ -81,7 +81,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Nicht existierende Tage im ISO-Format (z. B. 2026-02-31) werden nicht abgelehnt, sondern stillschweigend auf den 03.03.2026 verschoben und angelegt; Kriterium 4 gilt nur für das Format TT.MM.JJJJ (index.ts, parseDateString, ISO-Zweig ohne Rückprüfung). Zudem werden Reste wie '1.11.2026x' akzeptiert.
 
 ## Offene Fragen an die Fachperson
 

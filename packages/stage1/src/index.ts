@@ -34,8 +34,17 @@ function parseDateString(input: string): Date | null {
 
   // Try ISO format first
   if (/^\d{4}-\d{2}-\d{2}$/.test(input)) {
-    const date = new Date(input + "T00:00:00Z");
-    if (!isNaN(date.getTime())) return date;
+    const [year, month, day] = input.split("-").map(p => parseInt(p, 10));
+    if (day > 0 && day <= 31 && month > 0 && month <= 12 && year > 1900) {
+      // Create date and validate it's a real date (not 2026-02-31 or 2026-04-31, etc.)
+      const date = new Date(Date.UTC(year, month - 1, day));
+      // Check if the parsed date matches the input
+      if (date.getUTCDate() !== day || date.getUTCMonth() !== month - 1 || date.getUTCFullYear() !== year) {
+        return null;
+      }
+      return date;
+    }
+    return null;
   }
 
   // Try German format: d.m.yyyy or dd.mm.yyyy or d.m.yy (two-digit year)
