@@ -35,7 +35,7 @@ export function run(claim: Claim): Claim {
     return `${year}-${m}-${d}`;
   };
 
-  const inferDamageType = (description: string): string | null => {
+  const inferDamageType = (description: string): string | undefined => {
     const lower = description.toLowerCase();
 
     // Check for Personenschaden (personal injury)
@@ -98,8 +98,8 @@ export function run(claim: Claim): Claim {
       return "Sachschaden";
     }
 
-    // No clear indicators: return null instead of guessing
-    return null;
+    // No clear indicators: return undefined instead of guessing
+    return undefined;
   };
 
   // Validation: Description must exist and not be empty
