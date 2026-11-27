@@ -15,3 +15,13 @@ Wollt ihr wissen, wie ich den Selbstbehalt in die Rechnung einbaue?
 Ein Beispiel: Ein Dachziegel beschädigt ein Auto, der Kostenvoranschlag liegt bei 2.340 €. Davon ziehe ich 250 € Selbstbehalt ab, und es bleiben 2.090 €. Zu jedem Betrag schreibe ich diese kurze Rechnung dazu, sonst glaubt mir die Regulierung nichts.
 
 Wollt ihr wissen, was vor dem Selbstbehalt alles in die Rechnung kommt?
+
+**Gruppe:** Welche Dokumente oder Informationen brauchst du, um den Schaden komplett zu bewerten?
+
+**Fachperson:** Das hängt von der Art des Schadens ab. Beim Sachschaden brauche ich vor allem den Kostenvoranschlag. Ohne ihn bewerte ich nicht, sondern gebe den Vorgang zurück. Bei Einrichtungsgegenständen muss ich außerdem wissen, wie alt die Sachen sind.
+
+Beim Personenschaden brauche ich die Art der Verletzung. Beim Verdienstausfall brauche ich einen Nachweis, sonst setze ich dafür nichts an.
+
+Bei beiden Arten schaue ich auf die Forderung des Anspruchstellers, sofern es eine gibt, und auf den Selbstbehalt aus der Deckung. Dazu kommen Hinweise in der Akte, etwa zur Haftung.
+
+Soll ich bei Sachschaden oder Personenschaden genauer ins Detail gehen?
