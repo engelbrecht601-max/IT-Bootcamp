@@ -9,6 +9,22 @@ function formatCurrency(amount: number): string {
   }).format(amount);
 }
 
+// T3-REQ-002: Schmerzensgeld-Tabelle der Fachperson
+const PAIN_TABLE: { pattern: RegExp; label: string; amount: number }[] = [
+  { pattern: /handgelenk/i, label: "Handgelenk", amount: 3000 },
+  { pattern: /\barm\b/i, label: "Arm", amount: 3000 },
+  { pattern: /prellung/i, label: "Prellung", amount: 500 },
+];
+
+function painAndSufferingFor(injury: string) {
+  return PAIN_TABLE.find((e) => e.pattern.test(injury));
+}
+
+// T3-REQ-002: Winterdienst an Mieter übertragen → Versicherungsnehmer trägt 50 %, sonst 100 %
+function liabilityQuoteFor(hints: string[]): number {
+  return hints.some((h) => /winterdienst/i.test(h) && /übertragen/i.test(h)) ? 0.5 : 1;
+}
+
 /**
  * Stage 3: Schadenbewertung.
  * Ermittelt die Höhe des ersatzfähigen Schadens.
@@ -17,8 +33,6 @@ function formatCurrency(amount: number): string {
  * Übergabe an: Regulierung (Task 4).
  */
 export function run(claim: Claim): Claim {
-  // T3-REQ-001: Sachschadenbewertung mit Kostenvoranschlag und Selbstbehalt
-  const costEstimate = claim.stage1?.costEstimate as number | undefined;
   const deductible = claim.stage2?.deductible as number;
   const now = new Date().toISOString();
 
@@ -28,10 +42,27 @@ export function run(claim: Claim): Claim {
     provisional: false,
   };
 
+  // T3-REQ-001: Sachschadenbewertung mit Kostenvoranschlag und Selbstbehalt
+  const costEstimate = claim.stage1?.costEstimate as number | undefined;
   if (costEstimate !== undefined && costEstimate !== null) {
     const assessedAmount = costEstimate - deductible;
     stage3.assessedAmount = assessedAmount;
     stage3.calculation = `${formatCurrency(costEstimate)} € KVA − ${formatCurrency(deductible)} € SB = ${formatCurrency(assessedAmount)} €`;
+  }
+
+  // T3-REQ-002: Personenschadenbewertung nach Fachperson-Prozess
+  // Schmerzensgeld aus der Verletzung (stage1.injury), Haftungsquote aus den Hinweisen (stage2.hints).
+  const injury = claim.stage1?.injury as string | undefined;
+  const entry = injury ? painAndSufferingFor(injury) : undefined;
+
+  if (entry) {
+    const hints = (claim.stage2?.hints as string[] | undefined) ?? [];
+    const quote = liabilityQuoteFor(hints);
+    const afterHaftung = entry.amount * quote;
+    const finalAmount = Math.max(0, afterHaftung - deductible);
+
+    stage3.assessedAmount = finalAmount;
+    stage3.calculation = `${formatCurrency(entry.amount)} € Schmerzensgeld (${entry.label}) × ${Math.round(quote * 100)} % Haftungsquote = ${formatCurrency(afterHaftung)} € − ${formatCurrency(deductible)} € SB = ${formatCurrency(finalAmount)} €`;
   }
 
   const updated = {
