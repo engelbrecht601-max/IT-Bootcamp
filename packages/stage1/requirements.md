@@ -57,7 +57,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Spätmeldung rechnet die Meldezeit in UTC statt deutscher Zeit: Eine Meldung vom 28.2.2027 um 23:30 UTC ist in Deutschland der 1.3.2027 (00:30), wird bei Schadentag 31.8.2026 aber als rechtzeitig (late=false) gewertet, Kriterium 1 verlangt true. Fundstelle packages/stage1/src/index.ts, Frist-Berechnung mit T23:59:59Z.
 
 ## Offene Fragen an die Fachperson
 
