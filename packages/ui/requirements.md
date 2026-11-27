@@ -62,7 +62,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben der Ablehnungsfall (SCH-2026-00103), wenn die Detailansicht geladen wird, dann zeigt die Statuszeile das Wort „Abgelehnt" in roter Farbe.
   2. Gegeben der Standardfall (SCH-2026-00101), wenn die Detailansicht geladen wird, dann zeigt die Statuszeile nicht „Abgelehnt".
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Der Test für die rote Farbe prüft nichts: Er bleibt grün, auch wenn Abgelehnt blau statt rot angezeigt wird (geprüft mit Kopie, die color: blue setzt; der Test akzeptiert jedes fette oder gefärbte Element, die äußere Zeile ist immer fett). Das Kriterium 'rote Farbe' ist damit nicht abgesichert. Zudem prüfen die Tests den Zusatz 'Keine Deckung', den das Kriterium nicht nennt, und die Fachperson hat den Wortlaut Abgelehnt/Ablehnung noch nicht bestätigt (siehe frühere Notiz).
