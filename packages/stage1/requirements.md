@@ -43,7 +43,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Schadenaufnahme erfasst die Daten korrekt, aber alle 3 Musterakten enthalten keine Schadensart, und die Stage lässt das Pflichtfeld damageType dann weg: pnpm conformance 1 ist rot (damageType fehlt). Das Pflichtfeld wurde nicht zu optional gemacht (pnpm contracts:add) und die Stage setzt auch keinen Ersatzwert.
+- **Verifiziert:** nein, 2026-11-27: Die Schadensart wird bei fehlender Angabe fast immer auf Sachschaden gesetzt, auch bei leerer Beschreibung oder reinem Vermögensschaden (index.ts, inferDamageType: nur Stichwörter für Personenschaden, sonst fester Wert Sachschaden); der Test dazu prüft nur das eine Beispiel Dachziegel und bliebe bei einer fest eingetragenen Antwort grün. Außerdem fehlt die Beschreibung ganz -> Absturz statt sauberer Ablehnung, und eine leere Angabe wie ' ' gilt als gültige Schadensart.
 
 > Die Schadensart muss immer erfasst sein, bevor der Vorgang weitergeht. Der Melder kann sie angeben, die Sachbearbeiter:in bestimmt sie aber selbst aus dem Hergang und den Angaben. Eine Meldung ohne ausreichend Information (z. B. fehlender Hergang) ist unvollständig und wird nicht angelegt.
 
