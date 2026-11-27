@@ -36,7 +36,6 @@ export interface Stage1Block {
   };
   injury?: string;
   isComplete?: boolean;
-  isOverdue?: boolean;
   [key: string]: unknown;
 }
 
