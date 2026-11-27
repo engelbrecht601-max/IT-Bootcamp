@@ -65,7 +65,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Eigentumsschaden sucht nur Schlagwörter im Freitext (index.ts Zeilen 79-91): Dieselbe Rohrbruch-Akte für GH-4712390 mit der Beschreibung 'Wasser hat Parkett und Küche beschädigt' ohne eines der Wörter wird als gedeckt (Selbstbehalt 250) entschieden. Außerdem schreibt die Stage keine Begründung, Kriterium 2 verlangt 'weil es ein Eigentumsschaden ist'. Die Tests prüfen die Begründung nicht.
+- **Verifiziert:** nein, 2026-11-27: Ein Schaden, den ein Dritter (z. B. ein Nachbar) meldet, wird bei Verträgen ohne Hausverwaltung (z. B. GH-4711023) fälschlich als Eigentumsschaden und nicht gedeckt entschieden (index.ts Zeilen 94-98: Dritter wird nur erkannt, wenn eine Hausverwaltung existiert). Dieselbe Nachbar-Akte mit GH-4712390 ist gedeckt, mit GH-4711023 nicht gedeckt. Zudem prüfen die Tests die Begründung 'weil es ein Eigentumsschaden ist' nicht, und für 'gedeckt' wird keine Begründung geschrieben.
 
 ## Offene Fragen an die Fachperson
 
