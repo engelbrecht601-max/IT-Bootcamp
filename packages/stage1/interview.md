@@ -35,3 +35,9 @@ Im letzten Winter ist zum Beispiel ein Paketzusteller vor einem Haus ausgerutsch
 Ein Schaden am Tag der Meldung selbst ist übrigens in Ordnung. Nur ein Schadentag danach wäre ungültig.
 
 Welchen Bereich meinen Sie genau, die Fristen oder eher Meldungen, die an anderer Stelle knapp sind?
+
+**Gruppe:** Was braucht die nächste Station (Deckungsprüfung) von der Schadenaufnahme, um die Meldung weiter zu verarbeiten?
+
+**Fachperson:** Die Deckungsprüfung bekommt von mir nur Vorgänge, die vollständig angelegt sind. Das heißt: Versicherungsscheinnummer in korrektem Format, Schadentag, Hergang, Name des Anspruchstellers und Schadenart. Dazu kommen die Hinweise, die der Kollege sofort sehen muss, weil er darüber entscheidet. Das sind die Spätmeldung, wenn mehr als sechs Monate zwischen Schaden und Meldung liegen, und der „mögliche Eigenschaden", wenn der Versicherungsnehmer selbst oder seine Hausverwaltung meldet. Ob das dem Kunden schadet, entscheide ich nicht, das ist Sache der Deckungsprüfung.
+
+Was genau die Deckungsprüfung darüber hinaus braucht, fragt ihr am besten die Kollegin oder den Kollegen dort.
