@@ -65,7 +65,6 @@ function isLateReport(reportedAt: string, incidentDate: string): boolean {
   const incidentDateOnly = getDateOnly(incidentDate);
   const reportedDateOnly = getDateOnly(reportedAt);
 
-  // Berechne die Deadline als 6 Monate später; JavaScript handhelt Monatsenden automatisch
   const incidentYear = incidentDateOnly.getFullYear();
   const incidentMonth = incidentDateOnly.getMonth();
   const incidentDay = incidentDateOnly.getDate();
@@ -78,7 +77,11 @@ function isLateReport(reportedAt: string, incidentDate: string): boolean {
     deadlineMonth = deadlineMonth % 12;
   }
 
-  const deadline = new Date(deadlineYear, deadlineMonth, incidentDay);
+  // Handle month-end overflow: if the deadline month has fewer days than the incident day, use the last day of the deadline month
+  const lastDayOfDeadlineMonth = new Date(deadlineYear, deadlineMonth + 1, 0).getDate();
+  const deadlineDay = Math.min(incidentDay, lastDayOfDeadlineMonth);
+
+  const deadline = new Date(deadlineYear, deadlineMonth, deadlineDay);
   return reportedDateOnly > deadline;
 }
 
