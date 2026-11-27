@@ -81,7 +81,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich das Logo der Pfefferminzia AG sehen, damit die Oberfläche als die Pfefferminzia-App erkennbar ist.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Standardfall (SCH-2026-00101), wenn die Vorgangsansicht angezeigt wird, dann sieht man das Logo der Pfefferminzia AG.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
