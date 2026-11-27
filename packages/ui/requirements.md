@@ -98,10 +98,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   2. Gegeben ein Vorgang SCH-2026-00101 in Stage 2. Wenn ich die Vorgangsliste aufrufe, dann sehe ich die Stage mit Bezeichnung, z. B. „Stage 2: Deckungsprüfung".
   3. Gegeben ein Bearbeitungsschritt ohne Notiz. Wenn ich die Detailansicht aufrufe, dann sehe ich keinen Text „undefined", sondern ein Leerzeichen oder „–".
   4. Gegeben ein Ablehnungsgrund mit Sonderzeichen wie „<", „>" oder „&". Wenn ich die Detailansicht aufrufe, dann werden diese Zeichen korrekt angezeigt und beeinträchtigen nicht die Darstellung der Seite.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Tests prüfen die Stage-Bezeichnung (Kriterium 2) und die korrekte Anzeige der Sonderzeichen (Kriterium 4) nicht wirklich: Wenn die Bezeichnung 'Deckungsprüfung' im Code durch 'XXX' ersetzt wird, bleiben alle 5 Tests grün (Prüfmuster /Stage|2|Deckung/i trifft immer); der Test für Sonderzeichen würde auch ohne Maskierung bestehen.
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-006: 5 Tests grün. Gegenproben: Bezeichnung 'Deckungsprüfung' im Code ersetzt -> 1 Test rot; Maskierung entfernt -> 1 Test rot (frühere Blocker behoben). Abgewandelte Akte (andere Nummer, Stage 1/2/3/4, Sonderzeichen in Name, Grund, Notiz, fehlende Notiz): alles kommt aus der Eingabe, kein 'undefined', Zeichen maskiert, rot nur bei 'nicht gedeckt'. pnpm conformance 5 grün. Lücke: Die Stage-Bezeichnung steht nur im Details-Knopf der Zeile, die Spalte Stage zeigt nur die Zahl; Test 1 prüft nur den Anfang des Ablehnungsgrunds.
 
 ## Offene Fragen an die Fachperson
 
