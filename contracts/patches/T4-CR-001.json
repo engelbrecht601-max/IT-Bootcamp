@@ -1,0 +1,23 @@
+{
+  "id": "T4-CR-001",
+  "task": 4,
+  "requirementId": "T4-REQ-002",
+  "rationale": "Dokumentiert den Vorbehalt aus der Deckungsprüfung im Regulierungs-Block",
+  "fragment": {
+    "properties": {
+      "stage4": {
+        "properties": {
+          "coverageNote": {
+            "description": "Notiz aus der Deckungsprüfung, falls die Deckung nur unter Vorbehalt gewährt wurde.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T11:10:38.988Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T11:10:38.988Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}

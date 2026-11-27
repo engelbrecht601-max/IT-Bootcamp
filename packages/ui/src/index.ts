@@ -9,5 +9,33 @@ export type { Claim } from "./claim.js";
  * Regeln: das UI liest Akten, es schreibt nie in einen Stage-Block.
  */
 export function run(claim: Claim): string {
-  throw new Error(`Die Oberfläche ist noch nicht implementiert (${claim.claimId}).`);
+  // T5-REQ-001: Aktuelle Stage und Status oben prominent zeigen
+  const stage = claim.meta.currentStage;
+  const stage4 = claim.stage4 as any;
+  const stage2 = claim.stage2 as any;
+
+  let statusHTML = `<div class="status" style="font-size: 24px; font-weight: bold; margin-bottom: 20px;">`;
+  statusHTML += `Stage ${stage}: `;
+
+  if (stage4?.settlementDecision === "Zahlung") {
+    const amount = new Intl.NumberFormat("de-DE", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(stage4.payoutAmount);
+    statusHTML += `Zahlung durchgeführt, ${amount} €`;
+  } else if (stage4?.settlementDecision === "Ablehnung") {
+    statusHTML += `Ablehnung`;
+    if (stage2?.coverageDecision === "nicht gedeckt") {
+      statusHTML += ` – Keine Deckung`;
+    }
+  }
+
+  // T5-REQ-002: Grenzfall verdeutlichen (unter Vorbehalt)
+  if (stage2?.coverageDecision === "unter Vorbehalt") {
+    statusHTML += ` – unter Vorbehalt`;
+  }
+
+  statusHTML += `</div>`;
+
+  return statusHTML;
 }
