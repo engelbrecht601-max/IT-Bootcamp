@@ -97,11 +97,24 @@ export function run(claim: Claim): Claim {
     // Approve settlement
     const recipient = claim.stage1?.claimant?.name || "Anspruchsteller";
 
+    // T4-REQ-006: Document regress if hints mention transferred services
+    const regress: string[] = [];
+    if (stage2?.hints) {
+      for (const hint of stage2.hints) {
+        if (hint.toLowerCase().includes("mieter")) {
+          if (!regress.includes("Mieter")) {
+            regress.push("Mieter");
+          }
+        }
+      }
+    }
+
     claim.stage4 = {
       settlementDecision: "Zahlung",
       payoutAmount: assessedAmount,
       recipient: recipient,
       completedAt: now,
+      ...(regress.length > 0 && { regress }),
     };
 
     // Add trace entry
