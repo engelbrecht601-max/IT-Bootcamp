@@ -62,10 +62,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben der Ablehnungsfall (SCH-2026-00103), wenn die Detailansicht geladen wird, dann zeigt die Statuszeile das Wort „Abgelehnt" in roter Farbe.
   2. Gegeben der Standardfall (SCH-2026-00101), wenn die Detailansicht geladen wird, dann zeigt die Statuszeile nicht „Abgelehnt".
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Der Test für die rote Farbe prüft nichts: Er bleibt grün, auch wenn Abgelehnt blau statt rot angezeigt wird (geprüft mit Kopie, die color: blue setzt; der Test akzeptiert jedes fette oder gefärbte Element, die äußere Zeile ist immer fett). Das Kriterium 'rote Farbe' ist damit nicht abgesichert. Zudem prüfen die Tests den Zusatz 'Keine Deckung', den das Kriterium nicht nennt, und die Fachperson hat den Wortlaut Abgelehnt/Ablehnung noch nicht bestätigt (siehe frühere Notiz).
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-003: 8 von 8 grün. Gegenprobe: Ablehnungsfall (SCH-2026-00103) zeigt Abgelehnt in rot (mit Grund Keine Deckung nur bei nicht gedeckt), Standardfall zeigt es nicht, Standardfall mit geänderter Entscheidung Ablehnung zeigt es. Farbe auf blau geändert: 2 Tests werden rot (früherer Blocker behoben, status.test.ts prüft die Farbe streng). Lücken: Ein Test in overview.test.ts ist weiter schwach (akzeptiert fett statt rot), durch den strengen Test aber abgedeckt; Wortlaut Abgelehnt von der Fachperson nicht bestätigt. Conformance nicht anwendbar (UI).
 
 > Das HTML zeigt „Abgelehnt" statt „Ablehnung", um die Handlung (das Ablehnen) deutlich zu machen.
 
