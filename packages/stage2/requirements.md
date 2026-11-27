@@ -60,7 +60,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in in der Deckungsprüfung möchte ich einen Eigenschaden (Schaden an einer vom Versicherungsnehmer selbst genutzten Wohnung) erkennen und mit „nicht gedeckt" ablehnen, damit die Bewertung weiß, dass diese Police nicht greift.
 - **Akzeptanzkriterien:**
   1. Gegeben die Musterakte mit Vertrag GH-4712390, wenn ein Schaden am 2026-10-28 gemeldet wird und die Beschreibung anzeigt, dass Wasser in die „vom Eigentümer selbst genutzte Einliegerwohnung" gelaufen ist, dann entscheide ich **"nicht gedeckt"** mit Begründung zum Eigenschaden und gebe Selbstbehalt 250 € weiter.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
