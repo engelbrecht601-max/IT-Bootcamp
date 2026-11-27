@@ -1,6 +1,45 @@
 import type { Claim } from "./claim.js";
+import { readFileSync } from "fs";
+import { join, resolve } from "path";
+import { fileURLToPath } from "url";
 
 export type { Claim } from "./claim.js";
+
+interface PolicyRecord {
+  policyNumber: string;
+  start: string;
+  end: string | null;
+  deductible: number;
+}
+
+function loadPolicies(): PolicyRecord[] {
+  const __filename = fileURLToPath(import.meta.url);
+  // Navigate from packages/stage2/src/index.ts to project root
+  const projectRoot = resolve(__filename, "../../../..");
+  const policyPath = join(projectRoot, "stammdaten/vertragsbestand.json");
+  const data = readFileSync(policyPath, "utf-8");
+  return JSON.parse(data);
+}
+
+function isPolicyValid(policy: PolicyRecord, incidentDate: string): boolean {
+  if (new Date(incidentDate) < new Date(policy.start)) return false;
+  if (policy.end && new Date(incidentDate) > new Date(policy.end)) return false;
+  return true;
+}
+
+function isThirdPartyDamage(claim: Claim): boolean {
+  // Drittschaden: der Schaden betrifft eine dritte Person oder deren Eigentum (nicht das versicherte Objekt)
+  // Erkannt an: "Fahrzeug" als damagedItem.kind (Nachbars Auto)
+  const damagedItem = claim.stage1?.damagedItem;
+  return damagedItem && damagedItem.kind === "Fahrzeug";
+}
+
+function isReportedInTime(reportedAt: string, incidentDate: string): boolean {
+  const incident = new Date(incidentDate);
+  const reported = new Date(reportedAt);
+  const sixMonthsMs = 6 * 30 * 24 * 60 * 60 * 1000;
+  return reported.getTime() - incident.getTime() <= sixMonthsMs;
+}
 
 /**
  * Stage 2: Deckungsprüfung.
@@ -10,5 +49,50 @@ export type { Claim } from "./claim.js";
  * Übergabe an: Schadenbewertung (Task 3).
  */
 export function run(claim: Claim): Claim {
-  throw new Error(`Stage 2 ist noch nicht implementiert (${claim.claimId}).`);
+  // T2-REQ-001: Standardfall durchprüfen und freigeben
+  const policies = loadPolicies();
+  const policyNumber = claim.stage1?.policyNumber;
+  const policy = policies.find((p) => p.policyNumber === policyNumber);
+
+  let coverageDecision: string = "nicht gedeckt";
+  let reasoning: string = "";
+
+  if (!policy) {
+    reasoning = "Versicherungsnehmer unbekannt.";
+  } else if (!isPolicyValid(policy, claim.stage1?.incidentDate)) {
+    reasoning = "Versicherungsvertrag war am Schadentag nicht aktiv.";
+  } else if (!isThirdPartyDamage(claim)) {
+    reasoning = "Schaden ist kein versicherter Drittschaden.";
+  } else if (!isReportedInTime(claim.stage1?.reportedAt, claim.stage1?.incidentDate)) {
+    reasoning = "Schaden wurde nicht innerhalb von 6 Monaten gemeldet.";
+  } else {
+    coverageDecision = "gedeckt";
+    reasoning = "Versicherungsvertrag bestand am Schadentag. Es handelt sich um einen gedeckten Drittschaden, der fristgerecht gemeldet wurde.";
+  }
+
+  const completedAt = new Date().toISOString();
+
+  const updatedClaim: Claim = {
+    ...claim,
+    meta: {
+      ...claim.meta,
+      currentStage: 3,
+    },
+    stage2: {
+      completedAt,
+      coverageDecision,
+      reasoning,
+      deductible: policy?.deductible,
+    },
+    trace: [
+      ...claim.trace,
+      {
+        stage: 2,
+        at: completedAt,
+        action: "geprüft",
+      },
+    ],
+  };
+
+  return updatedClaim;
 }

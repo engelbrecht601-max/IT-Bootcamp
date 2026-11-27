@@ -38,10 +38,15 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich einen Schaden in drei Schritten prüfen (Vertrag, Drittschaden, Meldung) und schnell zu einer klaren Entscheidung kommen.
 - **Akzeptanzkriterien:**
   1. Gegeben ist ein Schaden mit Vertrag GH-4711023, Schadentag 01.11.2026, gemeldet am 03.11.2026, Auto des Nachbarn. Wenn die Deckungsprüfung läuft, dann prüft sie (1) dass der Vertrag am Schadentag bestand, (2) dass es ein Drittschaden ist, (3) dass die Meldung innerhalb von 6 Monaten kam, und gibt aus: coverageDecision „gedeckt".
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** –
+
+> **Auslegungsentscheidungen:**
+> - Drittschaden: Ein Schaden ist ein Drittschaden, wenn die beschädigte Sache (`damagedItem.kind`) "Fahrzeug" ist – nicht das versicherte Gebäude, sondern das fremde Fahrzeug des Nachbarn.
+> - Frist: Die sechsmonatige Meldungsfrist wird berechnet als 6 × 30 Tage = 180 Tage.
+> - Ablehnung: Ist eine der Prüfungen nicht erfüllt (Vertrag fehlt, Vertrag nicht aktiv, kein Drittschaden, oder Meldung zu spät), wird die Entscheidung „nicht gedeckt" ausgegeben.
 
 ## Offene Fragen an die Fachperson
 
