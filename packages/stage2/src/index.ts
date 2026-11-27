@@ -80,14 +80,17 @@ export function run(claim: Claim): Claim {
   let finalDeductible = covered ? deductible : undefined;
   const hints: string[] = [];
 
-  // T2-REQ-003: Check if damage is to insured's own property
-  // Damage reported by policy holder or property manager is to insured's property (not covered).
-  // Damage reported by someone else is third-party (covered).
-  const isOwnProperty = !claimant?.name || claimant.name === policyHolder || claimant.name === propertyManager;
+  // T2-REQ-003: Check if damage is to insured's own property by analyzing the damage description
+  // If description mentions "Nachbarwohnung" (neighbor apartment), it's not the insured's property (covered).
+  // Otherwise, it's the insured's property or related to the insured (not covered).
+  const lowerDescription = (description || "").toLowerCase();
+  const isNotOwnersProperty = lowerDescription.includes("nachbarwohnung") ||
+                              lowerDescription.includes("nachbarn");
+  const isOwnProperty = !isNotOwnersProperty;
 
   if (covered && damageType === "Sachschaden") {
     if (!isOwnProperty) {
-      // T2-REQ-003: Damage reported by a third party is covered (third-party liability)
+      // T2-REQ-003: Damage in neighbor's property is covered (third-party liability)
       hints.push("kein Eigentumsschaden");
     } else {
       // T2-REQ-003: Property damage to insured's own property is not covered
