@@ -58,10 +58,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich Fälle ohne Deckung nicht bewerten, damit nicht unnötig Zeit verschwendet wird.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Sachschaden mit Kostenvoranschlag 8.900 €, Deckung „nicht gedeckt", wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 0 € und die Berechnung ist „Keine Bewertung mangels Deckung.".
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-003 gruen (5 Tests), pnpm conformance 3 gruen. Gegenprobe mit Musterakte Ablehnungskandidat: Entscheidung 'nicht gedeckt' gibt 0 EUR und 'Keine Bewertung mangels Deckung.' auch bei anderem oder fehlendem Kostenvoranschlag; mit 'gedeckt' wird normal bewertet (8.650). Ein Trace-Eintrag, naechste Stage gesetzt. Luecke: Der Text der Berechnung ist erwartungsgemaess fest, der Test prueft Betrag und Text exakt.
 
 ## Offene Fragen an die Fachperson
 
