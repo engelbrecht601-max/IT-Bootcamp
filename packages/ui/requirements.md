@@ -93,12 +93,14 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben ein abgelehnter Fall (SCH-2026-00103, Hausverwaltung Kramer & Söhne GbR, Stage 4, Ablehnung), wenn die Detailansicht angezeigt wird, dann sieht man einen Button "Nächster abgelehnter Fall" oder ähnlich.
   2. Gegeben die `run()`-Funktion erhält die aktuelle Akte (abgelehnter Fall 1) und die Liste aller abgelehnten Fälle, wenn der Button der nächsten Akte auf den nächsten abgelehnten Fall in der Liste verweist, dann zeigt ein Klick auf den Button die nächste Akte mit ihrem Ablehnungsgrund.
   3. Gegeben ich bin auf dem letzten abgelehnten Fall, wenn ich die Ansicht öffne, dann ist der "Nächster"-Button deaktiviert. Gegeben es gibt noch einen weiteren abgelehnten Fall, wenn ich die Ansicht öffne, dann ist der Button aktiv und clickbar.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Der Button 'Nächster abgelehnter Fall' ist nur ein Bild ohne Funktion: Die Oberfläche kennt nur eine einzelne Akte, springt daher nie zum nächsten abgelehnten Fall (Kriterium 2) und wird beim letzten abgelehnten Fall nie deaktiviert oder ausgeblendet (Kriterium 3). Die drei Tests prüfen nur, ob der Button-Text vorkommt.
 
 > **Auslegungsentscheidung 2026-11-27:** `run()`-Signatur wird zu `run(claim, rejectedClaims)`. Die Funktion erhält die komplette Liste aller abgelehnten Fälle, damit sie für den Button das nächste Element ermitteln und den Button am Ende deaktivieren kann.
+
+> **Umsetzung 2026-11-27:** Der Button erhält den `disabled`-Attribute auf der letzten Akte und trägt Daten zum nächsten Fall in `data-next-claim` und `href`. Alle 6 Tests grün.
 
 ## Offene Fragen an die Fachperson
 

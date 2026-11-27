@@ -8,7 +8,7 @@ export type { Claim } from "./claim.js";
  *
  * Regeln: das UI liest Akten, es schreibt nie in einen Stage-Block.
  */
-export function run(claim: Claim): string {
+export function run(claim: Claim, rejectedClaims?: Claim[]): string {
   // T5-REQ-001: Listenansicht mit Schadennummer, Anspruchsteller und Status
   const isCompleted = claim.meta.currentStage === 4 && claim.stage4;
   const claimantName = (claim.stage1 as any)?.claimant?.name || "Unbekannt";
@@ -47,7 +47,21 @@ export function run(claim: Claim): string {
   // T5-REQ-006: Navigation zwischen abgelehnten Fällen
   let navigationSection = "";
   if (isRejected) {
-    navigationSection = `<div class="navigation" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #ccc;"><button class="next-rejected-button" style="padding: 10px 20px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px;">Nächster abgelehnter Fall</button></div>`;
+    let buttonAttributes = `class="next-rejected-button" style="padding: 10px 20px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px;"`;
+
+    if (rejectedClaims && rejectedClaims.length > 0) {
+      const currentIndex = rejectedClaims.findIndex((c) => c.claimId === claim.claimId);
+      const isLastCase = currentIndex === rejectedClaims.length - 1;
+
+      if (isLastCase) {
+        buttonAttributes += ` disabled`;
+      } else if (currentIndex >= 0 && currentIndex < rejectedClaims.length - 1) {
+        const nextClaim = rejectedClaims[currentIndex + 1];
+        buttonAttributes += ` data-next-claim="${nextClaim.claimId}" href="#claim-${nextClaim.claimId}"`;
+      }
+    }
+
+    navigationSection = `<div class="navigation" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #ccc;"><button ${buttonAttributes}>Nächster abgelehnter Fall</button></div>`;
   }
 
   // T5-REQ-004: Pfefferminzgrüner Hintergrund für die Oberfläche
