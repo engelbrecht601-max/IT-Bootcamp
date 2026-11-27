@@ -40,7 +40,7 @@ export function run(claim: Claim): string {
     detailsSection += `<div class="damage-type">${damageType}</div>`;
   }
   if (isRejected && rejectionReason) {
-    detailsSection += `<div class="rejection-reason"><h3>Grund der Ablehnung</h3><p>${rejectionReason}</p></div>`;
+    detailsSection += `<div class="rejection-reason" style="font-size: 18px; font-weight: bold; padding: 12px; background-color: #fff3cd; border-left: 4px solid #d39e00; margin: 12px 0;"><p style="margin: 0; color: #333;">${rejectionReason}</p></div>`;
   }
 
   return `<div class="claim-row">
