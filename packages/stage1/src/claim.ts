@@ -18,6 +18,16 @@ export interface Report {
   answers: Record<string, string>;
 }
 
+export interface Policy {
+  policyNumber: string;
+  policyHolder: string;
+  propertyManager: string | null;
+  property: string;
+  start: string;
+  end: string | null;
+  deductible: number;
+}
+
 export interface Stage1 {
   policyNumber: string;
   incidentDate: string;

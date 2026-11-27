@@ -1,4 +1,4 @@
-import type { Claim } from "./claim.js";
+import type { Claim, Policy } from "./claim.js";
 import { readFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
@@ -17,8 +17,8 @@ export function run(claim: Claim): Claim {
   const __dirname = dirname(fileURLToPath(import.meta.url));
   const vertragsbestandPath = join(__dirname, "../../../stammdaten/vertragsbestand.json");
   const vertragsbestandData = JSON.parse(readFileSync(vertragsbestandPath, "utf-8"));
-  const policiesMap = new Map(
-    vertragsbestandData.map((p: any) => [p.policyNumber, p])
+  const policiesMap = new Map<string, Policy>(
+    vertragsbestandData.map((p: Policy) => [p.policyNumber, p])
   );
   // T1-REQ-001: Erfasse die fünf wesentlichen Daten und normalisiere sie
 
