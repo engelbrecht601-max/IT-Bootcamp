@@ -53,6 +53,17 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage4/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T4-REQ-002: 3 Tests grün (Musterakte 00102: 1.250 Euro, Empfänger Emre Yıldız; anderer Betrag 3.500; anderer Name Eva Muster). Mit abgewandelten Akten geprüft: Betrag 0, vorläufige Bewertung, 'nicht gedeckt' und leerer Name führen zu Abbruch; Betrag 50.000 wird gezahlt (laut Anforderung ohne Obergrenze); Name kommt aus der Akte, Ergebnis ändert sich mit der Eingabe; genau ein Trace-Eintrag. Lücken: fehlt das Feld 'vorläufig', wird freigegeben; Name nur aus Leerzeichen wird akzeptiert; keine eigenen Tests für Betrag 0, vorläufig, nicht gedeckt. pnpm conformance 4 meldet nur 'noch nicht implementiert' (Grenz-/Ablehnungsakte betreffen spätere Anforderungen).
 
+### T4-REQ-003: Ablehnung eines nicht gedeckten Falles
+
+- **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich einen nicht gedeckten Fall ablehnen und den Versicherungsnehmer benachrichtigen, damit die Ablehnung dokumentiert und nachvollziehbar ist.
+- **Akzeptanzkriterien:**
+  1. Gegeben Schaden SCH-2026-00103 mit coverageDecision "nicht gedeckt"; Wenn die Regulierung prüft; Dann ist settlementDecision "Ablehnung".
+  2. Gegeben Schaden SCH-2026-00103 mit Ablehnung; Wenn die Regulierung die Akte bearbeitet; Dann ist stage4.rejectionLetter gespeichert und enthält die Schadennummer, die Begründung aus stage2.reasoning (in Kundensprache) und einen Hinweis auf das Widerspruchsrecht (mindestens einen Monat).
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage4/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T4-REQ-003: 6 Tests gruen. pnpm conformance 4 gruen. Abgewandelte Laeufe (andere Schadennummer und Begruendung -> Brief passt sich an; gedeckt -> keine Ablehnung; fehlende Begruendung -> Fehler statt erfundenem Grund; ein Trace-Eintrag). Frueherer Blocker (erfundener Grund) ist behoben. Kleinigkeit: Brief enthaelt doppelten Punkt nach der Begruendung; Kundensprache nur soweit stage2 sie liefert.
+
 ## Offene Fragen an die Fachperson
 
 - 
