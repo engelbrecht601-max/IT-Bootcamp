@@ -50,7 +50,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich eine Spätmeldung erkennen, damit ich die Deckung unter Vorbehalt kennzeichne und die Bewertung das Risiko prüft.
 - **Akzeptanzkriterien:**
   1. Gegeben der Schaden war am 2025-12-19, Vertrag GH-4711587 (seit 2021-01-15, läuft noch), wenn die Meldung erst am 2026-11-04 ankommt (rund elf Monate später), dann entscheide ich **"unter Vorbehalt"** mit Begründung zur Obliegenheitsverletzung und gebe Selbstbehalt 250 € und einen Hinweis zum Winterdienst weiter.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts packages/stage2/src/claim.ts
 - **Verifiziert:** nein, 2026-11-27: Der Winterdienst-Hinweis kommt nur bei bestimmten Stichwörtern: Paketzusteller auf vereistem Gehweg gestürzt, Sturz bei Glatteis auf der Treppe oder Schneelast vom Dach ergeben bei elf Monaten Verspätung keinen Hinweis (abgewandelte Akten per run(), hints leer; Suche in packages/stage2/src/index.ts, isWinterServiceCase). Die Tests prüfen nur, dass das Wort Winterdienst vorkommt, und prüfen keinen Fall ohne Winterbezug.
