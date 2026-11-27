@@ -15,11 +15,12 @@ export function run(claim: Claim): string {
   const stageLabel = getStageLabel(claim.meta.currentStage);
 
   const statusSection = isCompleted
-    ? `<div class="status completed">✓ Abgeschlossen</div>`
+    ? `<div class="status completed">${stageLabel} · ✓ Abgeschlossen</div>`
     : `<div class="status">Stage: ${stageLabel}</div>`;
 
   // T5-REQ-002: Kritische Vorgangsstatus deutlich anzeigen
   let criticalStatus = "";
+  const stage1 = claim.stage1 as any;
   const stage2 = claim.stage2 as any;
   const stage4 = claim.stage4 as any;
 
@@ -29,11 +30,26 @@ export function run(claim: Claim): string {
     criticalStatus = `<div class="critical-status rejection">Abgelehnt!</div>`;
   }
 
+  // T5-REQ-003: Ablehnungsgründe deutlich anzeigen
+  const damageType = stage1?.damageType || "";
+  const rejectionReason = stage2?.reasoning || "";
+  const isRejected = stage2?.coverageDecision === "nicht gedeckt" || stage4?.settlementDecision === "Ablehnung";
+
+  let detailsSection = "";
+  if (damageType) {
+    detailsSection += `<div class="damage-type">${damageType}</div>`;
+  }
+  if (isRejected && rejectionReason) {
+    // T5-REQ-003: Display rejection reason with font-size >= 20px and bold
+    detailsSection += `<div class="rejection-reason" style="font-size: 24px; font-weight: bold; padding: 12px; background-color: #fff3cd; border-left: 4px solid #d39e00; margin: 12px 0;"><p style="margin: 0; color: #333;">${rejectionReason}</p></div>`;
+  }
+
   return `<div class="claim-row">
     <div class="claim-id">${claim.claimId}</div>
     <div class="claimant-name">${claimantName}</div>
     ${statusSection}
     ${criticalStatus}
+    ${detailsSection}
   </div>`;
 }
 

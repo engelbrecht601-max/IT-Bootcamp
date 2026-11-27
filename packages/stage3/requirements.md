@@ -43,6 +43,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (2). Mit abgewandelten Werten (KVA 1.234,50 €, SB 100 €) ändern sich Betrag und Berechnungstext korrekt; genau ein Trace-Eintrag; Standardfall und Ablehnungskandidat der Konformitätsprüfung ok. Hinweis: Grenzfall 2-3 verletzt den Vertrag (kein Bewertungsbetrag bei fehlendem Kostenvoranschlag), das regelt eine spätere Anforderung.
 
+### T3-REQ-002: Personenschadenbewertung nach Fachperson-Prozess
+
+- **User Story:** Als Sachbearbeiter:in möchte ich Personenschäden nach dem systematischen Prozess bewerten (Schmerzensgeld nach Tabelle, Verdienstausfall, Haftungsquote, Forderungsprüfung, Selbstbehalt), damit die Bewertung nachvollziehbar und korrekt erfolgt.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Personenschaden mit der Verletzung „Handgelenk gebrochen" (Schmerzensgeld laut Tabelle der Fachperson: 3.000 €), dem Hinweis der Deckungsprüfung „Winterdienst war per Mietvertrag an die Mieter im Erdgeschoss übertragen." (Haftungsquote 50 %) und Selbstbehalt 250 €, ohne dass Schmerzensgeld oder Haftungsquote in der Akte vorab stehen, wenn die Bewertung durchgeführt wird, dann wird der Versicherungsanteil mit 1.250 € berechnet und die Berechnung „3.000,00 € Schmerzensgeld (Handgelenk) × 50 % Haftungsquote = 1.500,00 € − 250,00 € SB = 1.250,00 €" aufgezeichnet.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage3/src/index.ts
+- **Verifiziert:** 2026-11-27, Tests grün (3), Konformität Stufe 3 grün. Musterakte Grenzfall 2-3 ergibt 1.250 € mit exaktem Rechenweg. Abwandlungen (Prellung/SB 100 -> 150 €, ohne Hinweis -> 2.750 €, SB 500 -> 1.000 €) ändern Betrag und Text korrekt. Lücke: 100 % ohne Hinweis ist laut Auslegung noch nicht von der Fachperson bestätigt; Verdienstausfall ist nicht umgesetzt (Kriterium verlangt ihn nicht).
+
+> **Auslegungsentscheidung:** Die Schadenbewertung bestimmt Schmerzensgeld und Haftungsquote selbst; die Deckungsprüfung liefert keine fertigen Beträge. Schmerzensgeld kommt aus der Verletzung (`stage1.injury`) nach der Tabelle der Fachperson: gebrochener Arm oder Handgelenk 3.000 €, Prellung 500 €. Die Haftungsquote kommt aus den Hinweisen der Deckungsprüfung (`stage2.hints`): Ist der Winterdienst an Mieter übertragen, trägt der Versicherungsnehmer nur 50 %. Ohne diesen Hinweis gilt 100 % (Annahme, von der Fachperson noch nicht bestätigt). Verdienstausfall nur mit Nachweis, sonst 0 €. Rechnung: Schmerzensgeld × Haftungsquote − Selbstbehalt.
+
 ## Offene Fragen an die Fachperson
 
 - 
