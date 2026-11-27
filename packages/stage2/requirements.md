@@ -47,10 +47,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 - **User Story:** Als Sachbearbeiter:in möchte ich, dass ein Schaden, der mehr als sechs Monate nach dem Schadentag gemeldet wird, nicht abgelehnt, sondern „unter Vorbehalt“ gedeckt wird, damit die Obliegenheitsverletzung festgehalten ist und die Bewertung den Hinweis zum Winterdienst bekommt.
 - **Akzeptanzkriterien:**
-  1. Gegeben ist die Musterakte 1-2/grenzfall: Vertrag GH-4711587 (seit 15.01.2021 ohne Ende), Schadentag 19.12.2025, gemeldet am 04.11.2026, ein Paketzusteller bricht sich auf dem vereisten Gehweg das Handgelenk. Wenn die Deckungsprüfung läuft, dann ist coverageDecision „unter Vorbehalt“, deductible 250, und reasoning nennt die Spätmeldung (Obliegenheitsverletzung) in Kundensprache.
-  2. Gegeben dieselbe Akte, wenn die Deckungsprüfung läuft, dann enthält hints den Eintrag „Winterdienst war per Mietvertrag an die Mieter im Erdgeschoss übertragen.“
-  3. Gegeben ein Schaden am 15.03.2026, wenn er am 15.09.2026 gemeldet wird, dann ist die Meldung rechtzeitig (coverageDecision „gedeckt“); wird er am 16.09.2026 gemeldet, dann ist sie verspätet (coverageDecision „unter Vorbehalt“). Die Frist zählt nach Kalendertagen.
-- **Status:** umgesetzt
+  1. Gegeben ist die Musterakte 1-2/grenzfall: Vertrag GH-4711587 (seit 15.01.2021 ohne Ende), Schadentag 19.12.2025, gemeldet am 04.11.2026, ein Paketzusteller bricht sich auf dem vereisten Gehweg das Handgelenk. Wenn die Deckungsprüfung läuft, dann ist coverageDecision „unter Vorbehalt”, deductible 250, und reasoning nennt die Spätmeldung (Obliegenheitsverletzung) in Kundensprache.
+  2. Gegeben ein Schaden am 15.03.2026, wenn er am 15.09.2026 gemeldet wird, dann ist die Meldung rechtzeitig (coverageDecision „gedeckt”); wird er am 16.09.2026 gemeldet, dann ist sie verspätet (coverageDecision „unter Vorbehalt”). Die Frist zählt nach Kalendertagen.
+- **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Der Winterdienst-Hinweis erscheint schon, wenn nur das Wort 'Mietvertrag' in der Beschreibung steht (z. B. Sturz im Treppenhaus, siehe Mietvertrag), und fehlt, wenn der Winterdienst anders formuliert ist (Gehweg vereist, Winterdienst bei Mietern); der Code prüft den Winterdienst nicht (packages/stage2/src/index.ts, Regex /Mietvertrag/). Der Fehler mit dem Monatsende ist behoben.

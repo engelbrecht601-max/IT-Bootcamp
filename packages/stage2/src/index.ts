@@ -117,10 +117,6 @@ export function run(claim: Claim): Claim {
     if (isLate) {
       coverageDecision = "unter Vorbehalt";
       reasoning = "Schaden wurde zu spät gemeldet (Spätmeldung ist eine Obliegenheitsverletzung). Die Bewertung berücksichtigt diesen Hinweis.";
-      // T2-REQ-002: Hinweis auf Winterdienst nur wenn die Akte ein Mietvertrag-Thema erwähnt
-      if (claim.stage1?.description && /Mietvertrag/.test(claim.stage1.description)) {
-        hints.push("Winterdienst war per Mietvertrag an die Mieter im Erdgeschoss übertragen.");
-      }
     } else {
       coverageDecision = "gedeckt";
       reasoning = "Versicherungsvertrag bestand am Schadentag. Es handelt sich um einen gedeckten Drittschaden, der fristgerecht gemeldet wurde.";
