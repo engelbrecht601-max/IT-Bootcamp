@@ -66,7 +66,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Prüfung entscheidet nur nach Schlagwörtern im Freitext, nicht nach Sachverhalt: Wasser aus der Wohnung darüber (gemeldet vom Mieter) und ein Brand im Treppenhaus mit dem Wort Nachbar werden als Eigentumsschaden abgelehnt, jede unklare Beschreibung gilt pauschal als Eigentumsschaden, und eine Einliegerwohnung gilt nur wegen der Wörter vom Mieter bewohnt als gedeckt (src/index.ts, Zeilen um ownPropertyPatterns/thirdPartyPatterns und der else-Zweig).
+- **Verifiziert:** nein, 2026-11-27: Die Prüfung entscheidet nur nach Schlagwörtern im Freitext: Ein Brand im Treppenhaus, den ein Nachbar meldet, und ein Sturmschaden am Dach werden pauschal als Eigentumsschaden abgelehnt, ohne dass der Sachverhalt geprüft wird; Wasser in einer vom Mieter bewohnten Einliegerwohnung gilt nur wegen des Worts Mieter als gedeckt (packages/stage2/src/index.ts, ownPropertyPatterns/thirdPartyPatterns und else-Zweig).
 
 ## Offene Fragen an die Fachperson
 
