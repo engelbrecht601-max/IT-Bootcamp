@@ -64,6 +64,21 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 > - Beschädigtes Objekt: Automatische Kategorisierung nach Schlüsselwörtern in der Beschreibung (Auto → Fahrzeug, Haus → Gebäude, Küche → Möbel)
 > - Alter berechnet: Differenz zwischen aktuelles Jahr und Baujahr aus der Beschreibung
 
+### T1-REQ-002: Sechs-Monats-Frist korrekt berechnen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich, dass das System die Sechs-Monats-Frist korrekt berechnet, damit ich sehe, ob eine Meldung rechtzeitig eingegangen ist.
+- **Akzeptanzkriterien:**
+  1. Gegeben: Ein Schadentag am 31.08.2026 und eine Meldung am 28.02.2027 deutsche Zeit. Wenn: Die Aufnahme läuft. Dann: `stage1.isTimely` ist `true` (die Meldung gilt als rechtzeitig).
+  2. Gegeben: Ein Schadentag am 31.08.2026 und eine Meldung am 01.03.2027 deutsche Zeit. Wenn: Die Aufnahme läuft. Dann: `stage1.isTimely` ist `false` (die Meldung ist verspätet).
+  3. Gegeben: Ein Schadentag am 31.08.2026 und eine Meldung um 00:30 UTC am 01.03.2027 (das ist 01:30 Uhr MEZ am 01.03.2027 deutsche Zeit). Wenn: Die Aufnahme läuft. Dann: `stage1.isTimely` ist `false`. Die Frist wird nach deutscher Zeit berechnet, nicht nach UTC.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
+> Auslegungsentscheidung:
+> - Sechs-Monats-Frist: Genau sechs Monate nach dem Schadentag. Wenn der Schadentag der 31. eines Monats ist und es sechs Monate später keinen 31. gibt, gilt der Monatsletzte (z.B. 31.08. → 28.02.). Die Berechnung erfolgt immer nach deutscher Zeit (Europe/Berlin), nicht nach UTC.
+
 ## Offene Fragen an die Fachperson
 
 - Wie geht die Schadenaufnahme damit um, wenn die Angabe des Melders und der Hergang nicht zusammenpassen? (Die Fachperson hat darum gebeten, einen Fall durchzuspielen.)
