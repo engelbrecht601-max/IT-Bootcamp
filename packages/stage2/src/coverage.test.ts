@@ -203,7 +203,7 @@ test("[T2-REQ-001] Vertrag beendet am Schadentag, dann nicht gedeckt", () => {
   );
 });
 
-test("[T2-REQ-001] Gebäude beschädigt, kein Drittschaden, dann nicht gedeckt", () => {
+test("[T2-REQ-001] Gebäudeteil beschädigt, kein Drittschaden, dann nicht gedeckt", () => {
   const claim: Claim = {
     claimId: "SCH-2026-00204",
     meta: {
@@ -246,7 +246,7 @@ test("[T2-REQ-001] Gebäude beschädigt, kein Drittschaden, dann nicht gedeckt",
       },
       claimedAmount: 15000.0,
       damagedItem: {
-        kind: "Gebäude",
+        kind: "Gebäudeteil",
         ageYears: 25,
         label: "Dach",
       },
@@ -258,7 +258,7 @@ test("[T2-REQ-001] Gebäude beschädigt, kein Drittschaden, dann nicht gedeckt",
   assert.strictEqual(
     result.stage2?.coverageDecision,
     "nicht gedeckt",
-    "coverageDecision muss 'nicht gedeckt' sein für Schaden am versicherten Gebäude selbst (kein Drittschaden)"
+    "coverageDecision muss 'nicht gedeckt' sein für Schaden am versicherten Gebäude selbst (Gebäudeteil, kein Drittschaden)"
   );
 });
 
@@ -492,23 +492,24 @@ test("[T2-REQ-001] Meldung genau nach 180 Tagen, dann gedeckt", () => {
   );
 });
 
-test("[T2-REQ-001] Fenster des Nachbarn beschädigt, Drittschaden, dann gedeckt", () => {
+test("[T2-REQ-001] Gebäudeteil des Nachbarn beschädigt, kein Drittschaden nach Auslegung, dann nicht gedeckt", () => {
   // Prüft, dass die Auslegungsentscheidung umgesetzt ist:
-  // Fenster sind Drittschaden, wenn sie fremdes Eigentum sind
+  // Gebäudeteile (z.B. Fenster) sind NICHT versicherte Drittschäden,
+  // sondern nur Fahrzeuge und Einrichtungsgegenstände
   const claim: Claim = {
     claimId: "SCH-2026-00209",
     meta: {
       contractVersion: "1.1.0",
       createdAt: "2026-10-15T09:00:00Z",
       currentStage: 2,
-      testCase: "Standardfall",
+      testCase: "Ablehnungskandidat",
     },
     trace: [
       {
         stage: 1,
         at: "2026-10-15T09:30:00Z",
         action: "erfasst",
-        note: "Nachbargrundstück beschädigt, Fenster.",
+        note: "Nachbargrundstück beschädigt, Gebäudeteil.",
       },
     ],
     report: {
@@ -537,7 +538,7 @@ test("[T2-REQ-001] Fenster des Nachbarn beschädigt, Drittschaden, dann gedeckt"
       },
       claimedAmount: 1200.0,
       damagedItem: {
-        kind: "Fenster",
+        kind: "Gebäudeteil",
         ageYears: 8,
         label: "Fenster Nachbarhaus",
       },
@@ -548,8 +549,8 @@ test("[T2-REQ-001] Fenster des Nachbarn beschädigt, Drittschaden, dann gedeckt"
 
   assert.strictEqual(
     result.stage2?.coverageDecision,
-    "gedeckt",
-    "coverageDecision muss 'gedeckt' sein: Fenster fremden Eigentums ist Drittschaden nach Auslegungsentscheidung"
+    "nicht gedeckt",
+    "coverageDecision muss 'nicht gedeckt' sein: Gebäudeteile sind nach Auslegungsentscheidung NICHT versicherte Drittschäden"
   );
 });
 

@@ -39,7 +39,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ist ein Schaden mit Vertrag GH-4711023, Schadentag 01.11.2026, gemeldet am 03.11.2026, Auto des Nachbarn. Wenn die Deckungsprüfung läuft, dann prüft sie (1) dass der Vertrag am Schadentag bestand, (2) dass es ein Drittschaden ist, (3) dass die Meldung innerhalb von 6 Monaten kam, und gibt aus: coverageDecision „gedeckt".
   2. Gegeben ist ein Schaden mit unbekannter oder beendeter Vertragnummer, oder Schadentag vor Vertragsbeginn, oder kein Drittschaden, oder Meldung nach mehr als 180 Tagen. Wenn die Deckungsprüfung läuft, dann gibt sie aus: coverageDecision „nicht gedeckt".
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Drittschaden schaut nur auf die Art der Sache und kennt Fenster/Gebäude gar nicht als gültige Werte (erlaubt sind Fahrzeug, Einrichtungsgegenstand, Gebäudeteil, Sonstiges): ein Fenster oder Gartenzaun des Nachbarn (Gebäudeteil/Sonstiges) wird als nicht gedeckt abgelehnt, ein eigenes Fahrzeug als gedeckter Drittschaden bestätigt; die Tests Fenster/Gebäude nutzen ungültige Werte und fangen das nicht ab (packages/stage2/src/index.ts isThirdPartyDamage). Zusätzlich zählt die 180-Tage-Frist in UTC statt deutscher Zeit.
