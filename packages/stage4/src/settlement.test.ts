@@ -81,3 +81,19 @@ test("[T4-REQ-001] Gegeben anderer bewerteter Betrag, dann wird dieser Betrag fr
     "recipient should be documented from stage1"
   );
 });
+
+// T4-REQ-001: Freigabe nur mit bekanntem Empfänger
+test("[T4-REQ-001] Gegeben fehlender Empfänger, dann wird keine Zahlung freigegeben", () => {
+  const claim = JSON.parse(JSON.stringify(standardfallFixture)) as Claim;
+
+  // Remove the claimant name
+  if (claim.stage1?.claimant) {
+    claim.stage1.claimant.name = "";
+  }
+
+  assert.throws(
+    () => run(claim),
+    /noch nicht implementiert/,
+    "settlement should not be approved without a known recipient"
+  );
+});
