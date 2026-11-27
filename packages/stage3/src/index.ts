@@ -46,7 +46,11 @@ export function run(claim: Claim): Claim {
   // T3-REQ-002: Schmerzensgeld mit Quote und Selbstbehalt abrechnen
   if (stage1?.painAndSuffering && stage2?.coverageDecision && stage2.coverageDecision !== "nicht gedeckt") {
     const painAndSuffering = stage1.painAndSuffering;
-    const liabilityQuota = stage2.liabilityQuota ?? 0.5; // T3-REQ-002: read liability quota from coverage decision, default to 50%
+    let liabilityQuota = stage2.liabilityQuota;
+    if (liabilityQuota === undefined) {
+      const hasWinterdienst = stage2?.hints?.some(hint => hint.includes("Winterdienst"));
+      liabilityQuota = hasWinterdienst ? 0.5 : 1.0;
+    }
     const deductible = stage2.deductible || 0;
     const afterQuota = painAndSuffering * liabilityQuota;
     const assessedAmount = Math.max(0, afterQuota - deductible);
