@@ -207,7 +207,7 @@ test("[T1-REQ-001] reportedAt is set from report.receivedAt", async () => {
   );
 });
 
-test("[T1-REQ-001] Report without damage type leaves damageType empty and sets requiresClassification", async () => {
+test("[T1-REQ-001] When no damageType provided, stage1 must have damageType determined from context", async () => {
   const input = createInputClaim({
     report: {
       receivedAt: "2026-11-27T10:00:00Z",
@@ -217,22 +217,27 @@ test("[T1-REQ-001] Report without damage type leaves damageType empty and sets r
         incidentDate: "1.11.2026",
         description: "Dachziegel fällt auf Auto",
         claimantName: "Jonas Albers",
-        damageType: undefined,
       },
     },
   });
 
+  // Remove damageType from answers to simulate missing field (criterion 3 example scenario)
+  delete input.report?.answers.damageType;
+
   const result = run(input);
 
+  // T1-REQ-001 criterion 3: "Der Vorgang wird nicht ohne Schadensart gespeichert"
+  // The process must have damageType set, determined from description and context
+  assert(
+    result.stage1?.damageType !== undefined && result.stage1?.damageType !== null,
+    "stage1 must have damageType set (not undefined/null) - process cannot be saved without damageType"
+  );
+
+  // Based on criterion 3 example: "Dachziegel fällt auf Auto" should result in "Sachschaden"
   assert.equal(
     result.stage1?.damageType,
-    undefined,
-    "damageType should be undefined when not provided"
-  );
-  assert.equal(
-    result.stage1?.requiresClassification,
-    true,
-    "requiresClassification should be true when damageType is missing"
+    "Sachschaden",
+    "For description 'Dachziegel fällt auf Auto', damageType should be inferred as 'Sachschaden'"
   );
 });
 

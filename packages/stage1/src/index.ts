@@ -35,6 +35,21 @@ export function run(claim: Claim): Claim {
     return `${year}-${m}-${d}`;
   };
 
+  const inferDamageType = (description: string): string => {
+    const lower = description.toLowerCase();
+    if (
+      lower.includes("verletzung") ||
+      lower.includes("personenschaden") ||
+      lower.includes("todesfall")
+    ) {
+      return "Personenschaden";
+    }
+    return "Sachschaden";
+  };
+
+  const damageType =
+    answers.damageType || inferDamageType(answers.description);
+
   const stage1 = {
     policyNumber: normalizePolicy(answers.policyNumber),
     incidentDate: normalizeDate(answers.incidentDate),
@@ -42,7 +57,7 @@ export function run(claim: Claim): Claim {
     claimant: {
       name: answers.claimantName,
     },
-    damageType: answers.damageType || undefined,
+    damageType,
     reportedAt: claim.report.receivedAt,
     completedAt: now,
     requiresClassification: !answers.damageType,
