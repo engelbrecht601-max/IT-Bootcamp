@@ -82,6 +82,17 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-004: 5 Tests grün. Alle zwölf Musterakten und abgewandelte Stufen (1 bis 4) durch run() geschickt: Anzeige folgt der Stufe (Schadenaufnahme, Deckungsprüfung, Schadenbewertung, Regulierung), bei Zahlung/Ablehnung in Stufe 4 keine Anzeige 'In Bearbeitung'. Keine festen Werte. Der frühere Hinweis auf 'Schadensmeldung' trifft nicht zu. Lücke: Stufe 1 und Stufe-4-in-Arbeit haben keinen eigenen Test; der Test mit geänderter Akte ändert nur die Schadennummer.
 
+### T5-REQ-005: Bearbeiterin in der Statuszeile anzeigen
+
+- **User Story:** Als Sachbearbeiterin möchte ich in der Statuszeile oben sehen, wer den Vorgang aktuell bearbeitet, damit ich bei Fragen weiß, wen ich ansprechen kann.
+- **Akzeptanzkriterien:**
+  1. Gegeben der Standardfall nach Schadenaufnahme (fixtures/1-2/standardfall), wenn die Detailansicht geladen wird, dann zeigt die Statuszeile: „Stage 2: Deckungsprüfung – Bearbeiter: Dr. Thomas Weber"
+  2. Gegeben der Standardfall nach Schadenbewertung (fixtures/3-4/standardfall), wenn die Detailansicht geladen wird, dann zeigt die Statuszeile: „Stage 4: Regulierung – Bearbeiter: Klaus Brenner"
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
