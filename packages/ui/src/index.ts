@@ -20,6 +20,7 @@ export function run(claim: Claim): string {
 
   // T5-REQ-002: Kritische Vorgangsstatus deutlich anzeigen
   let criticalStatus = "";
+  const stage1 = claim.stage1 as any;
   const stage2 = claim.stage2 as any;
   const stage4 = claim.stage4 as any;
 
@@ -29,11 +30,24 @@ export function run(claim: Claim): string {
     criticalStatus = `<div class="critical-status rejection">Abgelehnt!</div>`;
   }
 
+  // T5-REQ-003: Ablehnungsgründe deutlich anzeigen
+  const damageType = stage1?.damageType || "";
+  const rejectionReason = stage2?.reasoning || "";
+
+  let detailsSection = "";
+  if (damageType) {
+    detailsSection += `<div class="damage-type">${damageType}</div>`;
+  }
+  if (rejectionReason) {
+    detailsSection += `<div class="rejection-reason"><strong>Grund:</strong> ${rejectionReason}</div>`;
+  }
+
   return `<div class="claim-row">
     <div class="claim-id">${claim.claimId}</div>
     <div class="claimant-name">${claimantName}</div>
     ${statusSection}
     ${criticalStatus}
+    ${detailsSection}
   </div>`;
 }
 
