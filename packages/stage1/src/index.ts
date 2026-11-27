@@ -35,7 +35,7 @@ export function run(claim: Claim): Claim {
     return `${year}-${m}-${d}`;
   };
 
-  const inferDamageType = (description: string): string => {
+  const inferDamageType = (description: string): string | null => {
     const lower = description.toLowerCase();
 
     // Check for Personenschaden (personal injury)
@@ -52,7 +52,9 @@ export function run(claim: Claim): Claim {
       lower.includes("amputation") ||
       lower.includes("verbrühung") ||
       lower.includes("vergiftung") ||
-      lower.includes("treppenhaus")
+      lower.includes("treppenhaus") ||
+      lower.includes("bricht") ||
+      lower.includes("bruch")
     ) {
       return "Personenschaden";
     }
@@ -67,12 +69,14 @@ export function run(claim: Claim): Claim {
       lower.includes("betriebsunterbrechung") ||
       lower.includes("verdienstausfälle") ||
       lower.includes("verdienstausfällen") ||
-      lower.includes("mietausfall")
+      lower.includes("mietausfall") ||
+      lower.includes("klagt über") ||
+      lower.includes("entgangene")
     ) {
       return "Vermögensschaden";
     }
 
-    // Check for Sachschaden (property damage) - this is most cases
+    // Check for Sachschaden (property damage)
     if (
       lower.includes("sachschaden") ||
       lower.includes("dach") ||
@@ -94,8 +98,8 @@ export function run(claim: Claim): Claim {
       return "Sachschaden";
     }
 
-    // Default fallback: Sachschaden
-    return "Sachschaden";
+    // No clear indicators: return null instead of guessing
+    return null;
   };
 
   // Validation: Description must exist and not be empty
