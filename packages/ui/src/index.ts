@@ -78,7 +78,7 @@ export function run(claimInput: Claim | Claim[]): string {
   const claims = Array.isArray(claimInput) ? claimInput : [claimInput];
 
   // Process each claim
-  const claimRows = claims.map(claim => {
+  const claimRows = claims.map((claim, idx) => {
     // T5-REQ-001: Display claim list with claim number, claimant, damage type, stage, and status message
     // T5-REQ-007: Show "Abgeschlossen" for completed cases (currentStage === 4 and stage4 settlement decided)
     let statusMessage = claim.meta.currentStage >= 4 ? 'Abgeschlossen' : `Standardworkflow fortsetzbar: Stage ${claim.meta.currentStage + 1}`;
@@ -103,7 +103,7 @@ export function run(claimInput: Claim | Claim[]): string {
       statusMessage = 'Abgeschlossen';
     }
 
-    return { claim, statusMessage, rowStyle, isCompleted, isRejected };
+    return { claim, statusMessage, rowStyle, isCompleted, isRejected, idx };
   });
 
   const firstClaimData = claimRows[0];
@@ -236,8 +236,9 @@ export function run(claimInput: Claim | Claim[]): string {
               <td><strong>${escapeHtml(c.claimId)}</strong></td>
               <td>${escapeHtml(c.stage1?.claimant?.name || 'N/A')}</td>
               <td>${escapeHtml(c.stage1?.damageType || 'N/A')}</td>
-              <td>Stage ${c.meta.currentStage}</td>
+              <td>${c.meta.currentStage}</td>
               <td>${escapeHtml(msg)}</td>
+              <td><button onclick="document.getElementById('detail-section').classList.toggle('visible')" title="Stage ${c.meta.currentStage}: ${getStageLabel(c.meta.currentStage)}">Details</button></td>
               <td style="text-align: center;${rejected ? ' color: red; font-weight: bold;' : ''}">${rejected ? '●' : ''}</td>
             </tr>
           `).join('')}
