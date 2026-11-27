@@ -38,10 +38,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in der Deckungsprüfung möchte ich überprüfen, ob der gemeldete Schaden unter den Versicherungsschutz fällt, damit ich die korrekte Entscheidung treffe.
 - **Akzeptanzkriterien:**
   1. Gegeben ist die Meldung für Vertrag GH-4711023 mit Schadentag 2026-11-01 (Der Schaden: Dachziegel vom Mehrfamilienhaus auf Auto des Nachbarn), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „gedeckt" und der Selbstbehalt beträgt 250 €.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, Tests grün (2/2). Abgewandelte Akten: Vertrag GH-4700001 (abgelaufen) und unbekannte Nummer ergeben 'nicht gedeckt' ohne Selbstbehalt; GH-4711587 ergibt gedeckt mit 250 aus den Stammdaten; Entscheidung und Selbstbehalt kommen aus Stammdaten, nichts fest im Code. Conformance Stage 2 grün, genau ein Trace-Eintrag. Lücken: Schadentag wird nicht gegen Vertragsbeginn geprüft (laut Auslegung nur 'heute aktiv', nicht Teil dieser Anforderung); Test für abgelaufenen Vertrag prüft nur 'nicht gleich gedeckt'.
 
 > Ein Schaden ist nur gedeckt, wenn der Versicherungsvertrag heute noch aktiv ist (nicht nur zum Zeitpunkt des Schadens). Das heißt, ein abgelaufener Vertrag – auch wenn der Schaden während der Laufzeit gemeldet wurde – wird nicht mehr abgesichert.
 
