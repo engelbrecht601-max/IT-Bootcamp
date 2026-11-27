@@ -45,6 +45,31 @@ test("[T5-REQ-003] Ablehnungsfall mit Grund zeigt Ablehnung deutlich und groß",
 
   // Check that "Abgelehnt!" is prominently displayed for a rejection case
   assert.match(html, /Abgelehnt!/, "Rejection status must be prominently shown");
+
+  // Check that rejection reason is displayed with font-size >= 20px and bold
+  // Extract the rejection-reason div
+  const rejectionReasonMatch = html.match(
+    /<div[^>]*class="rejection-reason"[^>]*style="([^"]*)"[^>]*>/
+  );
+  assert(
+    rejectionReasonMatch,
+    "Rejection reason div must have inline styles"
+  );
+
+  const styleAttr = rejectionReasonMatch![1];
+
+  // Check for font-size >= 20px
+  const fontSizeMatch = styleAttr.match(/font-size:\s*(\d+)px/);
+  assert(fontSizeMatch, "Font size must be specified in pixels");
+  const fontSize = parseInt(fontSizeMatch![1], 10);
+  assert(fontSize >= 20, `Font size must be at least 20px, but is ${fontSize}px`);
+
+  // Check for font-weight: bold or >= 700
+  const isBold =
+    styleAttr.includes("font-weight: bold") ||
+    styleAttr.includes("font-weight: 700") ||
+    styleAttr.includes("font-weight:700");
+  assert(isBold, "Rejection reason must have bold font weight");
 });
 
 test("[T5-REQ-003] Modifizierter Ablehnungsfall mit anderem Namen und Grund", () => {
@@ -104,4 +129,29 @@ test("[T5-REQ-003] Modifizierter Ablehnungsfall mit anderem Namen und Grund", ()
     /Versicherungsnehmer\s+selbst\s+genutzte/,
     "Original reason should not be shown"
   );
+
+  // Verify that the modified rejection reason is displayed with proper formatting
+  // (font-size >= 20px and bold)
+  const rejectionReasonMatch = html.match(
+    /<div[^>]*class="rejection-reason"[^>]*style="([^"]*)"[^>]*>/
+  );
+  assert(
+    rejectionReasonMatch,
+    "Modified rejection reason div must have inline styles"
+  );
+
+  const styleAttr = rejectionReasonMatch![1];
+
+  // Check for font-size >= 20px
+  const fontSizeMatch = styleAttr.match(/font-size:\s*(\d+)px/);
+  assert(fontSizeMatch, "Font size must be specified in pixels");
+  const fontSize = parseInt(fontSizeMatch![1], 10);
+  assert(fontSize >= 20, `Font size must be at least 20px, but is ${fontSize}px`);
+
+  // Check for font-weight: bold or >= 700
+  const isBold =
+    styleAttr.includes("font-weight: bold") ||
+    styleAttr.includes("font-weight: 700") ||
+    styleAttr.includes("font-weight:700");
+  assert(isBold, "Modified rejection reason must have bold font weight");
 });

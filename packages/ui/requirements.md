@@ -61,7 +61,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ein Ablehnungsfall (SCH-2026-00103, Hausverwaltung Kramer & Söhne GbR, Sachschaden, Stage 4 reguliert, Ablehnung), wenn die Detailansicht geöffnet wird, dann sieht man Schadennummer, Anspruchsteller, Schadenart und aktuelle Stage.
   2. Gegeben derselbe Ablehnungsfall mit Grund "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung...", wenn die Detailansicht geöffnet wird, dann wird der Ablehnung-Grund mit mindestens 20 Pixeln Schriftgröße und fett angezeigt.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Der Test 'deutlich und groß' prüft nur, dass der Grund-Text und das Wort 'Abgelehnt!' vorkommen, nicht die Größe; ohne die große Schrift (index.ts) bliebe er grün.
