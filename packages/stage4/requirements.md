@@ -92,10 +92,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich dokumentieren, wenn Regress gegenüber Dritten geprüft werden muss (z.B. weil ein Service wie Winterdienst vertraglich auf die Mieter übertragen war), damit wir den Betrag von der richtigen Person zurückfordern können.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Fall (SCH-2026-00102) mit Deckung "unter Vorbehalt", bewerteter Betrag 1.250€, und stage2.hints enthält Hinweis auf übertragenes Winterdienstes; Wenn die Regulierung den Fall prüft; Dann wird dokumentiert, dass Regress gegenüber den Mietern zu prüfen ist.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Regress gegenüber Mietern wird schon bei jedem Hinweis mit dem Wort Mieter dokumentiert (z. B. Mieter wohnt im 2. OG oder Rohrbruch durch Mieter), ohne dass ein übertragener Winterdienst erkannt wird; der Text Mieter ist fest im Code (index.ts, Regress-Schleife), und die Tests prüfen den Gegenfall nicht.
+- **Verifiziert:** 2026-11-27, pnpm test:req T4-REQ-006 grün (3 Tests); pnpm conformance 4 grün. Gegenprobe mit abgewandelten Hinweisen: Regress Mieter nur, wenn der Hinweis Übertragung und Mieter nennt; Hausverwaltung/Hausmeisterdienst übertragen, 'Mieter wohnt im 2. OG', 'Rohrbruch durch Mieter' ergeben keinen Regress (frühere Blocker-Feststellung ist behoben). Lücken: Gegenfall mit Mieter-Hinweis ohne Übertragung nicht im Test; Regress-Empfänger ist nur 'Mieter' (andere Dritte nicht abgedeckt, vom Kriterium nicht verlangt).
 
 ## Offene Fragen an die Fachperson
 
