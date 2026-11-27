@@ -85,9 +85,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben die Vorgangsliste mit Vorgang SCH-2026-00101 (Jonas Albers, Sachschaden, Stage 2). Wenn ich auf diese Listenzeile klicke, dann sehe ich die Detailansicht für SCH-2026-00101 mit allen Bearbeitungsschritten.
   2. Gegeben ein abgelehnter Vorgang in der Liste. Wenn ich auf die rote Listenzeile klicke, dann erscheint die Detailansicht rot mit dem Ablehnungsgrund.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson

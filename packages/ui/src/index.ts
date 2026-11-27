@@ -122,10 +122,17 @@ export function run(claim: Claim): string {
     `;
   }
 
+  // T5-REQ-005: Make detail view clickable from list row
   const html = `
     <html>
       <head>
         <title>Vorgangsliste</title>
+        <style>
+          tr.clickable { cursor: pointer; }
+          tr.clickable:hover { opacity: 0.8; }
+          #detail-section { display: none; }
+          #detail-section.visible { display: block; }
+        </style>
       </head>
       <body>
         <h1>Vorgangsliste</h1>
@@ -140,7 +147,7 @@ export function run(claim: Claim): string {
             </tr>
           </thead>
           <tbody>
-            <tr style="${rowStyle}">
+            <tr style="${rowStyle}" class="clickable" onclick="document.getElementById('detail-section').classList.toggle('visible')">
               <td>${claim.claimId}</td>
               <td>${claim.stage1?.claimant?.name || 'N/A'}</td>
               <td>${claim.stage1?.damageType || 'N/A'}</td>
@@ -149,7 +156,9 @@ export function run(claim: Claim): string {
             </tr>
           </tbody>
         </table>
-        ${detailSection}
+        <div id="detail-section" class="visible">
+          ${detailSection}
+        </div>
       </body>
     </html>
   `;
