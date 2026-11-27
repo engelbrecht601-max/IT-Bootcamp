@@ -94,6 +94,19 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (3 Stück, davon einer mit abgewandelten Werten); Abwandlung von Hand (900 €, Selbstbehalt 150 €, andere Unterlagen) ergibt 750 € und die geänderte Liste; ohne Unterlagen kein Eintrag; Konformität Stage 3 grün. Keine festen Werte gefunden.
 
+### T3-REQ-007: Sachschaden über 5.000 € – vorläufig bewerten
+
+- **User Story:** Als Sachbearbeiter:in möchte ich Sachschäden über 5.000 € als vorläufig markieren, damit ein echtes Gutachten später hinzugezogen wird.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Sachschaden mit Kostenvoranschlag 5.500 €, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 5.250 € (5.500 € − 250 €) und die Bewertung ist als vorläufig markiert.
+  2. Gegeben ein Sachschaden mit Kostenvoranschlag 5.000 €, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 4.750 € (5.000 € − 250 €) und die Bewertung ist nicht als vorläufig markiert.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage3/src/index.ts
+- **Verifiziert:** 2026-11-27, Tests (6) grün. Abgewandelte Eingaben (5.500/250, 5.000/250, 5.000,01/0, 7.800/300, 12.000/1.000, 4.999/100) liefern richtige Schadenhöhe und vorläufig-Kennzeichen nur über 5.000 €; Werte kommen aus der Akte. Conformance Stage 3 grün, ein Trace-Eintrag. Hinweis: Sachschaden unter Vorbehalt unter 5.000 € ist nicht Teil dieser Anforderung.
+
+> Die Markierung „vorläufig" bedeutet, dass ein unabhängiger Gutachter den Schaden noch prüfen muss, bevor die Leistung ausbezahlt wird.
+
 ## Offene Fragen an die Fachperson
 
 - 

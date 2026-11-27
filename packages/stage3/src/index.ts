@@ -69,6 +69,8 @@ export function run(claim: Claim): Claim {
     const fmt = (n: number) =>
       new Intl.NumberFormat("de-DE").format(n);
     const calculation = `${fmt(costEstimate)} − ${fmt(deductible ?? 0)} = ${fmt(assessedAmount)}`;
+    // T3-REQ-007: Sachschaden über 5.000 € als vorläufig markieren
+    const provisional = costEstimate > 5000;
 
     return {
       ...claim,
@@ -77,7 +79,7 @@ export function run(claim: Claim): Claim {
         assessedAmount,
         calculation,
         completedAt: new Date().toISOString(),
-        provisional: false,
+        provisional,
         // T3-REQ-006: Beweissicherung dokumentieren
         ...(submittedDocuments && { submittedDocuments }),
       },
