@@ -66,7 +66,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Prüfung entscheidet nur danach, wer den Schaden meldet, nicht wo er entstanden ist: Meldet eine fremde Person einen Schaden in der selbst genutzten Einliegerwohnung, ergibt das fälschlich 'gedeckt' mit 'kein Eigentumsschaden'. Meldet der Versicherungsnehmer selbst einen Schaden in der Nachbarwohnung, ergibt das fälschlich 'nicht gedeckt'. Die Beschreibung wird nicht ausgewertet; die Tests treffen nur die Musternamen.
+- **Verifiziert:** nein, 2026-11-27: Die Prüfung erkennt Fremdschäden nur am Wort 'Nachbarwohnung' oder 'Nachbarn' und stuft jeden anderen Sachschaden als Eigentumsschaden ein. Ein Wasserschaden in der Mieterwohnung im 2. OG, gemeldet von der Hausverwaltung, wird fälschlich 'nicht gedeckt'. Ein Schaden in der selbst genutzten Einliegerwohnung, der zusätzlich das Wort 'Nachbarwohnung' enthält, wird fälschlich 'gedeckt'. Die Tests treffen nur die Musterformulierungen.
 
 ## Offene Fragen an die Fachperson
 
