@@ -282,3 +282,134 @@ test("[T3-REQ-002] Gegeben Personenschaden unter Vorbehalt mit anderer Verletzun
     "Bewertung sollte weiterhin als provisional gekennzeichnet sein"
   );
 });
+
+// T3-REQ-003: Nichtdeckung – keine Bewertung
+const ablehnungskandidatInput: Claim = {
+  claimId: "SCH-2026-00103",
+  meta: {
+    contractVersion: "1.1.0",
+    createdAt: "2026-11-05T09:00:00Z",
+    currentStage: 3,
+    testCase: "Ablehnungskandidat",
+  },
+  trace: [
+    {
+      stage: 1,
+      at: "2026-11-05T09:30:00Z",
+      action: "erfasst",
+      note: "Sachschaden erfasst, Kostenvoranschlag liegt vor.",
+    },
+    {
+      stage: 2,
+      at: "2026-11-05T11:00:00Z",
+      action: "geprüft",
+      note: "Deckung geprüft: nicht gedeckt.",
+    },
+  ],
+  report: {
+    receivedAt: "2026-11-05T09:00:00Z",
+    channel: "Telefon",
+    answers: {
+      policyNumber: "GH4711999",
+      incidentDate: "5.11.2026",
+      description:
+        "Schaden am Auto durch Parkplatzrempler. Fahrer ist geflohen.",
+      claimantName: "Andrea Meyer",
+      claimantContact: "andrea.meyer@example.org",
+      claimedAmount: "8.900 €",
+      costEstimate: "8.900 €",
+      damagedItem: "Auto",
+    },
+  },
+  stage1: {
+    completedAt: "2026-11-05T09:30:00Z",
+    policyNumber: "GH-4711999",
+    incidentDate: "2026-11-05",
+    reportedAt: "2026-11-05T09:00:00Z",
+    damageType: "Sachschaden",
+    description: "Schaden am Auto durch Parkplatzrempler. Fahrer ist geflohen.",
+    claimant: {
+      name: "Andrea Meyer",
+      contact: "andrea.meyer@example.org",
+    },
+    claimedAmount: 8900.0,
+    costEstimate: 8900.0,
+    damagedItem: {
+      kind: "Fahrzeug",
+      ageYears: 3,
+      label: "Auto",
+    },
+  },
+  stage2: {
+    completedAt: "2026-11-05T11:00:00Z",
+    coverageDecision: "nicht gedeckt",
+    reasoning:
+      "Versicherte Person ist nicht die Fahrerin des Fahrzeugs. Gebäudehaftpflichtversicherung deckt nur Schäden des Versicherten, nicht eines Third-Party-Fahrzeugs.",
+    deductible: 250.0,
+  },
+};
+
+test("[T3-REQ-003] Gegeben Sachschaden mit Kostenvoranschlag 8.900 €, Deckung nicht gedeckt, wenn bewertet, dann Schadenhöhe 0 €", () => {
+  const result = run(ablehnungskandidatInput);
+
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    0,
+    "Schadenhöhe sollte 0 € betragen"
+  );
+});
+
+test("[T3-REQ-003] Gegeben Sachschaden mit Deckung nicht gedeckt, wenn bewertet, dann ist Berechnung \"Keine Bewertung mangels Deckung.\"", () => {
+  const result = run(ablehnungskandidatInput);
+
+  assert.strictEqual(
+    result.stage3?.calculation,
+    "Keine Bewertung mangels Deckung.",
+    "Berechnung sollte die Meldung 'Keine Bewertung mangels Deckung.' sein"
+  );
+});
+
+test("[T3-REQ-003] Gegeben Sachschaden mit Deckung nicht gedeckt, wenn bewertet, dann wird Trace-Eintrag hinzugefügt", () => {
+  const result = run(ablehnungskandidatInput);
+
+  const stage3TraceEntry = result.trace.find((entry) => entry.stage === 3);
+  assert.ok(stage3TraceEntry, "Trace sollte Eintrag für Stage 3 enthalten");
+  assert.strictEqual(
+    stage3TraceEntry?.action,
+    "bewertet",
+    "Trace-Aktion sollte 'bewertet' sein"
+  );
+});
+
+test("[T3-REQ-003] Gegeben Sachschaden mit Deckung nicht gedeckt, wenn bewertet, dann aktualisiert sich currentStage", () => {
+  const result = run(ablehnungskandidatInput);
+
+  assert.strictEqual(
+    result.meta.currentStage,
+    4,
+    "currentStage sollte nach der Bewertung auf 4 gesetzt werden"
+  );
+});
+
+test("[T3-REQ-003] Gegeben anderer Kostenvoranschlag 1.500 € mit Deckung nicht gedeckt, dann Schadenhöhe 0 €", () => {
+  const alternativeInput: Claim = {
+    ...ablehnungskandidatInput,
+    stage1: {
+      ...ablehnungskandidatInput.stage1!,
+      costEstimate: 1500.0,
+    },
+  };
+
+  const result = run(alternativeInput);
+
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    0,
+    "Schadenhöhe sollte 0 € betragen, unabhängig vom Kostenvoranschlag"
+  );
+  assert.strictEqual(
+    result.stage3?.calculation,
+    "Keine Bewertung mangels Deckung.",
+    "Berechnung sollte dieselbe sein, unabhängig vom Kostenvoranschlag"
+  );
+});
