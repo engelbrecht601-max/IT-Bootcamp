@@ -69,7 +69,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts, packages/stage1/src/claim.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Die Tests prüfen nur, ob das Wort Eigenschaden in der Notiz vorkommt, nicht den vorgeschriebenen Wortlaut. Vertauschte Notizen für Hausverwaltung und Versicherungsnehmer blieben grün.
 
 ## Offene Fragen an die Fachperson
 
