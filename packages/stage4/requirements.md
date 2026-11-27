@@ -59,9 +59,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben Schaden SCH-2026-00103 mit coverageDecision "nicht gedeckt"; Wenn die Regulierung prüft; Dann ist settlementDecision "Ablehnung".
   2. Gegeben Schaden SCH-2026-00103 mit Ablehnung; Wenn Ablehnungsschreiben erstellt wird; Dann nennt es die Schadennummer, die Begründung aus stage2.reasoning in Kundensprache und einen Hinweis auf Widerspruchsrecht (mindestens ein Monat).
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage4/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
