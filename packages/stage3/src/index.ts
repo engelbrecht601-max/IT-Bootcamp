@@ -17,8 +17,6 @@ function formatCurrency(amount: number): string {
  * Übergabe an: Regulierung (Task 4).
  */
 export function run(claim: Claim): Claim {
-  // T3-REQ-001: Sachschadenbewertung mit Kostenvoranschlag und Selbstbehalt
-  const costEstimate = claim.stage1?.costEstimate as number | undefined;
   const deductible = claim.stage2?.deductible as number;
   const now = new Date().toISOString();
 
@@ -28,10 +26,25 @@ export function run(claim: Claim): Claim {
     provisional: false,
   };
 
+  // T3-REQ-001: Sachschadenbewertung mit Kostenvoranschlag und Selbstbehalt
+  const costEstimate = claim.stage1?.costEstimate as number | undefined;
   if (costEstimate !== undefined && costEstimate !== null) {
     const assessedAmount = costEstimate - deductible;
     stage3.assessedAmount = assessedAmount;
     stage3.calculation = `${formatCurrency(costEstimate)} € KVA − ${formatCurrency(deductible)} € SB = ${formatCurrency(assessedAmount)} €`;
+  }
+
+  // T3-REQ-002: Personenschadenbewertung nach Fachperson-Prozess
+  const schmerzensgeldAmount = (claim.stage2 as any)?.schmerzensgeldAmount as number | undefined;
+  const haftungsquotePercent = (claim.stage2 as any)?.haftungsquotePercent as number | undefined;
+
+  if (schmerzensgeldAmount !== undefined && schmerzensgeldAmount !== null && haftungsquotePercent !== undefined && haftungsquotePercent !== null) {
+    const afterHaftung = schmerzensgeldAmount * haftungsquotePercent;
+    const assessedAmount = afterHaftung - deductible;
+    const finalAmount = Math.max(0, assessedAmount);
+
+    stage3.assessedAmount = finalAmount;
+    stage3.calculation = `${formatCurrency(schmerzensgeldAmount)} € SG × ${(haftungsquotePercent * 100).toFixed(0)} % = ${formatCurrency(afterHaftung)} € − ${formatCurrency(deductible)} € SB = ${formatCurrency(finalAmount)} €`;
   }
 
   const updated = {
