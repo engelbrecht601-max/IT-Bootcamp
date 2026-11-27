@@ -66,7 +66,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Das Ablehnungsschreiben wird zwar erzeugt, aber das Feld ist nicht im gemeinsamen Datenformat angelegt: die Konformitätsprüfung für Stage 4 fällt beim Ablehnungsfall durch. Außerdem prüft kein Test das Schreiben (Schadennummer, Begründung, Widerspruchsfrist), und die Notiz im Verlauf ist ein fester Text.
 
 > Die Begründung im Ablehnungsschreiben muss für den Kunden verständlich formuliert sein, nicht in Juristendeutsch.
 
