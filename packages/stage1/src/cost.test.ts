@@ -9,7 +9,7 @@ test("[T1-REQ-005] Kostenvoranschlag erfassen und normalisieren", async () => {
     meta: {
       contractVersion: "1.1.0",
       createdAt: "2026-11-03T08:12:00Z",
-      currentStage: 1,
+      currentStage: 1 as const,
     },
     trace: [],
     report: {
@@ -43,7 +43,7 @@ test("[T1-REQ-005] Kostenvoranschlag fehlt, Feld bleibt null", async () => {
     meta: {
       contractVersion: "1.1.0",
       createdAt: "2026-11-04T14:05:00Z",
-      currentStage: 1,
+      currentStage: 1 as const,
     },
     trace: [],
     report: {
@@ -78,7 +78,7 @@ test("[T1-REQ-005] Kostenvoranschlag und Forderung unterschiedlich", async () =>
     meta: {
       contractVersion: "1.1.0",
       createdAt: "2026-11-05T10:00:00Z",
-      currentStage: 1,
+      currentStage: 1 as const,
     },
     trace: [],
     report: {
