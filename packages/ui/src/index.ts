@@ -2,6 +2,24 @@ import type { Claim } from "./claim.js";
 
 export type { Claim } from "./claim.js";
 
+function formatDateToGermanFormat(dateString: string): string {
+  // T5-REQ-002: Convert to German time (Europe/Berlin) before formatting
+  const date = new Date(dateString);
+  const berlinFormatter = new Intl.DateTimeFormat('de-DE', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'Europe/Berlin'
+  });
+
+  const parts = berlinFormatter.formatToParts(date);
+  const day = parts.find(p => p.type === 'day')?.value || '01';
+  const month = parts.find(p => p.type === 'month')?.value || '01';
+  const year = parts.find(p => p.type === 'year')?.value || '0000';
+
+  return `${day}.${month}.${year}`;
+}
+
 /**
  * Task 5: Oberfläche. Zeigt eine Schadenakte in jedem Zustand an, vom Mock-Server gespeist.
  * Das UI-Framework ist noch nicht entschieden; dieses Gerüst ist framework-neutral.
@@ -22,6 +40,22 @@ export function run(claim: Claim): string {
   else if (claim.error) {
     statusMessage = `Abgebrochen: ${claim.error.message}`;
     rowStyle = 'background-color: yellow;';
+  }
+
+  // T5-REQ-002: Format dates for detail view
+  let detailSection = '';
+  if (claim.stage1?.incidentDate || claim.stage1?.reportedAt) {
+    const incidentDate = claim.stage1?.incidentDate ? formatDateToGermanFormat(claim.stage1.incidentDate) : 'N/A';
+    const reportedDate = claim.stage1?.reportedAt ? formatDateToGermanFormat(claim.stage1.reportedAt) : 'N/A';
+    detailSection = `
+      <h2>Details</h2>
+      <dl>
+        <dt>Schadendatum</dt>
+        <dd>${incidentDate}</dd>
+        <dt>Meldedatum</dt>
+        <dd>${reportedDate}</dd>
+      </dl>
+    `;
   }
 
   const html = `
@@ -51,6 +85,7 @@ export function run(claim: Claim): string {
             </tr>
           </tbody>
         </table>
+        ${detailSection}
       </body>
     </html>
   `;
