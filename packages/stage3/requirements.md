@@ -58,9 +58,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich Fälle ohne Deckung nicht bewerten, damit nicht unnötig Zeit verschwendet wird.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Sachschaden mit Kostenvoranschlag 8.900 €, Deckung „nicht gedeckt", wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 0 € und die Berechnung ist „Keine Bewertung mangels Deckung.".
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
