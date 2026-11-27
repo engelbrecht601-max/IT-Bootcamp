@@ -37,10 +37,12 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 - **User Story:** Als Sachbearbeiter:in möchte ich die Pflichtangaben einer Schadenmeldung erfassen und optional weitere Informationen hinzufügen, damit ich den Vorgang mit vollständiger oder erweiterter Information anlegen kann.
 - **Akzeptanzkriterien:**
-  1. Gegeben: Ein Melder mit Versicherungsscheinnummer, Namen des Anspruchstellers, Schadentag, Hergang und Schadensart. Wenn: Alle fünf Angaben vorhanden sind. Dann: Der Vorgang wird angelegt und als vollständig markiert.
-  2. Gegeben: Ein Melder ohne eine der fünf Pflichtangaben. Wenn: Die Meldung eingegeben wird. Dann: Der Vorgang wird nicht angelegt, sondern die fehlende Angabe wird angefordert.
-  3. Gegeben: Ein Melder mit Pflichtangaben und zusätzlich Betrag, Kostenvoranschlag, Schadensart-Details (Sachschaden mit Beschreibung oder Personenschaden mit Verletzung). Wenn: Diese optionalen Angaben eingegeben werden. Dann: Der Vorgang wird angelegt und alle optionalen Angaben werden erfasst.
-- **Status:** umgesetzt
+  1. Gegeben: Ein Melder mit Versicherungsscheinnummer, Namen des Anspruchstellers, Schadentag, Hergang und Schadensart sowie deren Details (bei Sachschaden: Beschreibung des Sachschadens, bei Personenschaden: Beschreibung der Verletzung). Wenn: Alle fünf Pflichtangaben und die Schadensart-Details vorhanden und valide sind. Dann: Der Vorgang wird angelegt und das Feld `stage1.isComplete` wird auf `true` gesetzt.
+  2. Gegeben: Ein Melder ohne eine der fünf Pflichtangaben oder ohne die zur Schadensart gehörenden Details. Wenn: Die Meldung eingegeben wird. Dann: Der Vorgang wird nicht angelegt, `stage1.isComplete` ist `false`, und die fehlende Angabe wird angefordert.
+  3. Gegeben: Ein Melder mit Pflichtangaben, Schadensart-Details und zusätzlich Betrag, Kostenvoranschlag, beschädigtes Objekt. Wenn: Diese optionalen Angaben eingegeben werden. Dann: Der Vorgang wird angelegt und alle optionalen Angaben werden erfasst, auch wenn die Schadensart nicht explizit angegeben ist.
+  4. Gegeben: Ein Melder mit einem deutschen Datumsformat (z. B. „1.11.2026") oder einem ISO-Format (z. B. „2026-11-01"). Wenn: Das Datum eingegeben wird. Dann: Beide Formate werden akzeptiert und im ISO-Format gespeichert.
+  5. Gegeben: Leere Strings, reine Leerzeichen, null oder undefined als Pflichtangabe. Wenn: Validierung läuft. Dann: Sie gelten nicht als gültig und führen zu einem Validierungsfehler.
+- **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Kriterium 3 nicht umgesetzt: Angaben zur Schadensart (Beschreibung des Sachschadens, Verletzung bei Personenschaden) werden nirgends erfasst, im Test mit Verletzung fehlt sie im Ergebnis, und der Test prüft sie nicht. Kriterium 1: Ein Vorgang wird nirgends als vollständig markiert (nur ein Zeitstempel). Außerdem stürzt die Aufnahme bei einem Datum wie 2026-11-01 ab, und eine nur aus Leerzeichen bestehende Pflichtangabe gilt als vorhanden. Die Musterakte aus fixtures/1-2 hat keine Schadensart und wird deshalb abgebrochen.
