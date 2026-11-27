@@ -50,10 +50,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich überprüfen, ob die Meldung über sechs Monate nach dem Schadenereignis eingegangen ist, damit ich „unter Vorbehalt" entscheiden kann, statt vollständig zu decken.
 - **Akzeptanzkriterien:**
   1. Gegeben ist die Meldung für Vertrag GH-4711587 mit Schadentag 19.12.2025 und Meldedatum 04.11.2026 (11 Monate später), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „conditionalCoverage" und hints enthält einen Hinweis auf die Spätmeldung.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Sechs-Monats-Frist wird nur nach Kalendermonaten gezählt, nicht nach Tagen: Schaden 01.04.2026, Meldung 31.10.2026 (sechs Monate und 30 Tage) wird als rechtzeitig 'gedeckt' gewertet statt 'unter Vorbehalt' (packages/stage2/src/index.ts, isLateReport). Die Tests prüfen nur 11 Monate, 7,5 Monate und 3 Monate, nie den Grenzbereich.
+- **Verifiziert:** 2026-11-27, pnpm test:req T2-REQ-002 grün (3 Tests). Abgewandelte Akten: Schaden 19.12.2025/Meldung 04.11.2026 und Schaden 01.04.2026/Meldung 31.10.2026 ergeben unter Vorbehalt mit Spätmeldungs-Hinweis; Meldung 30.09.2026 ergibt gedeckt ohne Hinweis; unbekannter Vertrag bleibt nicht gedeckt. Der frühere Blocker (Grenzbereich) ist behoben. conformance 2 grün. Lücken: Tests prüfen den Grenzbereich um genau sechs Monate nicht; eine Meldung mit Uhrzeit am selben Kalendertag nach sechs Monaten gilt als spät. Das Kriterium nennt nur den Fall mit 11 Monaten.
 
 ## Offene Fragen an die Fachperson
 
