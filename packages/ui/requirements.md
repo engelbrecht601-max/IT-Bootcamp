@@ -55,11 +55,12 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-002: 3 Tests grün. Mit abgewandelten Akten geprüft: Vorbehalt erscheint nur bei 'unter Vorbehalt' (bei 'gedeckt' verschwindet er), 'Abgelehnt!' erscheint bei Ablehnungsfall und bei nicht gedeckt, nicht bei Standardfällen. Werte kommen aus der Akte. Lücken: Tests prüfen nicht, dass der Hinweis bei Standardfällen fehlt, und der Ablehnungstest akzeptiert auch das Wort 'Ablehnung'; 'nicht gedeckt' in Stage 2 zeigt ebenfalls 'Abgelehnt!' (nicht ausdrücklich verlangt). pnpm conformance gilt für Stages, nicht für die Oberfläche.
 
-### T5-REQ-003: Ablehnungsgründe deutlich anzeigen
+### T5-REQ-003: Detailansicht für Ablehnungsfall mit Grund
 
-- **User Story:** Als Sachbearbeiter:in möchte ich bei einem abgelehnten Vorgang deutlich sehen, warum er abgelehnt wurde, damit ich den Fall schnell verstehe.
+- **User Story:** Als Sachbearbeiter:in möchte ich bei einem abgelehnten Vorgang alle wichtigen Infos und deutlich den Grund sehen, damit ich den Fall auf einen Blick verstehe.
 - **Akzeptanzkriterien:**
-  1. Gegeben ein Ablehnungsfall (SCH-2026-00103, Ablehnung mit Grund "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung..."), wenn die Detailansicht geöffnet wird, dann wird der Grund deutlich angezeigt.
+  1. Gegeben ein Ablehnungsfall (SCH-2026-00103, Hausverwaltung Kramer & Söhne GbR, Sachschaden, Stage 4 reguliert, Ablehnung), wenn die Detailansicht geöffnet wird, dann sieht man Schadennummer, Anspruchsteller, Schadenart und aktuelle Stage.
+  2. Gegeben derselbe Ablehnungsfall mit Grund "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung...", wenn die Detailansicht geöffnet wird, dann wird der Ablehnung-Grund deutlich und groß angezeigt.
 - **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
