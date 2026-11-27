@@ -451,3 +451,158 @@ test("[T4-REQ-004] Gegeben unter Vorbehalt mit anderer Bewertung und vorläufig,
     "claimId should be preserved"
   );
 });
+
+// T4-REQ-005: Doppelverarbeitung verhindern
+test("[T4-REQ-005] Gegeben Fall mit bestehendem stage4 Block, dann wird Fehler zurückgegeben und kein neuer Block erstellt", () => {
+  const claim = JSON.parse(JSON.stringify(standardfallFixture)) as Claim;
+
+  // Add an existing stage4 block to simulate already-processed case
+  const originalStage4 = {
+    settlementDecision: "Zahlung",
+    payoutAmount: 2090.0,
+    recipient: "Jonas Albers",
+    completedAt: "2026-11-07T09:00:00Z",
+  };
+  claim.stage4 = originalStage4;
+
+  // Record the original trace length and content
+  const originalTraceLength = claim.trace.length;
+  const originalLastTrace = JSON.stringify(claim.trace[claim.trace.length - 1]);
+
+  // Attempt to run should throw error
+  let errorThrown = false;
+  let errorMessage = "";
+  try {
+    run(claim);
+  } catch (error) {
+    errorThrown = true;
+    errorMessage = (error as Error).message;
+  }
+
+  // Verify error was thrown
+  assert(errorThrown, "Error should be thrown when stage4 block already exists");
+
+  // Verify error message contains "Doppelverarbeitung"
+  assert(
+    errorMessage.includes("Doppelverarbeitung"),
+    `Error message should contain 'Doppelverarbeitung', got: ${errorMessage}`
+  );
+
+  // Verify that stage4 block is NOT modified
+  assert.deepEqual(
+    claim.stage4,
+    originalStage4,
+    "stage4 block should not be modified"
+  );
+
+  // Verify that no new trace entry was added
+  assert.equal(
+    claim.trace.length,
+    originalTraceLength,
+    "No new trace entry should be added when error is thrown"
+  );
+
+  // Verify the last trace entry is still the original one
+  assert.equal(
+    JSON.stringify(claim.trace[claim.trace.length - 1]),
+    originalLastTrace,
+    "Last trace entry should remain unchanged"
+  );
+});
+
+// T4-REQ-005: Doppelverarbeitung verhindern mit modifizierter Akte
+test("[T4-REQ-005] Gegeben anderer Fall mit bestehendem stage4 Block und anderer Schadennummer, dann wird Fehler zurückgegeben", () => {
+  const claim = JSON.parse(JSON.stringify(standardfallFixture)) as Claim;
+
+  // Modify claim data
+  claim.claimId = "SCH-2026-00106";
+  if (claim.stage1?.claimant) {
+    claim.stage1.claimant.name = "Eva Muster";
+  }
+
+  // Add an existing stage4 block from previous processing
+  const originalStage4 = {
+    settlementDecision: "Zahlung",
+    payoutAmount: 1500.0,
+    recipient: "Eva Muster",
+    completedAt: "2026-11-06T14:30:00Z",
+  };
+  claim.stage4 = originalStage4;
+
+  // Record original trace state
+  const originalTraceLength = claim.trace.length;
+
+  // Attempt to run should throw error
+  let errorThrown = false;
+  try {
+    run(claim);
+  } catch (error) {
+    errorThrown = true;
+  }
+
+  // Verify error was thrown
+  assert(errorThrown, "Error should be thrown when stage4 block already exists, regardless of claim data");
+
+  // Verify that stage4 block is NOT modified
+  assert.deepEqual(
+    claim.stage4,
+    originalStage4,
+    "stage4 block should remain unchanged even with different claim data"
+  );
+
+  // Verify that no new trace entry was added
+  assert.equal(
+    claim.trace.length,
+    originalTraceLength,
+    "No new trace entry should be added, regardless of claim data"
+  );
+});
+
+// T4-REQ-005: Normale Verarbeitung ohne bestehendes stage4 Block
+test("[T4-REQ-005] Gegeben Fall ohne stage4 Block, dann wird normal ein stage4 Block erstellt", () => {
+  const claim = JSON.parse(JSON.stringify(standardfallFixture)) as Claim;
+
+  // Ensure stage4 doesn't exist initially
+  assert(!claim.stage4, "claim should not have stage4 block initially");
+
+  // Record the trace length before processing
+  const traceBeforeLength = claim.trace.length;
+
+  const result = run(claim);
+
+  // Verify that stage4 block was created
+  assert(result.stage4, "stage4 block should be created");
+
+  // Verify the settlement decision is correct
+  assert.equal(
+    result.stage4.settlementDecision,
+    "Zahlung",
+    "settlementDecision should be 'Zahlung'"
+  );
+
+  // Verify payoutAmount is set
+  assert.equal(
+    result.stage4.payoutAmount,
+    2090.0,
+    "payoutAmount should be set correctly"
+  );
+
+  // Verify recipient is set
+  assert.equal(
+    result.stage4.recipient,
+    "Jonas Albers",
+    "recipient should be set from stage1"
+  );
+
+  // Verify that exactly one new trace entry was added
+  assert.equal(
+    result.trace.length,
+    traceBeforeLength + 1,
+    "Exactly one new trace entry should be added"
+  );
+
+  // Verify the new trace entry is from stage 4
+  const newTraceEntry = result.trace[result.trace.length - 1];
+  assert.equal(newTraceEntry.stage, 4, "New trace entry should be from stage 4");
+  assert.equal(newTraceEntry.action, "reguliert", "New trace entry action should be 'reguliert'");
+});
