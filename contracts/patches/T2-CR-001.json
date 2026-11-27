@@ -1,0 +1,26 @@
+{
+  "id": "T2-CR-001",
+  "task": 2,
+  "requirementId": "T2-REQ-000",
+  "rationale": "Die Haftungsquote ist fachlich Teil der Deckungsprüfung und wird in der Schadenbewertung angewendet.",
+  "fragment": {
+    "properties": {
+      "stage2": {
+        "properties": {
+          "liabilityQuota": {
+            "description": "Haftungsquote: Anteil, in dem die versicherte Person für den Schaden haftet, als Dezimalzahl von 0 bis 1 (z. B. 1 für 100 %, 0.75 für 75 %).",
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    }
+  },
+  "wish": "W1",
+  "requestedAt": "2026-11-27T12:36:52.305Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T12:36:52.305Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
