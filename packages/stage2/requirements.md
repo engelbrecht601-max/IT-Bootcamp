@@ -41,7 +41,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Vertragsdaten (Laufzeit, Selbstbehalt) stehen fest im Code statt im Vertragsbestand; bei unbekanntem Vertrag wird trotzdem 250 EUR Selbstbehalt ausgegeben, und ein Schaden am eigenen Auto des Versicherungsnehmers wird als Drittschaden gedeckt (Beleg: packages/stage2/src/index.ts Zeilen 5-10, 25-29; abgewandelte Eingabe lieferte deductible 250 bzw. gedeckt)
+- **Verifiziert:** nein, 2026-11-27: Ob ein Drittschaden vorliegt, wird nur über Stichwörter wie Auto oder Nachbar erraten: Ein Schaden am eigenen Auto des Versicherungsnehmers (Beschreibung nennt ausdrücklich Eigenschaden) wird als gedeckt mit der Begründung Drittschaden ausgegeben, während ein Schaden am Gartentor des Nachbarhauses oder in der Mieterwohnung fälschlich als kein Drittschaden abgelehnt wird (packages/stage2/src/index.ts Zeilen 31-35; Abwandlung per run() belegt)
 
 ## Offene Fragen an die Fachperson
 
