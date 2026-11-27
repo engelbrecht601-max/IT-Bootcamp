@@ -74,7 +74,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Markierung für verspätete Meldungen wird zwar richtig berechnet (Tests grün, Gegenprobe mit anderen Daten stimmt), ist aber im gemeinsamen Datenvertrag nicht eingetragen: pnpm conformance 1 scheitert bei allen drei Musterakten mit 'stage1 must NOT have additional properties'. Das Feld isOverdue fehlt (pnpm contracts:add), sodass die Deckungsprüfung die Akte nicht annehmen würde. Zusätzlich behauptet ein Test fälschlich, Juli habe keinen 31. (Fristende 31.01.+6 Monate ist der 31.07.).
+- **Verifiziert:** nein, 2026-11-27: Das Feld für verspätete Meldungen (isOverdue) fehlt im gemeinsamen Datenvertrag: pnpm conformance 1 scheitert bei allen drei Musterakten mit 'stage1 must NOT have additional properties'; zudem behauptet ein Test fälschlich, Juli habe keinen 31. (Fristende ist der 31.07.)
 
 > Auslegungsentscheidung:
 > - Sechs-Monats-Frist: Genau sechs Monate nach dem Schadentag. Wenn der Schadentag der 31. eines Monats ist und es sechs Monate später keinen 31. gibt, gilt der Monatsletzte (z.B. 31.08. → 28.02.). Die Berechnung erfolgt immer nach deutscher Zeit (Europe/Berlin), nicht nach UTC. Ist die Meldung älter als diese Frist, wird `isOverdue` auf `true` gesetzt.
