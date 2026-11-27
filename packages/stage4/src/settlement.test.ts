@@ -36,6 +36,7 @@ test("[T4-REQ-001] Gegeben gedeckter Fall mit abgeschlossener Bewertung, dann wi
   assert.equal(lastTrace.action, "reguliert", "trace action should be 'reguliert'");
 
   // Verify the claimant name from stage1 (Jonas Albers) is accessible
+  assert(result.stage1, "stage1 should exist");
   assert.equal(
     result.stage1.claimant.name,
     "Jonas Albers",
@@ -43,6 +44,7 @@ test("[T4-REQ-001] Gegeben gedeckter Fall mit abgeschlossener Bewertung, dann wi
   );
 
   // Verify recipient is documented in stage4 result
+  assert(result.stage4, "stage4 should exist");
   assert.equal(
     result.stage4.recipient,
     "Jonas Albers",
@@ -62,6 +64,7 @@ test("[T4-REQ-001] Gegeben anderer bewerteter Betrag, dann wird dieser Betrag fr
   const result = run(claim);
 
   // Verify payoutAmount matches the modified assessed amount
+  assert(result.stage4, "stage4 should exist");
   assert.equal(
     result.stage4.payoutAmount,
     5500.0,

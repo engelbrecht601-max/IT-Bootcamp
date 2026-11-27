@@ -11,24 +11,24 @@ export type { Claim } from "./claim.js";
  */
 export function run(claim: Claim): Claim {
   // T4-REQ-001: Freigabe eines Falles bis 10.000€
-  const stage2 = claim.stage2 as Record<string, unknown>;
-  const stage3 = claim.stage3 as Record<string, unknown>;
+  const stage2 = claim.stage2;
+  const stage3 = claim.stage3;
 
-  const coverageDecision = stage2?.coverageDecision as string;
-  const isProvisional = stage3?.provisional as boolean;
-  const assessedAmount = stage3?.assessedAmount as number;
+  const coverageDecision = stage2?.coverageDecision;
+  const isProvisional = stage3?.provisional;
+  const assessedAmount = stage3?.assessedAmount;
 
   // Check conditions for settlement approval
   const isGedeckt = coverageDecision === "gedeckt";
   const isAssessmentComplete = !isProvisional;
   const hasAmount = assessedAmount && assessedAmount > 0;
   const withinLimit = assessedAmount <= 10000;
-  const hasRecipient = !!(claim.stage1 as Record<string, unknown>)?.claimant?.name;
+  const hasRecipient = !!claim.stage1?.claimant?.name;
 
   if (isGedeckt && isAssessmentComplete && hasAmount && withinLimit && hasRecipient) {
     // Approve settlement
     const now = new Date().toISOString();
-    const recipient = (claim.stage1 as Record<string, unknown>)?.claimant?.name || "Anspruchsteller";
+    const recipient = claim.stage1?.claimant?.name || "Anspruchsteller";
 
     claim.stage4 = {
       settlementDecision: "Zahlung",
@@ -42,7 +42,7 @@ export function run(claim: Claim): Claim {
       stage: 4,
       at: now,
       action: "reguliert",
-      note: `Zahlung freigegeben für ${(claim.stage1 as Record<string, unknown>)?.claimant?.name || "Anspruchsteller"}.`,
+      note: `Zahlung freigegeben für ${claim.stage1?.claimant?.name || "Anspruchsteller"}.`,
     });
 
     // Update current stage
