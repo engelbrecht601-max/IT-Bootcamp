@@ -91,7 +91,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Bearbeiternamen sind fest im Programm je Stufe hinterlegt (packages/ui/src/index.ts, Liste handlers) und kommen nicht aus der Akte; eine Akte mit anderem Bearbeiter zeigt weiterhin Dr. Thomas Weber. Die Tests prüfen nur die Musterakten bzw. ändern nur die Schadennummer und würden das nicht bemerken.
+- **Verifiziert:** nein, 2026-11-27: Die Bearbeiternamen stehen nur in den Musterakten, weil die Oberfläche diese gemeinsamen Dateien (fixtures/) selbst verändert hat. In den Original-Musterakten und im Contract gibt es kein Feld für den Bearbeiter, und die geänderten Akten verletzen den Contract (pnpm conformance meldet 'must NOT have additional properties'). Mit den echten Musterakten zeigt die Statuszeile keinen Bearbeiter, das Kriterium ist also nicht erfüllt.
 
 ## Offene Fragen an die Fachperson
 
