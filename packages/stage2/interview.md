@@ -13,3 +13,11 @@ Der Selbstbehalt ist bei allen Verträgen gleich: 250 € je Schadenfall, auch w
 **Fachperson:** Der Selbstbehalt hängt am Vertrag und nicht am Ergebnis meiner Prüfung. Er beträgt 250 € je Schadenfall, egal wie ich entscheide. Ich gebe ihn deshalb immer mit, auch bei „nicht gedeckt". Was ich daraus mache, entscheide ich erst am Ende der Prüfung. Abziehen tun ihn andere.
 
 Zu Ihrer zweiten Frage: Ja, Sie sollen mich fragen, und ich zähle nicht von mir aus alles auf. Ich prüfe, ob für einen gemeldeten Schaden überhaupt Versicherungsschutz besteht. Fangen Sie am besten damit an, was bei mir ankommt und woran ich das festmache. Welchen Teil meiner Arbeit möchten Sie genauer verstehen?
+
+**Gruppe:** Ich möchte genauer wissen, was bei dir ankommt und woran du festmachst, ob Versicherungsschutz besteht?
+
+**Fachperson:** Bei mir landet die aufgenommene Schadenmeldung. Darin stehen für mich vor allem die Vertragsnummer, der Schadentag, der Tag der Meldung, wer den Anspruch stellt und der Hergang.
+
+Ich prüfe zuerst, ob für den Schaden Versicherungsschutz besteht. Dann prüfe ich, ob es überhaupt ein Schaden ist, den diese Versicherung abdeckt. Am Ende steht eine Entscheidung, und jede Ablehnung muss ich begründen.
+
+Wollt ihr eher wissen, was ich zum Vertrag prüfe, oder was ich aus dem Hergang herauslese?
