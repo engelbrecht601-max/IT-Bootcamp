@@ -1,0 +1,23 @@
+{
+  "id": "T1-CR-001",
+  "task": 1,
+  "requirementId": "T1-REQ-001",
+  "rationale": "Signals when incident damage type is not yet classified.",
+  "fragment": {
+    "properties": {
+      "stage1": {
+        "properties": {
+          "requiresClassification": {
+            "type": "boolean",
+            "description": "Flag indicating that damage classification is required"
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T11:30:17.675Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T11:30:17.675Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
