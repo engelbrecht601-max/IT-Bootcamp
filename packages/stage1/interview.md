@@ -23,3 +23,13 @@ Was genau wollt ihr wissen? Interessiert euch, was ich bei der Meldung prüfe, o
 - die Art des Schadens
 
 Fehlt eine davon, frage ich nach, und die Meldung gilt als unvollständig. Dazu nehme ich noch weitere Angaben auf. Welche das sind, hängt vom Fall ab. Bei einem Sachschaden brauche ich zum Beispiel andere Informationen als bei einem Personenschaden. Welchen Fall wollt ihr durchspielen?
+
+---
+
+**Gruppe:** welche arten von Versicherungen bieten wir an? Wo können Schade auftreten, die wir zu ersetzten haben
+
+**Fachperson:** Wir sind eine Gebäudehaftpflicht-Versicherung, mehr biete ich hier nicht an. Andere Sparten kenne ich aus meiner Arbeit nicht, dafür bin ich die falsche Ansprechpartnerin.
+
+Gemeint sind Schäden, für die der Versicherungsnehmer als Gebäudeeigentümer haftet, zum Beispiel wenn jemand auf dem Gehweg vor dem Haus ausrutscht oder etwas vom Gebäude fällt. Bei mir kommen sie in drei Arten an: Personenschaden, Sachschaden und Vermögensschaden.
+
+Welche davon wollt ihr euch genauer ansehen?
