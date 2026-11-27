@@ -63,7 +63,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   2. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-28 (Rohrbruch in der Einliegerwohnung: Wasserschaden an Parkett und Küche), ohne Angabe, wer die Wohnung nutzt, wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", und hints enthält „Eigentumsschaden am Gebäude des Versicherungsnehmers".
   3. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-28 (Wasserschaden in der Nachbarwohnung, gemeldet durch den dortigen Eigentümer oder die Hausverwaltung), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „gedeckt", und hints enthält „kein Eigentumsschaden".
   4. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-15 (Leitungsschaden im Erdgeschoss. Wasser hat die Einbauküche des Eigentümers beschädigt.), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", und hints enthält „Eigentumsschaden am Gebäude des Versicherungsnehmers".
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die Entscheidung hängt an Stichwörtern im Meldetext: Ein Wasserschaden in der Nachbarwohnung wird fälschlich als Eigentumsschaden abgelehnt, sobald zusätzlich das Wort Eigentümer oder Einliegerwohnung vorkommt (z. B. 'Wohnung nebenan, der Eigentümer dort meldet Wasserschaden' ergibt nicht gedeckt, Kriterium 3 verlangt gedeckt); die Tests treffen nur das Wort Nachbarwohnung. Ein Rohrbruch ohne jedes Stichwort gilt zudem als gedeckt.

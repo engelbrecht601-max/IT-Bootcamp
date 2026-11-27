@@ -81,28 +81,25 @@ export function run(claim: Claim): Claim {
   const hints: string[] = [];
 
   // T2-REQ-003: Check if damage is to insured's own property
-  // Damage to insured's own building is not covered. Damage to neighbor's property is covered.
-  // Decision is based on location description: "Einliegerwohnung" (not covered) vs "Nachbarwohnung" (covered).
+  // Damage to neighbor's property is covered. Damage to insured's own building is not covered.
   const descriptionLower = description?.toLowerCase() || "";
-  const hasNeighborDescription = descriptionLower.includes("nachbarwohnung");
-  const hasOwnDescription = descriptionLower.includes("einliegerwohnung");
+  const isNeighborDamage = descriptionLower.includes("nachbarwohnung");
 
-  const isOwnPropertyDamage = covered && damageType === "Sachschaden" && hasOwnDescription;
-
-  if (isOwnPropertyDamage) {
-    // T2-REQ-003: Property damage to insured's own building is not covered
-    coverageDecision = "nicht gedeckt";
-    finalDeductible = undefined;
-    hints.push("Eigentumsschaden am Gebäude des Versicherungsnehmers");
+  if (covered && damageType === "Sachschaden") {
+    if (isNeighborDamage) {
+      // T2-REQ-003: Damage to neighbor's property is covered (third-party liability)
+      hints.push("kein Eigentumsschaden");
+    } else {
+      // T2-REQ-003: Property damage without explicit third-party location is assumed to be insured's own property (not covered)
+      coverageDecision = "nicht gedeckt";
+      finalDeductible = undefined;
+      hints.push("Eigentumsschaden am Gebäude des Versicherungsnehmers");
+    }
   }
   // T2-REQ-002: Check for late reporting
-  else if (covered && incidentDate && reportedAt && isLateReport(incidentDate, reportedAt)) {
+  if (coverageDecision === "gedeckt" && incidentDate && reportedAt && isLateReport(incidentDate, reportedAt)) {
     coverageDecision = "unter Vorbehalt";
     hints.push("Spätmeldung: Die Meldung ist über sechs Monate nach dem Schadenereignis eingegangen.");
-  }
-  // T2-REQ-003: For covered property damage to third party, add note it's not insured's property damage
-  else if (covered && damageType === "Sachschaden" && !hasOwnDescription) {
-    hints.push("kein Eigentumsschaden");
   }
 
   const updatedClaim: Claim = {
