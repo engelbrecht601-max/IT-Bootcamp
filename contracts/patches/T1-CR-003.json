@@ -1,0 +1,40 @@
+{
+  "id": "T1-CR-003",
+  "task": 1,
+  "requirementId": "T1-REQ-002",
+  "rationale": "Erfassung beschädigter Gegenstände neben Verletzungen bei Personenschäden",
+  "fragment": {
+    "properties": {
+      "stage1": {
+        "properties": {
+          "damagedItems": {
+            "description": "Beschädigte Gegenstände (z.B. Handy, Kleidung) neben Verletzungen",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "item": {
+                  "type": "string",
+                  "description": "Was wurde beschädigt"
+                },
+                "age": {
+                  "type": "string",
+                  "description": "Alter oder Baujahr"
+                }
+              },
+              "required": [
+                "item"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T13:01:16.236Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T13:01:16.236Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
