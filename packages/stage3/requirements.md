@@ -55,6 +55,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 > **Auslegungsentscheidung:** Die Schadenbewertung bestimmt Schmerzensgeld und Haftungsquote selbst; die Deckungsprüfung liefert keine fertigen Beträge. Schmerzensgeld kommt aus der Verletzung (`stage1.injury`) nach der Tabelle der Fachperson: gebrochener Arm oder Handgelenk 3.000 €, Prellung 500 €. Die Haftungsquote kommt aus den Hinweisen der Deckungsprüfung (`stage2.hints`): Ist der Winterdienst an Mieter übertragen, trägt der Versicherungsnehmer nur 50 %. Ohne diesen Hinweis gilt 100 % (Annahme, von der Fachperson noch nicht bestätigt). Verdienstausfall nur mit Nachweis, sonst 0 €. Rechnung: Schmerzensgeld × Haftungsquote − Selbstbehalt.
 
+### T3-REQ-003: Bewertung bei nicht gedecktem Schaden
+
+- **User Story:** Als Sachbearbeiter:in möchte ich Schäden, die nicht gedeckt sind, mit 0 € bewerten und dokumentieren, damit die Regulierung nachvollziehen kann, warum keine Zahlung erfolgt.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Schaden mit Deckungsentscheidung „nicht gedeckt" und Forderung 8.900 €, wenn die Bewertung durchgeführt wird, dann wird der Versicherungsanteil mit 0 € berechnet und die Berechnung „Forderung 8.900,00 € − nicht gedeckt, anerkannt 0,00 €" aufgezeichnet.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
