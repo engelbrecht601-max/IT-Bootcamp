@@ -153,6 +153,14 @@ export function run(claim: Claim): Claim {
     return undefined;
   };
 
+  // T1-REQ-004: Rückweg erfassen
+  const checkNoContact = (): string | undefined => {
+    if (!isValidValue(answers.claimantContact)) {
+      return "Rückruf nicht möglich";
+    }
+    return undefined;
+  };
+
   // T1-REQ-002: Verspätete Meldung markieren
   const calculateIsOverdue = (incidentDateStr: string, receivedAtUTC: string): boolean => {
     // Parse incident date (ISO format: YYYY-MM-DD)
@@ -214,6 +222,16 @@ export function run(claim: Claim): Claim {
 
   // T1-REQ-003: Prüfe auf möglichen Eigenschaden
   const propertyManagerNote = checkPropertyManagerClaim(normalizedPolicyNumber, answers.claimantName);
+  // T1-REQ-004: Prüfe auf fehlenden Rückweg
+  const noContactNote = checkNoContact();
+
+  // Kombiniere Notes, falls beide vorhanden
+  let traceNote: string | undefined;
+  if (propertyManagerNote && noContactNote) {
+    traceNote = `${propertyManagerNote} ${noContactNote}`;
+  } else {
+    traceNote = propertyManagerNote || noContactNote;
+  }
 
   return {
     ...claim,
@@ -243,7 +261,7 @@ export function run(claim: Claim): Claim {
         stage: 1,
         at: now,
         action: "erfasst",
-        ...(propertyManagerNote && { note: propertyManagerNote }),
+        ...(traceNote && { note: traceNote }),
       },
     ],
     meta: {
