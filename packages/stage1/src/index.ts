@@ -76,17 +76,16 @@ function isLateReport(incidentDate: Date, reportedAt: Date): boolean {
   let monthDiff =
     (reportYear - incidentYear) * 12 + (reportMonth - incidentMonth);
 
-  // Adjust for the day of the month:
-  // If report day is AFTER incident day, it's beyond the full month boundary (e.g., 15th to 16th = one extra day)
-  // If report day is BEFORE incident day, it hasn't reached the full month yet
-  if (reportDay > incidentDay) {
-    monthDiff += 1;
-  } else if (reportDay < incidentDay) {
-    monthDiff -= 1;
+  // "Mehr als sechs Monate" means: passed the same calendar day in the sixth month
+  // E.g., incident on 15.03, report on 15.09 = exactly 6 months (on time)
+  // E.g., incident on 15.03, report on 16.09 = more than 6 months (late)
+  if (monthDiff > 6) {
+    return true;
   }
-
-  // "Mehr als sechs Monate" = > 6 months
-  return monthDiff > 6;
+  if (monthDiff === 6 && reportDay > incidentDay) {
+    return true;
+  }
+  return false;
 }
 
 function isPossibleOwnDamage(
