@@ -53,7 +53,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Bei Schadentag 31.08.2026 und Meldung am 03.03.2027 wird die Meldung als rechtzeitig (gedeckt) gewertet, obwohl die sechs Monate am 28.02.2027 enden (Monatsende-Überlauf in isLateReport); zudem erscheint der Winterdienst-Hinweis mit fest eingetragenem Text schon beim bloßen Wort 'Mietvertrag' in der Beschreibung.
+- **Verifiziert:** nein, 2026-11-27: Der Winterdienst-Hinweis erscheint schon, wenn nur das Wort 'Mietvertrag' in der Beschreibung steht (z. B. Sturz im Treppenhaus, siehe Mietvertrag), und fehlt, wenn der Winterdienst anders formuliert ist (Gehweg vereist, Winterdienst bei Mietern); der Code prüft den Winterdienst nicht (packages/stage2/src/index.ts, Regex /Mietvertrag/). Der Fehler mit dem Monatsende ist behoben.
 
 ### T2-REQ-003: Eigenschaden ablehnen
 
