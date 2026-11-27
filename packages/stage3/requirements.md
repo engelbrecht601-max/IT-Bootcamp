@@ -60,7 +60,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts
-- **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-002: 8 Tests grün. Abgewandelte Eingaben per run(): 1000 €/ohne Quote/SB 100 -> 400 € (50 % Standard wie verlangt); 800 €/25 %/SB 100 -> 100 €; 2000 €/25 %/SB 500 -> 0 € (nie unter 0); Rechentext und Betrag folgen der Eingabe, genau ein Trace-Eintrag. Lücken: Tests prüfen den Rechentext nur auf enthaltene Zahlen, nicht auf den exakten Wortlaut. pnpm conformance 3 fällt beim Grenzfall 2-3 durch, weil dort kein Schmerzensgeld-Betrag in der Akte steht (unbekannte Forderungshöhe), das regelt keine Anforderung außer einer späteren.
+- **Verifiziert:** nein, 2026-11-27: Bei Schmerzensgeld ohne Haftungsquote rechnet das Programm bei Deckung 'unter Vorbehalt' mit einer selbst erfundenen 50 %-Quote (1000 € ohne Quote, SB 100 ergibt 400 € statt 900 €); das Kriterium verlangt ohne Quote immer 100 %. Die 50 % stehen fest im Code (index.ts, Zeile mit liabilityQuota ?? ...) und keine Eingabe oder Anforderung begründet sie; die Tests decken diesen Fall nicht ab.
 
 > **Auslegungsentscheidung:** Wenn Stage 2 die Haftungsquote nicht explizit setzt, aber `coverageDecision` ist `"unter Vorbehalt"`, wird 50 % als Standardquote angewendet (konservative Schätzung für bedingte Deckung). Bei `coverageDecision: "gedeckt"` oder `"nicht gedeckt"` wird 100 % verwendet. Der Grenzfall hat kein Schmerzensgeld, daher keine Bewertung – das regelt eine spätere Anforderung.
 
