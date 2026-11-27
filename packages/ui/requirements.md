@@ -120,9 +120,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben alle Vorgänge aus den Musterakten. Wenn ich die Startseite öffne, dann sehe ich eine Kartenansicht mit einer Karte pro Vorgang. Jede Karte zeigt Schadennummer (z.B. SCH-2026-00101), Anspruchsteller (z.B. Jonas Albers), Schadenart (z.B. Sachschaden) und Stage (z.B. „Stage 2: Deckungsprüfung").
   2. Gegeben ein abgelehnter Vorgang SCH-2026-00103. Wenn ich die Startseite öffne, dann ist die Karte rot hinterlegt und zeigt nicht nur ein Symbol, sondern auch deutlich Text, dass dieser Vorgang abgelehnt wurde (z.B. „Abgelehnt").
   3. Gegeben ein Vorgang SCH-2026-00101 in der Kartenansicht. Wenn ich auf die Karte klicke, dann öffnet sich ein Modal mit den vollständigen Details: Vorgangsnummer, Schaden- und Meldedatum, Bearbeitungsverlauf mit Stage, Datum, Uhrzeit, Aktion und Notiz.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
