@@ -33,7 +33,19 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 ## Anforderungen
 
-<!-- Hier die Anforderungen nach der Vorlage eintragen. -->
+### T1-REQ-001: Meldung mit erforderlichen Daten verarbeiten und prüfen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich eine Meldung mit den fünf erforderlichen Daten verarbeiten, prüfen und speichern, damit die Deckungsprüfung die Akte weiter bearbeiten kann.
+- **Akzeptanzkriterien:**
+  1. Gegeben eine vollständige Meldung mit gültiger Versicherungsscheinnummer (Format: GH-NNNNNNN), gültigem Schadentag (nicht in der Zukunft, nicht nach dem Meldungstag), Hergang, Anspruchsteller und Schadenart; wenn ich sie verarbeite, dann wird die Akte gespeichert und ist bereit zur Übergabe an die Deckungsprüfung.
+  2. Gegeben eine Meldung mit genau sechs Monaten zwischen Schadentag und Meldungstag, wenn ich sie verarbeite, dann wird das nicht als Spätmeldung vermerkt.
+  3. Gegeben eine Meldung mit mehr als sechs Monaten zwischen Schadentag und Meldungstag (z. B. sechs Monate und einen Tag), wenn ich sie verarbeite, dann wird das als Spätmeldung vermerkt.
+  4. Gegeben eine Meldung von Versicherungsnehmer oder Hausverwaltung selbst, wenn ich sie verarbeite, dann wird das als möglicher Eigenschaden vermerkt.
+  5. Gegeben eine Meldung mit ungültiger Versicherungsscheinnummer oder ungültigem Schadentag, wenn ich sie verarbeite, dann wird sie nicht angelegt.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 27.11.2026
+- **Umgesetzt in:** packages/stage1/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T1-REQ-001: 10 Tests grün. Tests decken jetzt auch die Grenze ab (genau 6 Monate = keine Spätmeldung, 6 Monate + 1 Tag = Spätmeldung). Mit abgewandelten Eingaben geprüft: 14.9./15.9./16.9., Jahreswechsel, deutsches Datum, ungültiges/fehlendes Datum, ungültige Scheinnummer, Versicherungsnehmer und Hausverwaltung als Melder (nur beim passenden Vertrag Eigenschaden), Personenschaden. Alle Ergebnisse folgen der Eingabe, nichts fest eingetragen. pnpm conformance 1 grün. Lücke: Monatsende-Fälle (z. B. 31.) und Zukunfts-Schadentag nur über Test mit morgigem Datum.
 
 ## Offene Fragen an die Fachperson
 
