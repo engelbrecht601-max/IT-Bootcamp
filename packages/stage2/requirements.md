@@ -33,7 +33,27 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 ## Anforderungen
 
-<!-- Hier die Anforderungen nach der Vorlage eintragen. -->
+### T2-REQ-001: Versicherungsschutz prüfen und bestätigen
+
+- **User Story:** Als Sachbearbeiter:in der Deckungsprüfung möchte ich überprüfen, ob der gemeldete Schaden unter den Versicherungsschutz fällt, damit ich die korrekte Entscheidung treffe.
+- **Akzeptanzkriterien:**
+  1. Gegeben ist die Meldung für Vertrag GH-4711023 mit Schadentag 2026-11-01 (Der Schaden: Dachziegel vom Mehrfamilienhaus auf Auto des Nachbarn), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „gedeckt" und der Selbstbehalt beträgt 250 €.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage2/src/index.ts
+- **Verifiziert:** 2026-11-27, Tests grün (2/2). Abgewandelte Akten: Vertrag GH-4700001 (abgelaufen) und unbekannte Nummer ergeben 'nicht gedeckt' ohne Selbstbehalt; GH-4711587 ergibt gedeckt mit 250 aus den Stammdaten; Entscheidung und Selbstbehalt kommen aus Stammdaten, nichts fest im Code. Conformance Stage 2 grün, genau ein Trace-Eintrag. Lücken: Schadentag wird nicht gegen Vertragsbeginn geprüft (laut Auslegung nur 'heute aktiv', nicht Teil dieser Anforderung); Test für abgelaufenen Vertrag prüft nur 'nicht gleich gedeckt'.
+
+> Ein Schaden ist nur gedeckt, wenn der Versicherungsvertrag heute noch aktiv ist (nicht nur zum Zeitpunkt des Schadens). Das heißt, ein abgelaufener Vertrag – auch wenn der Schaden während der Laufzeit gemeldet wurde – wird nicht mehr abgesichert.
+
+### T2-REQ-002: Spätmeldung über sechs Monate
+
+- **User Story:** Als Sachbearbeiter:in möchte ich überprüfen, ob die Meldung über sechs Monate nach dem Schadenereignis eingegangen ist, damit ich „unter Vorbehalt" entscheiden kann, statt vollständig zu decken.
+- **Akzeptanzkriterien:**
+  1. Gegeben ist die Meldung für Vertrag GH-4711587 mit Schadentag 19.12.2025 und Meldedatum 04.11.2026 (11 Monate später), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „conditionalCoverage" und hints enthält einen Hinweis auf die Spätmeldung.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage2/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T2-REQ-002 grün (3 Tests). Abgewandelte Akten: Schaden 19.12.2025/Meldung 04.11.2026 und Schaden 01.04.2026/Meldung 31.10.2026 ergeben unter Vorbehalt mit Spätmeldungs-Hinweis; Meldung 30.09.2026 ergibt gedeckt ohne Hinweis; unbekannter Vertrag bleibt nicht gedeckt. Der frühere Blocker (Grenzbereich) ist behoben. conformance 2 grün. Lücken: Tests prüfen den Grenzbereich um genau sechs Monate nicht; eine Meldung mit Uhrzeit am selben Kalendertag nach sechs Monaten gilt als spät. Das Kriterium nennt nur den Fall mit 11 Monaten.
 
 ## Offene Fragen an die Fachperson
 

@@ -18,6 +18,13 @@ export interface Report {
   answers: Record<string, string>;
 }
 
+export interface Stage3Data {
+  assessedAmount?: number;
+  calculation?: string;
+  completedAt?: string;
+  provisional?: boolean;
+}
+
 export interface Claim {
   claimId: string;
   meta: {
@@ -31,6 +38,6 @@ export interface Claim {
   report?: Report;
   stage1?: Record<string, unknown>;
   stage2?: Record<string, unknown>;
-  stage3?: Record<string, unknown>;
+  stage3?: Stage3Data & Record<string, unknown>;
   stage4?: Record<string, unknown>;
 }
