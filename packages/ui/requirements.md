@@ -60,10 +60,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich in der Detailansicht sofort erkennen, wenn ein Vorgang abgelehnt wurde, damit ich weiß, dass er nicht weiterbearbeitet wird.
 - **Akzeptanzkriterien:**
   1. Gegeben ein abgelehnter Vorgang SCH-2026-00103 mit dem Grund „Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung." Wenn ich die Detailansicht öffne, dann ist der Vorgangskopf rot hinterlegt und der Grund steht leserlich neben oder unter der Statuszeile.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, Tests grün (2/2). Abgewandelte Akten per run(): gedeckter Vorgang ohne Rot; abgelehnter mit anderem Grund zeigt roten Kasten mit genau diesem Grund aus der Akte; Grund kommt aus der Akte, nichts fest eingetragen. conformance 5 ohne Auffälligkeit. Lücken ohne Blocker: roter Kasten erscheint nur, wenn Schaden- oder Meldedatum vorhanden sind (sonst nur rote Listenzeile mit Grund); roter Bereich ist der Ablehnungskasten, nicht die Überschrift Details.
 
 ## Offene Fragen an die Fachperson
 
