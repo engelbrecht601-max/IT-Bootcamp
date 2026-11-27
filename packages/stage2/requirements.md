@@ -66,7 +66,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Prüfung entscheidet nur nach den Wörtern 'Nachbarwohnung'/'Nachbarn' in der Beschreibung: Ein Schaden in der selbst genutzten Einliegerwohnung, der zusätzlich 'Nachbarwohnung' erwähnt, wird fälschlich 'gedeckt'; ein Wasserschaden in der Mieterwohnung, gemeldet von der Hausverwaltung, fälschlich 'nicht gedeckt'. Wer meldet und wer die Wohnung nutzt, wird nicht geprüft (packages/stage2/src/index.ts).
+- **Verifiziert:** nein, 2026-11-27: Die Prüfung entscheidet nur nach Stichwörtern im Beschreibungstext: Kriterium 3 (Nachbarwohnung, gemeldet vom dortigen Eigentümer) ergibt fälschlich nicht gedeckt, weil das Wort Eigentümer als Eigenschaden gilt; Mieterwohnung gemeldet von der Hausverwaltung ergibt ebenfalls nicht gedeckt, und ein Wort wie Nachbarwohnung neben Einliegerwohnung wird nicht anders behandelt als nötig. Wer meldet und wer die Wohnung nutzt, wird nie geprüft.
 
 ## Offene Fragen an die Fachperson
 
