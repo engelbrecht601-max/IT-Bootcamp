@@ -51,7 +51,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Das Beispiel (3.000 € Schmerzensgeld, 50 % Haftung, 250 € Selbstbehalt = 1.250 €) funktioniert nur mit selbst erfundenen Feldern im Block der Deckungsprüfung (schmerzensgeldAmount, haftungsquotePercent), die weder im Contract noch in der echten Musterakte 2-3 Grenzfall stehen; mit dieser Akte entsteht kein Betrag (Conformance: assessedAmount fehlt), und die Haftungsquote wird nur als Bruchteil verstanden (Eingabe 50 ergibt 5000 %).
 
 ## Offene Fragen an die Fachperson
 
