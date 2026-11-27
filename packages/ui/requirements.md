@@ -41,7 +41,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Die Meldung 'Standardworkflow fortsetzbar' steht fest im Code und erscheint auch bei Akten mit Fehler, bei 'nicht gedeckt' und bei Stage 4 ('Stage 5'). Der Stage-Test (Muster 'Stage 2|2|Deckungsprüfung') würde auch bei falscher Anzeige grün bleiben.
 
 ## Offene Fragen an die Fachperson
 
