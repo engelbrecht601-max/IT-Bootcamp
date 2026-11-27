@@ -22,7 +22,7 @@ export function run(claim: Claim): Claim {
   const amount = (updated.stage3?.assessedAmount as number) ?? 0;
   const reasoning = (updated.stage2?.reasoning as string) || "";
 
-  // Check if assessment is provisional (incomplete) - must return to assessment
+  // T4-REQ-006: Check if assessment is provisional (incomplete) - must return to assessment
   if (isProvisional) {
     updated.error = {
       stage: 4,
