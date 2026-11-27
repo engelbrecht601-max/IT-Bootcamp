@@ -262,7 +262,7 @@ test("[T5-REQ-009] Abgelehnter Vorgang hat roten Punkt-Indikator in Spalte, nich
 
   // Verify the damage type and stage
   assert.match(html, /Sachschaden/);
-  assert.match(html, /3|Stage 3/);
+  assert.match(html, /Stage 3/);
 
   // Find the row with this claim and verify it does NOT have red background
   const rowMatch = html.match(/<tr[^>]*>[\s\S]*?SCH-2026-00103[\s\S]*?<\/tr>/);
@@ -290,5 +290,135 @@ test("[T5-REQ-009] Abgelehnter Vorgang hat roten Punkt-Indikator in Spalte, nich
     html.match(/<[^>]*style="[^"]*color:\s*red[^"]*"[^>]*>[\s\S]*?(?:●|•)<\//) ||
     html.match(/<td[^>]*style="[^"]*color:\s*red/),
     "Last column or cell must contain a red dot indicator for rejected claim"
+  );
+});
+
+test("[T5-REQ-009] Tabelle mit mehreren Vorgängen zeigt alle Zeilen", async () => {
+  // T5-REQ-009 Criterion 1: Given all cases from sample records.
+  // When I open the start page, then I see a table overview with one row per claim.
+  // This test verifies that an array of multiple claims renders all rows.
+  const standardCase: Claim = {
+    ...standardCaseFixture,
+    claimId: "SCH-2026-00101",
+  };
+
+  const secondCase: Claim = {
+    ...standardCaseFixture,
+    claimId: "SCH-2026-00102",
+    meta: {
+      ...standardCaseFixture.meta,
+      currentStage: 1,
+    },
+    stage1: {
+      ...standardCaseFixture.stage1!,
+      claimant: {
+        name: "Maria Rossi",
+        contact: "maria.rossi@example.org",
+      },
+    },
+  };
+
+  const html = run([standardCase, secondCase]);
+
+  // Verify that the table contains both claim IDs
+  assert.match(html, /SCH-2026-00101/);
+  assert.match(html, /SCH-2026-00102/);
+
+  // Verify that both claimants are shown
+  assert.match(html, /Jonas Albers/);
+  assert.match(html, /Maria Rossi/);
+
+  // Count table rows - should have 2 rows for 2 claims
+  const tableRowMatches = html.match(/<tr/g);
+  assert(tableRowMatches && tableRowMatches.length >= 2, "Table must have at least 2 rows for 2 claims");
+});
+
+test("[T5-REQ-009] Rote Punkte erscheinen nur bei abgelehnten Vorgängen, nicht bei normalen", async () => {
+  // Additional test to ensure red dots appear only for rejected claims.
+  // This addresses the gap mentioned in requirements.md about red dots only appearing
+  // for rejected cases.
+  const normalCase: Claim = {
+    ...standardCaseFixture,
+    claimId: "SCH-2026-00101",
+  };
+
+  const rejectedCase: Claim = {
+    claimId: "SCH-2026-00103",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-05T09:47:00Z",
+      currentStage: 3,
+      testCase: "Ablehnungskandidat",
+    },
+    trace: [
+      {
+        stage: 2,
+        at: "2026-11-05T14:45:00Z",
+        action: "geprüft",
+        note: "Keine Deckung: Eigenschaden.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-05T09:47:00Z",
+      channel: "Telefon",
+      answers: {
+        policyNumber: "GH-4712390",
+        incidentDate: "28.10.2026",
+        description: "Rohrbruch",
+        claimantName: "Hausverwaltung Kramer & Söhne GbR",
+        claimantContact: "info@kramer-soehne.example.org",
+        claimedAmount: "8.900 €",
+        costEstimate: "8.900 €",
+        damagedItem: "Parkett",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-05T10:02:00Z",
+      policyNumber: "GH-4712390",
+      incidentDate: "2026-10-28",
+      reportedAt: "2026-11-05T09:47:00Z",
+      damageType: "Sachschaden",
+      description: "Rohrbruch",
+      claimant: {
+        name: "Hausverwaltung Kramer & Söhne GbR",
+        contact: "info@kramer-soehne.example.org",
+      },
+      claimedAmount: 8900.0,
+      costEstimate: 8900.0,
+      damagedItem: {
+        kind: "Einrichtungsgegenstand",
+        ageYears: 7,
+        label: "Parkett",
+      },
+    },
+    stage2: {
+      completedAt: "2026-11-05T14:45:00Z",
+      coverageDecision: "nicht gedeckt",
+      reasoning: "Eigenschaden.",
+      deductible: 250.0,
+    },
+  };
+
+  const html = run([normalCase, rejectedCase]);
+
+  // Find rows for both claims
+  const normalRow = html.match(/<tr[^>]*>[\s\S]*?SCH-2026-00101[\s\S]*?<\/tr>/);
+  const rejectedRow = html.match(/<tr[^>]*>[\s\S]*?SCH-2026-00103[\s\S]*?<\/tr>/);
+
+  assert(normalRow, "Normal case row must exist");
+  assert(rejectedRow, "Rejected case row must exist");
+
+  // The normal case row should NOT have a red dot
+  const normalRowContent = normalRow[0];
+  // Count red dots - there should be none before the rejected case row
+  const normalDots = (normalRowContent.match(/●/g) || []).length;
+  assert.equal(normalDots, 0, "Normal case row must not have a red dot");
+
+  // The rejected case row MUST have a red dot
+  const rejectedRowContent = rejectedRow[0];
+  assert(
+    rejectedRowContent.includes("●") ||
+    rejectedRowContent.match(/color:\s*red.*●/i),
+    "Rejected case row must have a red dot in the last column"
   );
 });
