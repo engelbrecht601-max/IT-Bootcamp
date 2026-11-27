@@ -70,17 +70,19 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 > Die Begründung im Ablehnungsschreiben muss für den Kunden verständlich formuliert sein, nicht in Juristendeutsch.
 
-### T4-REQ-004: Sachbearbeiter:in zuweisen
+### T4-REQ-004: Sachbearbeiter:in beibehalten
 
-- **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich den Namen des zuständigen Sachbearbeiters dokumentieren, damit nachverfolgbar ist, wer den Fall bearbeitet hat.
+- **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich die Zuweisung eines Sachbearbeiters, die die Oberfläche vorgenommen hat, erhalten, damit nachverfolgbar bleibt, wer den Fall bearbeitet.
 - **Akzeptanzkriterien:**
-  1. Gegeben ein Schaden mit Deckungsentscheidung „gedeckt", abgeschlossener Bewertung, bewerteter Betrag 2.090 € wie SCH-2026-00101 und der Sachbearbeiter wurde vom UI auf „Maria Schmidt" zugewiesen, wenn die Regulierung diesen Fall bearbeitet, dann wird der Akte ein stage4-Block mit assignedTo „Maria Schmidt" hinzugefügt.
-  2. Gegeben ein Schaden wie SCH-2026-00101 und noch keine Zuweisung durch das UI (assignedTo ist leer), wenn die Regulierung diesen Fall bearbeitet, dann bleibt assignedTo im stage4-Block leer.
-  3. Gegeben ein Schaden mit Deckungsentscheidung „nicht gedeckt", Sachbearbeiter „Klaus Meyer" zugewiesen, wie SCH-2026-00103, wenn die Regulierung diesen Fall bearbeitet und ablehnt, dann wird die Zuweisung assignedTo „Klaus Meyer" im stage4-Block gespeichert.
-- **Status:** umgesetzt
+  1. Gegeben ein Schaden mit stage4.assignedTo „Maria Schmidt" (von der Oberfläche vorgesetzt), Deckungsentscheidung „gedeckt", abgeschlossener Bewertung, bewerteter Betrag 2.090 € wie SCH-2026-00101, wenn die Regulierung diesen Fall bearbeitet, dann bleibt assignedTo im stage4-Block „Maria Schmidt" erhalten und wird nicht überschrieben.
+  2. Gegeben ein Schaden ohne stage4.assignedTo (nicht von der Oberfläche zugewiesen), wie SCH-2026-00101, wenn die Regulierung diesen Fall bearbeitet, dann bleibt assignedTo im stage4-Block leer.
+  3. Gegeben ein Schaden mit stage4.assignedTo „Klaus Meyer", Deckungsentscheidung „nicht gedeckt", wenn die Regulierung diesen Fall bearbeitet und ablehnt, dann wird assignedTo „Klaus Meyer" im stage4-Block beibehalten.
+- **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die Zuweisung wird nur aus einem Feld auf oberster Ebene der Akte gelesen (packages/stage4/src/index.ts, Zeilen mit updatedClaim.assignedTo), das im Contract nicht existiert (Wurzel hat additionalProperties false). Eine gültige Akte kann es nie enthalten; mit assignedTo in stage4/stage3/stage2 kommt im Ergebnis kein assignedTo an. Die Tests setzen das Feld nur per 'as any' und bleiben deshalb grün.
+
+> Die Oberfläche (Station 5) speichert den Namen direkt in `stage4.assignedTo`; die Regulierung liest von dort und behält den Wert bei.
 
 ## Offene Fragen an die Fachperson
 
