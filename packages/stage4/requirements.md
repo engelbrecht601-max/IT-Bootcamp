@@ -66,7 +66,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Das Feld für das Ablehnungsschreiben ist im gemeinsamen Datenformat noch nicht angelegt: die Konformitätsprüfung Stage 4 fällt bei der Ablehnungsakte weiter durch (stage4 must NOT have additional properties). Bitte mit pnpm contracts:add anlegen.
+- **Verifiziert:** nein, 2026-11-27: Das Feld für das Ablehnungsschreiben fehlt weiterhin im gemeinsamen Datenformat: Die Konformitätsprüfung Stage 4 fällt bei der Ablehnungsakte durch (stage4 must NOT have additional properties). Mit pnpm contracts:add anlegen.
 
 > Die Begründung im Ablehnungsschreiben muss für den Kunden verständlich formuliert sein, nicht in Juristendeutsch.
 
