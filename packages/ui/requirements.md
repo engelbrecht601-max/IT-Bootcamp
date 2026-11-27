@@ -86,6 +86,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-005: 2 Tests grün. Gegenprobe: Logo-Text und Logo-Klasse testweise entfernt, beide Tests rot, danach zurückgesetzt. Anderer Anspruchsteller und andere Schadennummer zeigen weiterhin das Logo (bewusst fest, nicht aktenabhängig). Lücken: Es gibt keine Bilddatei, das Logo ist ein fetter Schriftzug 'Pfefferminzia AG'; der Test akzeptiert auch irgendein Bild oder das Wort irgendwo im Text; geprüft wird nur der erzeugte Text, nicht ein Browser.
 
+### T5-REQ-006: Navigation zwischen abgelehnten Fällen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich zwischen abgelehnten Vorgängen navigieren können, damit ich alle Ablehnungen schnell durchsehen kann.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein abgelehnter Fall (SCH-2026-00103, Hausverwaltung Kramer & Söhne GbR, Stage 4, Ablehnung), wenn die Detailansicht angezeigt wird, dann sieht man einen Button "Nächster abgelehnter Fall" oder ähnlich.
+  2. Gegeben ich bin auf einem abgelehnten Fall und klicke den "Nächster abgelehnter Fall"-Button, wenn es noch weitere abgelehnte Fälle gibt, dann springe ich zum nächsten abgelehnten Fall und sehe dort ebenfalls den Ablehnungsgrund.
+  3. Gegeben ich bin auf dem letzten abgelehnten Fall, wenn ich die Ansicht öffne, dann ist der "Nächster"-Button deaktiviert oder nicht sichtbar.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
