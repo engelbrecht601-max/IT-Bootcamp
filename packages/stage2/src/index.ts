@@ -85,30 +85,35 @@ export function run(claim: Claim): Claim {
     const lowerDescription = (description || "").toLowerCase();
     const lowerClaimantName = (claimant?.name || "").toLowerCase();
 
+    // T2-REQ-003: Check for property manager indicators first (highest priority)
+    const propertyManagerIndicators = ["hausverwaltung"];
+    const isPropertyManagerClaim = propertyManagerIndicators.some((indicator) =>
+      lowerDescription.includes(indicator) || lowerClaimantName.includes(indicator)
+    );
+
     // T2-REQ-003: Check for rented apartment / tenant indicators (third-party liability)
     const tenantIndicators = ["mieterwohnung", "vermietet", "mieter", "mieterin"];
     const isTenantDamage = tenantIndicators.some((indicator) =>
-      lowerDescription.includes(indicator)
+      lowerDescription.includes(indicator) || lowerClaimantName.includes(indicator)
     );
 
-    // T2-REQ-003: Check for property manager / building damage indicators (insured's property)
-    const buildingIndicators = [
+    // T2-REQ-003: Check for insured's own property damage (without tenant indicators)
+    const ownPropertyDamageIndicators = [
       "einbauküche des eigentümers",
       "vom eigentümer selbst genutzte",
       "des eigentümers beschädigt",
       "vom versicherungsnehmer selbst genutzt",
-      "treppenhaus",
-      "hausverwaltung"
+      "des eigentümers im"
     ];
-    const isOwnPropertyDamage = buildingIndicators.some((indicator) =>
-      lowerDescription.includes(indicator) || lowerClaimantName.includes(indicator.split(" ").pop() || "")
+    const isOwnPropertyDamage = !isTenantDamage && ownPropertyDamageIndicators.some((indicator) =>
+      lowerDescription.includes(indicator)
     );
 
     // T2-REQ-003: Check for standalone "Einliegerwohnung" (insured's own dwelling)
     const hasEinliegerwohnung = lowerDescription.includes("einliegerwohnung");
     const isEinliegerwohnungOwned = hasEinliegerwohnung && !isTenantDamage;
 
-    if (isOwnPropertyDamage || isEinliegerwohnungOwned) {
+    if (isPropertyManagerClaim || isOwnPropertyDamage || isEinliegerwohnungOwned) {
       // T2-REQ-003: Property damage to insured's own property is not covered
       coverageDecision = "nicht gedeckt";
       finalDeductible = undefined;
