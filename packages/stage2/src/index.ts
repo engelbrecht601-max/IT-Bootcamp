@@ -108,24 +108,38 @@ export function run(claim: Claim): Claim {
   if (covered && isOwnDamage(claimant?.name, description, policyHolder, propertyManager)) {
     coverageDecision = "nicht gedeckt";
     finalDeductible = deductible;
-    reasoning = "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Einliegerwohnung oder das Objekt des Versicherungsnehmers selbst. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung.";
+    if (sameName(claimant?.name, policyHolder) || sameName(claimant?.name, propertyManager)) {
+      reasoning = "Der Anspruchsteller ist der Versicherungsnehmer oder die Hausverwaltung selbst. Die Gebäudehaftpflicht deckt nur Schäden Dritter.";
+    } else {
+      reasoning = "Der Schaden betrifft selbst genutzte Räume des Versicherungsnehmers. Die Gebäudehaftpflicht deckt nur Schäden Dritter.";
+    }
     hints.push(
-      "Der Schaden betrifft Räume oder Ansprüche des Versicherungsnehmers selbst. Die Gebäudehaftpflicht deckt nur Schäden Dritter, deshalb besteht hierfür kein Versicherungsschutz."
+      "Der Schaden betrifft den Versicherungsnehmer oder selbst genutzte Bereiche. Die Gebäudehaftpflicht deckt nur Schäden Dritter."
     );
   }
   // T2-REQ-002: Check for late reporting
   if (coverageDecision === "gedeckt" && incidentDate && reportedAt && isLateReport(incidentDate, reportedAt)) {
     coverageDecision = "unter Vorbehalt";
-    reasoning = "Der Vertrag bestand am Schadentag und der Schaden ist gedeckt. Gemeldet wurde er aber über sechs Monate später, was eine Obliegenheitsverletzung darstellt und unter Vorbehalt gestellt werden muss.";
+    const incidentDateObj = new Date(incidentDate);
+    const reportedAtObj = new Date(reportedAt);
+    const monthsDiff = Math.round((reportedAtObj.getTime() - incidentDateObj.getTime()) / (1000 * 60 * 60 * 24 * 30.44));
+    reasoning = `Der Schaden wurde ${monthsDiff} Monate nach dem Ereignis gemeldet, was eine Obliegenheitsverletzung darstellt. Der Versicherungsschutz wird unter Vorbehalt gestellt.`;
     hints.push("Spätmeldung: Die Meldung ist über sechs Monate nach dem Schadenereignis eingegangen.");
   }
 
   // T2-REQ-004: Wenn noch keine reasoning gesetzt, normale Deckung dokumentieren
   if (!reasoning) {
     if (coverageDecision === "gedeckt") {
-      reasoning = "Der Vertrag bestand am Schadentag. Der Schaden ist ein typischer Gebäudehaftpflichtschaden gegenüber Dritten und wird vollständig gedeckt.";
+      reasoning = "Der Vertrag war am Schadentag aktiv. Der Schaden ist ein typischer Gebäudehaftpflichtschaden gegenüber Dritten und wird vollständig gedeckt.";
     } else {
-      reasoning = "Der Vertrag bestand am Schadentag nicht oder ist unbekannt. Die Gebäudehaftpflicht-Police deckt diesen Schaden nicht.";
+      const policies = loadPolicies();
+      const policyExists = policies.find((p) => p.policyNumber.toUpperCase() === policyNumber.toUpperCase());
+
+      if (!policyExists) {
+        reasoning = "Die Versicherungsnummer ist unbekannt. Die Gebäudehaftpflicht-Police deckt diesen Schaden nicht.";
+      } else {
+        reasoning = "Der Vertrag war am Schadentag nicht aktiv. Der Schaden ist nicht versichert.";
+      }
     }
   }
 

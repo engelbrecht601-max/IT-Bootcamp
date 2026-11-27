@@ -81,7 +81,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Begründung behauptet, der Vertrag habe am Schadentag bestanden, prüft das aber nie (nur ob er heute läuft): Ein Schaden von 2018 vor Vertragsbeginn 2019 (GH-4711023) wird als gedeckt mit genau dieser Begründung ausgegeben (index.ts, isCovered). Die Ablehnungsbegründung nennt fest Einliegerwohnung, und die Tests prüfen nur einzelne Wörter wie schaden oder vertrag.
+- **Verifiziert:** nein, 2026-11-27: Die Begründungen sind fester Text und behaupten Dinge, die nicht geprüft werden: Bei Eigenschaden steht immer 'Einliegerwohnung' (auch wenn nur der Name der Antragstellerin mit der Versicherungsnehmerin übereinstimmt, Dachziegel-Akte mit Marta Albrecht als Antragstellerin), bei Spätmeldung steht immer 'über sechs Monate' (Test: Schaden 2026-01-01, Meldung 2026-08-01 ergibt denselben Text; Musterakte wäre rund elf Monate), und 'nicht gedeckt' ohne Eigenschaden sagt pauschal 'nicht oder ist unbekannt', ohne zu unterscheiden. Die Tests prüfen nur einzelne Wörter wie 'schaden' oder 'vertrag' und würden bei falscher Begründung grün bleiben (reasoning.test.ts).
 
 ## Offene Fragen an die Fachperson
 
