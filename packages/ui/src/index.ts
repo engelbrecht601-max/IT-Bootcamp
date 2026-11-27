@@ -46,9 +46,9 @@ export function run(claim: Claim, rejectedClaims?: Claim[]): string {
 
   // T5-REQ-006: Navigation zwischen abgelehnten Fällen
   let navigationSection = "";
+  let claimsData = "{}";
   if (isRejected) {
     let buttonAttributes = `class="next-rejected-button" style="padding: 10px 20px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px;" id="next-rejected-btn"`;
-    let nextClaimHtml = "";
     let isButtonActive = false;
 
     if (rejectedClaims && rejectedClaims.length > 0) {
@@ -58,27 +58,35 @@ export function run(claim: Claim, rejectedClaims?: Claim[]): string {
       if (currentIndex === -1 || currentIndex === rejectedClaims.length - 1) {
         buttonAttributes += ` disabled`;
       } else if (currentIndex >= 0 && currentIndex < rejectedClaims.length - 1) {
-        const nextClaim = rejectedClaims[currentIndex + 1];
-        const nextStage4 = nextClaim.stage4 as any;
-        const nextRejectionReason = nextClaim.stage2?.reasoning || "";
-
-        buttonAttributes += ` data-next-claim="${nextClaim.claimId}"`;
         isButtonActive = true;
-
-        // Generate hidden HTML for the next claim that will be shown on button click
-        nextClaimHtml = `<div id="next-claim-content" style="display: none;">
-          <div class="claim-id">${nextClaim.claimId}</div>
-          <div class="claimant-name">${(nextClaim.stage1 as any)?.claimant?.name || "Unbekannt"}</div>
-          ${nextClaim.meta.currentStage === 4 && nextStage4 ? `<div class="status completed">${getStageLabel(nextClaim.meta.currentStage)} · ✓ Abgeschlossen</div>` : `<div class="status">Stage: ${getStageLabel(nextClaim.meta.currentStage)}</div>`}
-          <div class="critical-status rejection">Abgelehnt!</div>
-          ${nextClaim.stage1?.damageType ? `<div class="damage-type">${nextClaim.stage1.damageType}</div>` : ""}
-          ${nextRejectionReason ? `<div class="rejection-reason" style="font-size: 24px; font-weight: bold; padding: 12px; background-color: #fff3cd; border-left: 4px solid #d39e00; margin: 12px 0;"><p style="margin: 0; color: #333;">${nextRejectionReason}</p></div>` : ""}
-        </div>`;
       }
+
+      const claimsMap: Record<string, any> = {};
+      for (let i = 0; i < rejectedClaims.length; i++) {
+        const c = rejectedClaims[i];
+        const nextClaim = i < rejectedClaims.length - 1 ? rejectedClaims[i + 1] : null;
+        const nextStage4 = nextClaim?.stage4 as any;
+        const nextRejectionReason = nextClaim?.stage2?.reasoning || "";
+
+        claimsMap[c.claimId] = {
+          nextClaimId: nextClaim?.claimId || null,
+          nextClaim: nextClaim
+            ? {
+                claimId: nextClaim.claimId,
+                claimantName: (nextClaim.stage1 as any)?.claimant?.name || "Unbekannt",
+                stageLabel: getStageLabel(nextClaim.meta.currentStage),
+                isCompleted: nextClaim.meta.currentStage === 4 && nextStage4,
+                damageType: nextClaim.stage1?.damageType || "",
+                rejectionReason: nextRejectionReason,
+              }
+            : null,
+        };
+      }
+      claimsData = JSON.stringify(claimsMap);
     }
 
     navigationSection = `<div class="navigation" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #ccc;"><button ${buttonAttributes}>Nächster abgelehnter Fall</button></div>
-    ${nextClaimHtml}`;
+    <div id="claims-data" style="display: none;">${claimsData}</div>`;
   }
 
   // T5-REQ-004: Pfefferminzgrüner Hintergrund für die Oberfläche
@@ -97,13 +105,55 @@ export function run(claim: Claim, rejectedClaims?: Claim[]): string {
   <script>
     document.addEventListener('DOMContentLoaded', function() {
       const nextBtn = document.getElementById('next-rejected-btn');
-      if (nextBtn && !nextBtn.disabled) {
+      const claimsDataDiv = document.getElementById('claims-data');
+
+      if (nextBtn && claimsDataDiv) {
+        const claimsMap = JSON.parse(claimsDataDiv.textContent || '{}');
+
         nextBtn.addEventListener('click', function() {
           const currentClaim = document.getElementById('current-claim');
-          const nextClaimContent = document.getElementById('next-claim-content');
-          if (currentClaim && nextClaimContent) {
-            currentClaim.innerHTML = nextClaimContent.innerHTML;
+          if (!currentClaim) return;
+
+          const currentClaimId = currentClaim.querySelector('.claim-id')?.textContent || '';
+          const claimData = claimsMap[currentClaimId];
+
+          if (!claimData || !claimData.nextClaimId || !claimData.nextClaim) return;
+
+          const nextClaim = claimData.nextClaim;
+          const statusHtml = nextClaim.isCompleted
+            ? \`<div class="status completed">\${nextClaim.stageLabel} · ✓ Abgeschlossen</div>\`
+            : \`<div class="status">Stage: \${nextClaim.stageLabel}</div>\`;
+
+          const damageTypeHtml = nextClaim.damageType ? \`<div class="damage-type">\${nextClaim.damageType}</div>\` : '';
+          const rejectionReasonHtml = nextClaim.rejectionReason
+            ? \`<div class="rejection-reason" style="font-size: 24px; font-weight: bold; padding: 12px; background-color: #fff3cd; border-left: 4px solid #d39e00; margin: 12px 0;"><p style="margin: 0; color: #333;">\${nextClaim.rejectionReason}</p></div>\`
+            : '';
+
+          const dataHtml = \`<div class="claim-id">\${nextClaim.claimId}</div>
+            <div class="claimant-name">\${nextClaim.claimantName}</div>
+            \${statusHtml}
+            <div class="critical-status rejection">Abgelehnt!</div>
+            \${damageTypeHtml}
+            \${rejectionReasonHtml}\`;
+
+          const contentDivs = currentClaim.querySelectorAll('div');
+          let updated = false;
+
+          contentDivs.forEach((div) => {
+            if (div.classList.contains('claim-id') || div.classList.contains('claimant-name') ||
+                div.classList.contains('status') || div.classList.contains('critical-status') ||
+                div.classList.contains('damage-type') || div.classList.contains('rejection-reason')) {
+              div.remove();
+            }
+          });
+
+          const tempDiv = document.createElement('div');
+          tempDiv.innerHTML = dataHtml;
+          while (tempDiv.firstChild) {
+            currentClaim.insertBefore(tempDiv.firstChild, currentClaim.lastChild);
           }
+
+          nextBtn.disabled = !claimsMap[nextClaim.claimId] || !claimsMap[nextClaim.claimId].nextClaimId;
         });
       }
     });

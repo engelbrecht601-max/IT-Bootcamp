@@ -256,4 +256,66 @@ test("[T5-REQ-006] Button aktiv bei nicht-letztem abgelehnten Fall", () => {
     false,
     "Button must be enabled (no disabled attribute) when there are more cases"
   );
-})
+});
+
+// T5-REQ-006 Criterion 2: Rejection reason of next case is included in navigation data
+test("[T5-REQ-006] Ablehnungsgrund der nächsten Akte ist in den Navigationsdaten vorhanden", () => {
+  const baseClaim = loadFixture("fixtures/4-ende/ablehnungskandidat.json");
+
+  // Create multiple rejected claims with specific rejection reasons
+  const rejectedClaim1: Claim = {
+    ...baseClaim,
+    claimId: "SCH-2026-00501",
+    stage1: {
+      ...baseClaim.stage1,
+      claimant: {
+        name: "Anna Schmitz",
+        contact: "anna@example.org",
+      },
+    },
+    stage2: {
+      ...baseClaim.stage2,
+      reasoning: "Grund für erste Ablehnung",
+    },
+  };
+
+  const rejectedClaim2: Claim = {
+    ...baseClaim,
+    claimId: "SCH-2026-00502",
+    stage1: {
+      ...baseClaim.stage1,
+      claimant: {
+        name: "Bruno Meyer",
+        contact: "bruno@example.org",
+      },
+    },
+    stage2: {
+      ...baseClaim.stage2,
+      reasoning: "Grund für zweite Ablehnung",
+    },
+  };
+
+  // Test showing the first rejected case when there's a next one
+  const html = (run as any)(rejectedClaim1, [rejectedClaim1, rejectedClaim2]);
+
+  // The HTML must contain the rejection reason of the NEXT case in the navigation data
+  assert.match(
+    html,
+    /Grund für zweite Ablehnung/,
+    "Rejection reason of next case must be included in navigation data"
+  );
+
+  // The HTML must contain the second case's claimant name
+  assert.match(
+    html,
+    /Bruno\s+Meyer/,
+    "Next case claimant name must be included in navigation data"
+  );
+
+  // The HTML must contain the second case's claim ID
+  assert.match(
+    html,
+    /SCH-2026-00502/,
+    "Next case claim ID must be included in navigation data"
+  );
+});
