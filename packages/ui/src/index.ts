@@ -45,7 +45,7 @@ export function run(claim: Claim): string {
   }
 
   // T5-REQ-004: Pfefferminzgrüner Hintergrund für die Oberfläche
-  return `<main style="background-color: #98FF98; padding: 20px; min-height: 100vh;">
+  return `<main style="background-color: #98DF94; padding: 20px; min-height: 100vh;">
     <div class="claim-row">
       <div class="claim-id">${claim.claimId}</div>
       <div class="claimant-name">${claimantName}</div>
