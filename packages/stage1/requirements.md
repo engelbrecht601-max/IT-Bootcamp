@@ -42,7 +42,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Prüfung gegen die offiziellen Musterakten (pnpm conformance 1) ist rot: In allen drei Akten aus fixtures/1-2 fehlt im Meldetext die Schadensart, die Stage übernimmt sie nur aus answers.damageType, und stage1.damageType fehlt dann in der Ausgabe (Contract: /stage1 must have required property 'damageType'). Die Tests verwenden eigene Akten mit Schadensart und decken das nicht ab.
+- **Verifiziert:** nein, 2026-11-27: Die Schadensart wird nur übernommen, wenn sie in der Meldung als eigene Angabe steht; in allen drei Musterakten fehlt sie dort, die Ausgabe ist dann unvollständig und die Prüfung gegen die Musterakten (conformance 1) ist rot. Die eigenen Tests nutzen nur Akten mit Schadensart und decken das nicht ab.
 
 ## Offene Fragen an die Fachperson
 
