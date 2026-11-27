@@ -33,7 +33,17 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 ## Anforderungen
 
-<!-- Hier die Anforderungen nach der Vorlage eintragen. -->
+### T2-REQ-001: Versicherungsschutz prüfen
+
+- **User Story:** Als Sachbearbeiter:in in der Deckungsprüfung möchte ich überprüfen, ob die Police zum Zeitpunkt des Schadens gültig war und den Schaden prüfen, damit ich entscheiden kann, ob der Versicherungsschutz greift.
+- **Akzeptanzkriterien:**
+  1. Gegeben die Musterakte mit Vertrag GH-4711023 (seit 2019-03-01, läuft noch), wenn ein Schaden am 2026-11-01 gemeldet wird und die Beschreibung ein Drittschaden-Stichwort wie „Auto", „Nachbar" oder „anderer" enthält, dann entscheide ich **"gedeckt"** mit Begründung und gebe Selbstbehalt 250 € weiter.
+
+> **Prototyp-Anmerkung:** Drittschaden wird derzeit über Keywords erkannt. Später kann das durch explizite Feldprüfungen verfeinert werden.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage2/src/index.ts
+- **Verifiziert:** 2026-11-27, Tests grün, Verträge aus stammdaten/vertragsbestand.json, Selbstbehalt nur bei aktiven Verträgen. Drittschaden-Erkennung via Keywords für Prototyp akzeptiert.
 
 ## Offene Fragen an die Fachperson
 
