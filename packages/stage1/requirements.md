@@ -44,7 +44,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 27.11.2026
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Die Prüfung stimmt in drei Fällen nicht: (1) Ein Schadentag wie 31.2.2026 wird als 3.3.2026 angenommen statt abgelehnt. (2) Spätmeldung wird mit 180 Tagen statt sechs Monaten gerechnet: Schadentag 3.5. bei Meldung 3.11. (genau sechs Monate) und 6.5. (weniger als sechs Monate) werden als Spätmeldung vermerkt. (3) Eigenschaden wird erkannt, wenn der Name zu irgendeinem Vertrag passt, nicht zum Vertrag der gemeldeten Scheinnummer (Heinrich Kramer auf GH-4711023 wird als Eigenschaden vermerkt). Dazu: Fehlen Hergang oder Anspruchsteller, wird die Akte trotzdem angelegt (leere Texte).
 
 ## Offene Fragen an die Fachperson
 

@@ -40,8 +40,12 @@ function parseDateString(input: string): Date | null {
   if (parts.length === 3) {
     const [day, month, year] = parts.map((p) => parseInt(p, 10));
     if (day > 0 && day <= 31 && month > 0 && month <= 12 && year > 1900) {
-      // Create date in UTC to avoid timezone issues
+      // Create date and validate it's a real date (not 31.2 or 31.4, etc.)
       const date = new Date(Date.UTC(year, month - 1, day));
+      // Check if the parsed date matches the input (e.g., 31.2 would become 3.3)
+      if (date.getUTCDate() !== day || date.getUTCMonth() !== month - 1) {
+        return null;
+      }
       return date;
     }
   }
@@ -57,23 +61,46 @@ function determineDamageType(
 }
 
 function isLateReport(incidentDate: Date, reportedAt: Date): boolean {
-  const sixMonthsMs = 6 * 30 * 24 * 60 * 60 * 1000;
-  return reportedAt.getTime() - incidentDate.getTime() > sixMonthsMs;
+  // "Mehr als sechs Monate" means the difference is > 6 months
+  // Calculate using calendar months, not just days
+  const incidentYear = incidentDate.getUTCFullYear();
+  const incidentMonth = incidentDate.getUTCMonth();
+  const incidentDay = incidentDate.getUTCDate();
+
+  const reportYear = reportedAt.getUTCFullYear();
+  const reportMonth = reportedAt.getUTCMonth();
+  const reportDay = reportedAt.getUTCDate();
+
+  // Calculate month difference
+  let monthDiff =
+    (reportYear - incidentYear) * 12 + (reportMonth - incidentMonth);
+
+  // If the report day is before the incident day in the month, subtract 1
+  // e.g., incident on 15th, report on 10th of later month = not a full month yet
+  if (reportDay < incidentDay) {
+    monthDiff -= 1;
+  }
+
+  // "Mehr als sechs Monate" = > 6 months
+  return monthDiff > 6;
 }
 
 function isPossibleOwnDamage(
   claimantName: string,
+  policyNumber: string,
   contracts: Contract[],
 ): boolean {
+  // Only check the contract with the reported policy number
+  const contract = contracts.find((c) => c.policyNumber === policyNumber);
+  if (!contract) return false;
+
   const lowerClaimant = claimantName.toLowerCase();
-  for (const contract of contracts) {
-    if (contract.policyHolder.toLowerCase() === lowerClaimant) return true;
-    if (
-      contract.propertyManager &&
-      contract.propertyManager.toLowerCase() === lowerClaimant
-    ) {
-      return true;
-    }
+  if (contract.policyHolder.toLowerCase() === lowerClaimant) return true;
+  if (
+    contract.propertyManager &&
+    contract.propertyManager.toLowerCase() === lowerClaimant
+  ) {
+    return true;
   }
   return false;
 }
@@ -215,6 +242,7 @@ export function run(claim: Claim): Claim {
   // Check for possible own damage
   const possibleOwnDamage = isPossibleOwnDamage(
     answers.claimantName || "",
+    policyNumber,
     contracts,
   );
 
