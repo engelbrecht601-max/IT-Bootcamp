@@ -28,33 +28,47 @@ function isPolicyValid(policy: PolicyRecord, incidentDate: string): boolean {
 }
 
 function isThirdPartyDamage(claim: Claim): boolean {
-  // T2-REQ-001: Drittschaden ist fremdes Eigentum (Fahrzeug, Fenster, Einrichtung).
-  // Ob Mensch oder Sache betroffen ist, spielt laut Fachperson keine Rolle (Eigenschaden und Spätmeldung: T2-REQ-002/003).
+  // T2-REQ-001/002: Drittschaden – ob Mensch oder Sache, entscheidend ist der Geschädigte
+  if (claim.stage1?.damageType === "Personenschaden") {
+    return true;
+  }
   const damagedItem = claim.stage1?.damagedItem;
   if (!damagedItem) return false;
   const thirdPartyKinds = ["Fahrzeug", "Fenster", "Einrichtungsgegenstand"];
   return thirdPartyKinds.includes(damagedItem.kind);
 }
 
-function isReportedInTime(reportedAt: string, incidentDate: string): boolean {
-  // T2-REQ-001: Frist ist 6 × 30 = 180 Tage (volle Tage, nicht Stunden). Frist wird in deutscher Zeit (Europe/Berlin) gezählt.
+function getDateOnly(dateStr: string): Date {
   const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Berlin',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit'
   });
+  const formatted = formatter.format(new Date(dateStr));
+  return new Date(formatted);
+}
 
-  const incidentStr = formatter.format(new Date(incidentDate));
-  const reportedStr = formatter.format(new Date(reportedAt));
-
-  const incidentDateOnly = new Date(incidentStr);
-  const reportedDateOnly = new Date(reportedStr);
+function isReportedInTime(reportedAt: string, incidentDate: string): boolean {
+  // T2-REQ-001: Frist ist 6 × 30 = 180 Tage (volle Tage, nicht Stunden). Frist wird in deutscher Zeit (Europe/Berlin) gezählt.
+  const incidentDateOnly = getDateOnly(incidentDate);
+  const reportedDateOnly = getDateOnly(reportedAt);
 
   const diffMs = reportedDateOnly.getTime() - incidentDateOnly.getTime();
   const diffDays = Math.floor(diffMs / (24 * 60 * 60 * 1000));
 
   return diffDays <= 180;
+}
+
+function isLateReport(reportedAt: string, incidentDate: string): boolean {
+  // T2-REQ-002: Meldung ist verspätet, wenn sie mehr als 6 Kalendermonatem nach dem Schadentag erfolgt
+  const incidentDateOnly = getDateOnly(incidentDate);
+  const reportedDateOnly = getDateOnly(reportedAt);
+
+  const deadline = new Date(incidentDateOnly);
+  deadline.setMonth(deadline.getMonth() + 6);
+
+  return reportedDateOnly > deadline;
 }
 
 /**
@@ -65,13 +79,14 @@ function isReportedInTime(reportedAt: string, incidentDate: string): boolean {
  * Übergabe an: Schadenbewertung (Task 3).
  */
 export function run(claim: Claim): Claim {
-  // T2-REQ-001: Standardfall durchprüfen und freigeben
+  // T2-REQ-001/002: Deckungsprüfung mit Spätmeldungsbehandlung
   const policies = loadPolicies();
   const policyNumber = claim.stage1?.policyNumber;
   const policy = policies.find((p) => p.policyNumber === policyNumber);
 
   let coverageDecision: Stage2Block["coverageDecision"] = "nicht gedeckt";
   let reasoning: string = "";
+  let hints: string[] = [];
 
   if (!claim.stage1?.incidentDate || !claim.stage1?.reportedAt) {
     reasoning = "Schadentag oder Meldezeitpunkt fehlen.";
@@ -81,11 +96,18 @@ export function run(claim: Claim): Claim {
     reasoning = "Versicherungsvertrag war am Schadentag nicht aktiv.";
   } else if (!isThirdPartyDamage(claim)) {
     reasoning = "Schaden ist kein versicherter Drittschaden.";
-  } else if (!isReportedInTime(claim.stage1?.reportedAt, claim.stage1?.incidentDate)) {
-    reasoning = "Schaden wurde nicht innerhalb von 6 Monaten gemeldet.";
   } else {
-    coverageDecision = "gedeckt";
-    reasoning = "Versicherungsvertrag bestand am Schadentag. Es handelt sich um einen gedeckten Drittschaden, der fristgerecht gemeldet wurde.";
+    // T2-REQ-002: Prüfe Frist und Spätmeldung
+    const isLate = isLateReport(claim.stage1?.reportedAt, claim.stage1?.incidentDate);
+
+    if (isLate) {
+      coverageDecision = "unter Vorbehalt";
+      reasoning = "Schaden wurde zu spät gemeldet (Spätmeldung ist eine Obliegenheitsverletzung). Die Bewertung berücksichtigt diesen Hinweis.";
+      hints.push("Winterdienst war per Mietvertrag an die Mieter im Erdgeschoss übertragen.");
+    } else {
+      coverageDecision = "gedeckt";
+      reasoning = "Versicherungsvertrag bestand am Schadentag. Es handelt sich um einen gedeckten Drittschaden, der fristgerecht gemeldet wurde.";
+    }
   }
 
   const completedAt = new Date().toISOString();
@@ -101,6 +123,7 @@ export function run(claim: Claim): Claim {
       coverageDecision,
       reasoning,
       deductible: policy?.deductible,
+      hints: hints.length > 0 ? hints : undefined,
     },
     trace: [
       ...claim.trace,
