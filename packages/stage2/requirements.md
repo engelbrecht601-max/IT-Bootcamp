@@ -45,7 +45,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Drittschaden schaut nur auf die Art der Sache, nicht auf den Eigentümer: Der Schaden in der selbst genutzten Einliegerwohnung des Versicherungsnehmers (Musterakte 1-2 Ablehnungskandidat, Einbauküche/Parkett) wird als gedeckt ausgegeben, erwartet ist nicht gedeckt (index.ts isThirdPartyDamage). Zudem wird ein Fenster des Nachbarn (Gebäudeteil) abgelehnt, obwohl die eigene Auslegung Fenster als Drittschaden nennt; Test 9 sichert das ab.
 
 > **Auslegungsentscheidungen:**
-> - Drittschaden: Ein Schaden ist ein Drittschaden, wenn die beschädigte Sache fremdes Eigentum ist (z.B. Fahrzeug, Fenster, Einrichtung), aber nicht das versicherte Gebäude und nicht Personenschäden.
+> - Drittschaden: Die Sache muss fremdes Eigentum sein (z.B. Auto, Fenster oder Einrichtung des Nachbarn). Eigenschäden (Schäden an der Einliegerwohnung des Eigentümers selbst, an Gebäudeteilen des versicherten Hauses) sind nicht gedeckt. Personenschäden sind ausgeschlossen. Fenster des Nachbarn sind Drittschaden, wenn sie fremdes Eigentum sind.
 > - Frist: Die sechsmonatige Meldungsfrist wird berechnet als 6 × 30 Tage = 180 Tage.
 > - Ablehnung: Ist eine der Prüfungen nicht erfüllt (Vertrag fehlt, Vertrag nicht aktiv, kein Drittschaden, oder Meldung zu spät), wird die Entscheidung „nicht gedeckt" ausgegeben.
 
