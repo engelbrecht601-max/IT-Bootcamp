@@ -4,6 +4,7 @@ import { run } from "./index.js";
 import type { Claim } from "./claim.js";
 import standardfallFixture from "../../../fixtures/3-4/standardfall.json" assert { type: "json" };
 import grenzfallFixture from "../../../fixtures/3-4/grenzfall.json" assert { type: "json" };
+import ablehnungskandidatFixture from "../../../fixtures/3-4/ablehnungskandidat.json" assert { type: "json" };
 
 // T4-REQ-001: Freigabe eines Falles bis 10.000€
 test("[T4-REQ-001] Gegeben gedeckter Fall mit abgeschlossener Bewertung, dann wird Zahlung freigegeben", () => {
@@ -207,5 +208,71 @@ test("[T4-REQ-002] Gegeben unter Vorbehalt mit anderer Name, dann wird neuer Nam
     result.stage4.settlementDecision,
     "Zahlung",
     "settlementDecision should still be 'Zahlung'"
+  );
+});
+
+// T4-REQ-003: Ablehnung eines nicht gedeckten Falles
+test("[T4-REQ-003] Gegeben nicht gedeckter Fall, dann wird Ablehnung entschieden", () => {
+  const claim = JSON.parse(JSON.stringify(ablehnungskandidatFixture)) as Claim;
+
+  const result = run(claim);
+
+  // Verify that stage4 block was added
+  assert(result.stage4, "stage4 block should exist");
+
+  // Verify settlementDecision is "Ablehnung"
+  assert.equal(
+    result.stage4.settlementDecision,
+    "Ablehnung",
+    "settlementDecision should be 'Ablehnung' for non-covered case"
+  );
+
+  // Verify completedAt is set
+  assert(result.stage4.completedAt, "completedAt should be set");
+
+  // Verify a new trace entry was added
+  const lastTrace = result.trace[result.trace.length - 1];
+  assert.equal(lastTrace.stage, 4, "last trace entry should be from stage 4");
+  assert.equal(lastTrace.action, "reguliert", "trace action should be 'reguliert'");
+
+  // Verify the claim ID matches the rejection candidate
+  assert.equal(
+    result.claimId,
+    "SCH-2026-00103",
+    "claimId should be SCH-2026-00103"
+  );
+});
+
+// T4-REQ-003: Verification with modified not-covered claim
+test("[T4-REQ-003] Gegeben anderer nicht gedeckter Fall mit anderer Schadennummer, dann wird Ablehnung entschieden", () => {
+  const claim = JSON.parse(JSON.stringify(ablehnungskandidatFixture)) as Claim;
+
+  // Modify the claim data to verify implementation doesn't hardcode
+  claim.claimId = "SCH-2026-00104";
+  if (claim.stage2) {
+    claim.stage2.coverageDecision = "nicht gedeckt";
+    claim.stage2.reasoning = "Ein anderer Grund für Ablehnung";
+  }
+  if (claim.stage1?.claimant) {
+    claim.stage1.claimant.name = "Max Müller";
+  }
+
+  const result = run(claim);
+
+  // Verify stage4 block was added
+  assert(result.stage4, "stage4 block should exist");
+
+  // Verify settlementDecision is "Ablehnung"
+  assert.equal(
+    result.stage4.settlementDecision,
+    "Ablehnung",
+    "settlementDecision should be 'Ablehnung' for modified not-covered case"
+  );
+
+  // Verify claim ID is preserved
+  assert.equal(
+    result.claimId,
+    "SCH-2026-00104",
+    "modified claimId should be preserved"
   );
 });
