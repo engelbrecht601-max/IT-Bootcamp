@@ -1,0 +1,23 @@
+{
+  "id": "T1-CR-002",
+  "task": 1,
+  "requirementId": "T1-REQ-002",
+  "rationale": "Markierung von Spätmeldungen für die Deckungsprüfung.",
+  "fragment": {
+    "properties": {
+      "stage1": {
+        "properties": {
+          "late": {
+            "description": "Wird true gesetzt, wenn die Meldung länger als 6 Monate nach dem Schadentag eingereicht wurde.",
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T12:44:20.221Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T12:44:20.221Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
