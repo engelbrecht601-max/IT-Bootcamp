@@ -88,7 +88,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Tests prüfen den Klick nicht: Sie würden grün bleiben, wenn die Zeile gar nicht klickbar wäre oder die Detailansicht von Anfang an offen wäre; auch das Rot im Ablehnungstest wird schon durch die rote Listenzeile erfüllt, nicht durch die Detailansicht.
+- **Verifiziert:** nein, 2026-11-27: Die Tests prüfen den Klick nicht: Entfernt man Klickfunktion und Verstecken der Detailansicht aus der Umsetzung, bleiben alle Tests grün. Zudem steckt die rote Ablehnung im Test schon in der roten Listenzeile, und die Detailansicht nennt die Vorgangsnummer nicht selbst.
 
 ## Offene Fragen an die Fachperson
 
