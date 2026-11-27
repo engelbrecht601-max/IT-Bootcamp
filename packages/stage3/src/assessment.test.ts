@@ -695,3 +695,127 @@ test("[T3-REQ-005] Gegeben Personenschaden mit nicht unterstützter Verletzung, 
     "Trace-Aktion sollte 'abgebrochen' sein"
   );
 });
+
+// T3-REQ-006: Beweissicherung und Dokumentation
+const req006Input: Claim = {
+  claimId: "SCH-2026-00106",
+  meta: {
+    contractVersion: "1.1.0",
+    createdAt: "2026-11-05T15:00:00Z",
+    currentStage: 3,
+    testCase: "Standardfall",
+  },
+  trace: [
+    {
+      stage: 1,
+      at: "2026-11-05T15:30:00Z",
+      action: "erfasst",
+      note: "Sachschaden mit eingereichten Unterlagen erfasst.",
+    },
+    {
+      stage: 2,
+      at: "2026-11-05T16:00:00Z",
+      action: "geprüft",
+      note: "Deckung geprüft: gedeckt, Selbstbehalt 250 €.",
+    },
+  ],
+  report: {
+    receivedAt: "2026-11-05T15:00:00Z",
+    channel: "Brief",
+    answers: {
+      policyNumber: "GH4711567",
+      incidentDate: "5.11.2026",
+      description:
+        "Beschädigtes Auto nach Parkplatzunfall. Kaufbeleg und Fotos liegen bei.",
+      claimantName: "Michael Weber",
+      claimantContact: "michael.weber@example.org",
+      claimedAmount: "2.340 €",
+      costEstimate: "2.340,00 €",
+      damagedItem: "Auto",
+    },
+  },
+  stage1: {
+    completedAt: "2026-11-05T15:30:00Z",
+    policyNumber: "GH-4711567",
+    incidentDate: "2026-11-05",
+    reportedAt: "2026-11-05T15:00:00Z",
+    damageType: "Sachschaden",
+    description:
+      "Beschädigtes Auto nach Parkplatzunfall. Kaufbeleg und Fotos liegen bei.",
+    claimant: {
+      name: "Michael Weber",
+      contact: "michael.weber@example.org",
+    },
+    claimedAmount: 2340.0,
+    costEstimate: 2340.0,
+    damagedItem: {
+      kind: "Fahrzeug",
+      ageYears: 3,
+      label: "Auto",
+    },
+    submittedDocuments: ["Kaufbeleg", "Fotos"],
+  },
+  stage2: {
+    completedAt: "2026-11-05T16:00:00Z",
+    coverageDecision: "gedeckt",
+    reasoning:
+      "Vertrag bestand am Schadentag. Parkplatzunfall ist typischer Haftpflichtschaden.",
+    deductible: 250.0,
+  },
+};
+
+test("[T3-REQ-006] Gegeben Sachschaden mit Kostenvoranschlag 2.340 €, eingereichte Unterlagen (Kaufbeleg, Fotos), Deckung gedeckt und Selbstbehalt 250 €, wenn bewertet, dann enthält die Akte eine Liste der eingereichten Unterlagen", () => {
+  const result = run(req006Input);
+
+  assert.ok(
+    result.stage3?.submittedDocuments,
+    "submittedDocuments sollte in stage3 gesetzt sein"
+  );
+  assert.ok(
+    Array.isArray(result.stage3?.submittedDocuments),
+    "submittedDocuments sollte ein Array sein"
+  );
+  assert.deepStrictEqual(
+    result.stage3?.submittedDocuments,
+    ["Kaufbeleg", "Fotos"],
+    "submittedDocuments sollte Kaufbeleg und Fotos enthalten"
+  );
+});
+
+test("[T3-REQ-006] Gegeben Sachschaden mit eingereichten Unterlagen, wenn bewertet, dann ist die Schadenhöhe 2.090 €", () => {
+  const result = run(req006Input);
+
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    2090.0,
+    "Schadenhöhe sollte 2.090 € betragen (2.340 − 250)"
+  );
+});
+
+test("[T3-REQ-006] Gegeben anderes Kostenvoranschlag 1.500 € mit eingereichten Unterlagen (Lieferschein), dann werden Unterlagen dokumentiert und Schadenhöhe korrekt berechnet", () => {
+  const alternativeInput: Claim = {
+    ...req006Input,
+    stage1: {
+      ...req006Input.stage1!,
+      costEstimate: 1500.0,
+      submittedDocuments: ["Lieferschein"],
+    },
+    stage2: {
+      ...req006Input.stage2!,
+      deductible: 100.0,
+    },
+  };
+
+  const result = run(alternativeInput);
+
+  assert.deepStrictEqual(
+    result.stage3?.submittedDocuments,
+    ["Lieferschein"],
+    "submittedDocuments sollte abgewandelter Liste entsprechen"
+  );
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    1400.0,
+    "Schadenhöhe sollte 1.400 € betragen (1.500 − 100)"
+  );
+});

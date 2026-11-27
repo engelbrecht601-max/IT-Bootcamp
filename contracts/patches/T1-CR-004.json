@@ -1,0 +1,35 @@
+{
+  "id": "T1-CR-004",
+  "task": 1,
+  "requirementId": "T1-REQ-000",
+  "rationale": "Dokumentation des geltend gemachten Verdienstausfalls und zugehörigen Nachweises für die Schadenbewertung",
+  "fragment": {
+    "properties": {
+      "stage1": {
+        "properties": {
+          "lostEarnings": {
+            "description": "Geltend gemachter Verdienstausfall mit Betrag und Nachweis",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "amount": {
+                "description": "Verdienstausfallbetrag",
+                "type": "number"
+              },
+              "evidenceProvided": {
+                "description": "Ob ein Nachweis beiliegt",
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "wish": "W1",
+  "requestedAt": "2026-11-27T13:30:35.562Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T13:30:35.562Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
