@@ -47,6 +47,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 > Die Schadensart muss immer erfasst sein, bevor der Vorgang weitergeht. Der Melder kann sie angeben, die Sachbearbeiter:in bestimmt sie aber selbst aus dem Hergang und den Angaben. Eine Meldung ohne ausreichend Information (z. B. fehlender Hergang) ist unvollständig und wird nicht angelegt.
 
+### T1-REQ-002: Spätmeldungen erkennen und markieren
+
+- **User Story:** Als Sachbearbeiter:in möchte ich erkennen, wenn eine Meldung länger als 6 Monate nach dem Schadentag eingereicht wird, damit ich das deutlich im `stage1`-Block markieren kann und der Kollege bei der Deckungsprüfung sofort sieht, dass eine Spätmeldung vorliegt.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Wasserschaden mit Schadentag "31. August 2026" und Meldung vom "1. März 2027", wenn die Meldung verarbeitet wird, dann erkennt das System, dass das zu spät ist (länger als 6 Monate), und setzt im `stage1`-Block ein Feld `late` auf `true`.
+  2. Gegeben ein Wasserschaden mit Schadentag "31. August 2026" und Meldung vom "28. Februar 2027", wenn die Meldung verarbeitet wird, dann erkennt das System, dass die Meldung noch rechtzeitig ist, und setzt `late` auf `false`.
+  3. Gegeben eine Meldung, die früher als 6 Monate nach dem Schadentag eingereicht wird, wenn die Meldung verarbeitet wird, dann setzt das System `late` auf `false`.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
