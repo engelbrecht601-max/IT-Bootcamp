@@ -46,7 +46,7 @@ export function run(claim: Claim): Claim {
   }
 
   // Check if amount is greater than 0
-  const amount = updated.stage3?.assessedAmount ?? 0;
+  const amount = (updated.stage3?.assessedAmount as number) ?? 0;
   if (amount <= 0) {
     updated.error = {
       stage: 4,

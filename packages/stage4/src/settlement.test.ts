@@ -62,6 +62,7 @@ test("[T4-REQ-001] Mit anderem Betrag auch zur Zahlung freigeben", () => {
   const result = run(modifiedClaim);
 
   // Check settlement decision
+  assert.ok(result.stage4, "stage4 block should be present");
   assert.equal(result.stage4.settlementDecision, "Zahlung");
   assert.equal(result.stage4.payoutAmount, 1500);
 
