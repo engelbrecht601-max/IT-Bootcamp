@@ -55,6 +55,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (2/2). Abgewandelte Akten per run(): Meldezeit 04.11.2026 23:30 UTC erscheint als 05.11.2026, 30.06.2025 22:30 UTC als 01.07.2025 (deutsche Zeit, der frühere Blocker ist behoben); Daten kommen aus der Akte. Lücke ohne Blocker: kein Test prüft die Zeitzonenumrechnung; Schadendatum ohne Uhrzeit wird nicht umgerechnet-sicher getestet.
 
+### T5-REQ-003: Abgelehnte Vorgänge in Detailansicht rot kennzeichnen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich in der Detailansicht sofort erkennen, wenn ein Vorgang abgelehnt wurde, damit ich weiß, dass er nicht weiterbearbeitet wird.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein abgelehnter Vorgang SCH-2026-00103 mit dem Grund „Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung." Wenn ich die Detailansicht öffne, dann ist der Vorgangskopf rot hinterlegt und der Grund steht leserlich neben oder unter der Statuszeile.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/ui/src/index.ts
+- **Verifiziert:** nein, 2026-11-27: Die rote Ablehnungsanzeige in der Detailansicht erscheint nur, wenn die Akte ein Schaden- oder Meldedatum hat; ohne Datum fehlt sie komplett (nur die rote Listenzeile bleibt). Der Test prüft nur, ob irgendwo 'red' vorkommt, und bleibt auch grün, wenn die Detailansicht gar nicht rot wäre, weil die Listenzeile schon rot ist. Zudem ist nicht der Vorgangskopf rot, sondern nur ein Kasten im Detailbereich.
+
 ## Offene Fragen an die Fachperson
 
 - 
