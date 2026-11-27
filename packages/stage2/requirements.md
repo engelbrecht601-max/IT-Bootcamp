@@ -53,7 +53,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Der Winterdienst-Hinweis (Übertragung per Mietvertrag an die Mieter im Erdgeschoss) wird fest eingetragen, sobald nur das Wort 'vereist' vorkommt, ohne dass die Akte eine Übertragung nennt (Gehweg des Nachbarhauses ohne Mietvertrag liefert trotzdem den Hinweis); zudem gilt Schadentag 31.08.2026 mit Meldung 03.03.2027 wegen Monatsende-Überlauf als rechtzeitig (gedeckt), obwohl die sechs Monate am 28.02.2027 enden (packages/stage2/src/index.ts, isLateReport und hints.push).
+- **Verifiziert:** nein, 2026-11-27: Bei Schadentag 31.08.2026 und Meldung am 03.03.2027 gilt die Meldung als rechtzeitig (gedeckt), obwohl die sechs Monate am 28.02.2027 enden (Monatsende-Überlauf in isLateReport, packages/stage2/src/index.ts); zudem kommt der Winterdienst-Hinweis schon beim bloßen Wort 'Mietvertrag' in der Beschreibung.
 
 ### T2-REQ-003: Eigenschaden ablehnen
 
