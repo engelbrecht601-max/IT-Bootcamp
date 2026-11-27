@@ -120,6 +120,7 @@ describe("[T3-REQ-002] Schmerzensgeld mit Quote und Selbstbehalt abrechnen", () 
       stage2: {
         coverageDecision: "unter Vorbehalt",
         deductible: 250,
+        liabilityQuota: 0.5,
         hints: ["Winterdienst war per Mietvertrag an die Mieter übertragen."],
       },
     };
