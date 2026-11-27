@@ -35,7 +35,7 @@ export function run(claim: Claim): Claim {
     return `${year}-${m}-${d}`;
   };
 
-  const inferDamageType = (description: string): string | null => {
+  const inferDamageType = (description: string): string => {
     const lower = description.toLowerCase();
     if (
       lower.includes("verletzung") ||
@@ -44,7 +44,10 @@ export function run(claim: Claim): Claim {
     ) {
       return "Personenschaden";
     }
-    return null;
+    if (lower.includes("vermögensschaden")) {
+      return "Vermögensschaden";
+    }
+    return "Sachschaden";
   };
 
   // Validation: Description must exist and not be empty
@@ -69,30 +72,8 @@ export function run(claim: Claim): Claim {
     };
   }
 
-  // Validation: Damage type must be provided or inferable
   const providedDamageType = answers.damageType?.trim() ?? "";
   const inferredType = inferDamageType(description);
-
-  if (!providedDamageType && !inferredType) {
-    const trace = [
-      ...claim.trace,
-      {
-        stage: 1 as const,
-        at: now,
-        action: "abgebrochen" as const,
-      },
-    ];
-    return {
-      ...claim,
-      trace,
-      error: {
-        stage: 1,
-        code: "INCOMPLETE_REPORT",
-        message: "Schadensart kann nicht bestimmt werden",
-      },
-    };
-  }
-
   const damageType = providedDamageType || inferredType;
 
   const stage1 = {
