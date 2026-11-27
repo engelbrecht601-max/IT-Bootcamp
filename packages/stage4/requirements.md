@@ -76,6 +76,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage4/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (2 Tests). Mit abgewandelten Beträgen (2.090, 10.000, 10.000,01, 12.500, 50.000) an Standard- und Grenzfall geprüft: bis 10.000 Zahlung mit Betrag, darüber 'in Freigabe'; je ein Verlaufseintrag; Konformität Stufe 4 grün. Lücke: bei 'in Freigabe' wird der vorgelegte Betrag nicht eingetragen, obwohl der Contract das erlaubt; kein Test deckt die Grenze 10.000,01 ab.
 
+### T4-REQ-005: Ablehnungsschreiben bei 0 € nach Selbstbehalt
+
+- **User Story:** Als Reguliererin möchte ich bei einer Ablehnung (Betrag 0 €) automatisch ein Schreiben erstellen, damit der Versicherungsnehmer weiß, warum sein Schaden nicht übernommen wird und innerhalb welcher Zeit er Widerspruch einlegen kann.
+- **Akzeptanzkriterien:**
+  1. Gegeben: Betrag nach Selbstbehalt ist 0 €, Schadennummer ist SCH-2026-00103, Grund aus der Deckungsprüfung ist "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung." Wenn: Ich den Vorgang reguliere. Dann: Das System erstellt ein Ablehnungsschreiben, das die Schadennummer, den Grund in verständlicher Sprache und den Hinweis enthält, dass der Versicherungsnehmer innerhalb von 1 Monat Widerspruch einlegen kann.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - An wen werden die Bestätigungen oder Absagen der Regulierungen verschickt?
