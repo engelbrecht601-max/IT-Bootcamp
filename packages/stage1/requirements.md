@@ -90,7 +90,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben eine Meldung, bei der der Anspruchsteller weder Telefonnummer noch E-Mail-Adresse hat; wenn ich sie verarbeite, dann wird das als „Rückruf nicht möglich" markiert.
   2. Gegeben eine Meldung mit Telefonnummer aber ohne E-Mail; wenn ich sie verarbeite, dann wird das nicht als „Rückruf nicht möglich" markiert.
   3. Gegeben eine Meldung mit E-Mail aber ohne Telefonnummer; wenn ich sie verarbeite, dann wird das nicht als „Rückruf nicht möglich" markiert.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
