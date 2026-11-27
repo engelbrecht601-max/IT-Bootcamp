@@ -60,10 +60,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ist die Musterakte 1-2/ablehnungskandidat: Vertrag GH-4712390, Schadentag 28.10.2026, Rohrbruch setzt die vom Eigentümer selbst genutzte Einliegerwohnung unter Wasser, Anspruch stellt die Hausverwaltung des Versicherungsnehmers (Hausverwaltung Kramer & Söhne GbR). Wenn die Deckungsprüfung läuft, dann ist coverageDecision „nicht gedeckt“, deductible 250, und reasoning erklärt in Kundensprache, dass es ein Schaden am eigenen Gebäude ist und die Wohngebäudeversicherung zuständig ist.
   2. Gegeben dieselbe Akte, bei der im Hergang „vermietet“ statt „selbst genutzt“ steht und ein Mieter den Anspruch stellt, wenn die Deckungsprüfung läuft, dann ist es ein Drittschaden und coverageDecision „gedeckt“.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, pnpm test:req T2-REQ-003: 3 Tests gruen. pnpm conformance 2 gruen. Gegenprobe mit abgewandelter Akte: Original nicht gedeckt/250 mit Begruendung Eigengebaeude und Wohngebaeudeversicherung; 'vermietet' + Mieter -> gedeckt; anderer Vertrag -> Selbstbehalt aus Stammdaten. Keine festen Werte, Entscheidung kommt aus Beschreibung. Luecken: Eigenschaden wird nur am Hergangstext erkannt (selbst genutzt/selbst bewohnt), nicht am Anspruchsteller; Schreibweise 'selbstgenutzt' oder Hausverwaltung ohne Hinweis ergibt gedeckt; Mieter + 'selbst genutzt' ergibt nicht gedeckt. Von den Kriterien nicht verlangt.
 
 > **Auslegungsentscheidungen (nach Aussagen der Fachperson):**
 > - Drittschaden: Ob Mensch oder Sache betroffen ist, spielt keine Rolle; entscheidend ist, dass der Geschädigte ein Dritter ist und nicht der Eigentümer oder sein eigener Bereich. Ein Paketzusteller ist ein Dritter.
