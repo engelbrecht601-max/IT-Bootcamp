@@ -81,7 +81,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Begründungen sind fester Text und behaupten Dinge, die nicht geprüft werden: Bei Eigenschaden steht immer 'Einliegerwohnung' (auch wenn nur der Name der Antragstellerin mit der Versicherungsnehmerin übereinstimmt, Dachziegel-Akte mit Marta Albrecht als Antragstellerin), bei Spätmeldung steht immer 'über sechs Monate' (Test: Schaden 2026-01-01, Meldung 2026-08-01 ergibt denselben Text; Musterakte wäre rund elf Monate), und 'nicht gedeckt' ohne Eigenschaden sagt pauschal 'nicht oder ist unbekannt', ohne zu unterscheiden. Die Tests prüfen nur einzelne Wörter wie 'schaden' oder 'vertrag' und würden bei falscher Begründung grün bleiben (reasoning.test.ts).
+- **Verifiziert:** nein, 2026-11-27: Die Tests sind zu lasch: Sie prüfen nur, ob irgendein Wort wie 'schaden', 'selbst' oder 'gemeldet' in der Begründung vorkommt, und blieben auch bei falscher Begründung grün (z. B. 'Schaden.' für den Dachziegel-Fall, oder falsche Monatszahl bei der Spätmeldung); die Umsetzung selbst rechnet jetzt korrekt (11 Monate Musterakte, 7 Monate abgewandelt) und die Conformance ist grün.
 
 ## Offene Fragen an die Fachperson
 
