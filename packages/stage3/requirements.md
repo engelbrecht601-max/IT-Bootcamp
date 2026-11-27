@@ -46,6 +46,19 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage3/src/index.ts packages/stage3/src/index.test.ts
 - **Verifiziert:** 2026-11-27, Tests grün (4/4). Mit abgewandelten Werten gerechnet (777/0, 5000/300, 1234,50/250 ergibt 777, 4700, 984,50): Betrag kommt aus der Akte, Untergrenze 0 € greift. Standardfall-Akte ergibt 2.090 €, ein Trace-Eintrag, Stufe 4. Lücken: Grenzfall (ohne Kostenvoranschlag) und Ablehnungskandidat (nicht gedeckt) lässt die Stage unverändert, daher meldet pnpm conformance 3 dort fehlenden Block/Trace; das regeln spätere Anforderungen. Ein Kostenvoranschlag von genau 0 € wird ebenfalls nicht bewertet.
 
+### T3-REQ-002: Schmerzensgeld mit Quote und Selbstbehalt abrechnen
+
+- **User Story:** Als Schadenbewerterin möchte ich, dass das Programm bei Personenschäden automatisch die Haftungsquote und den Selbstbehalt berücksichtigt, damit ich die korrekte Ersatzleistung schnell sehe.
+- **Akzeptanzkriterien:**
+  1. Gegeben: eine Akte mit Schmerzensgeld 500 €, Haftungsquote 50 % (wegen Winterdienst), Selbstbehalt 250 €
+  2. Wenn: das Programm die Akte bewertet
+  3. Dann: zeigt es die Rechnung 500 € × 50 % = 250 € – 250 € SB = 0 € an
+  4. Und: der Betrag darf nicht unter 0 € fallen
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
