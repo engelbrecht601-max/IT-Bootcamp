@@ -2,6 +2,18 @@ import type { Claim } from "./claim.js";
 
 export type { Claim } from "./claim.js";
 
+function escapeHtml(text: string): string {
+  // T5-REQ-006: Escape special HTML characters to prevent breaking the page
+  const map: { [key: string]: string } = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  };
+  return text.replace(/[&<>"']/g, char => map[char]);
+}
+
 function formatDateToGermanFormat(dateString: string): string {
   // T5-REQ-002: Convert to German time (Europe/Berlin) before formatting
   const date = new Date(dateString);
@@ -18,6 +30,17 @@ function formatDateToGermanFormat(dateString: string): string {
   const year = parts.find(p => p.type === 'year')?.value || '0000';
 
   return `${day}.${month}.${year}`;
+}
+
+function getStageLabel(stageNumber: number): string {
+  // T5-REQ-006: Show stage with descriptive label
+  const labels: { [key: number]: string } = {
+    1: 'Schadenaufnahme',
+    2: 'Deckungsprüfung',
+    3: 'Schadenbewertung',
+    4: 'Regulierung'
+  };
+  return labels[stageNumber] || `Stage ${stageNumber}`;
 }
 
 function formatDateTimeToGerman(dateString: string): { date: string; time: string } {
@@ -69,6 +92,7 @@ export function run(claim: Claim): string {
 
   // T5-REQ-002: Format dates for detail view
   // T5-REQ-003: Highlight rejection reason in detail view
+  // T5-REQ-006: Show rejection notice even without dates
   let detailHeaderStyle = '';
   let rejectionDisplay = '';
 
@@ -76,13 +100,14 @@ export function run(claim: Claim): string {
     detailHeaderStyle = 'background-color: red; color: white; padding: 10px;';
     rejectionDisplay = `
       <div style="${detailHeaderStyle}">
-        <strong>Ablehnung:</strong> ${claim.stage2.reasoning}
+        <strong>Ablehnung:</strong> ${escapeHtml(claim.stage2.reasoning || 'Keine Deckung')}
       </div>
     `;
   }
 
   let detailSection = '';
-  if (claim.stage1?.incidentDate || claim.stage1?.reportedAt || (claim.trace && claim.trace.length > 0)) {
+  // T5-REQ-006: Show detail section if there are dates, trace, or rejection
+  if (claim.stage1?.incidentDate || claim.stage1?.reportedAt || (claim.trace && claim.trace.length > 0) || claim.stage2?.coverageDecision === 'nicht gedeckt') {
     const incidentDate = claim.stage1?.incidentDate ? formatDateToGermanFormat(claim.stage1.incidentDate) : 'N/A';
     const reportedDate = claim.stage1?.reportedAt ? formatDateToGermanFormat(claim.stage1.reportedAt) : 'N/A';
 
@@ -91,8 +116,9 @@ export function run(claim: Claim): string {
     if (claim.trace && claim.trace.length > 0) {
       const traceEntries = claim.trace.map(entry => {
         const { date, time } = formatDateTimeToGerman(entry.at);
-        const note = entry.note || '';
-        return `<li>Stage ${entry.stage}, ${date} ${time}, ${entry.action}: ${note}</li>`;
+        // T5-REQ-006: Replace empty note with "–" instead of showing nothing
+        const note = entry.note ? escapeHtml(entry.note) : '–';
+        return `<li>Stage ${entry.stage}, ${date} ${time}, ${escapeHtml(entry.action)}: ${note}</li>`;
       }).join('');
       traceHtml = `
       <h3>Bearbeitungshistorie</h3>
@@ -117,7 +143,7 @@ export function run(claim: Claim): string {
     // T5-REQ-005: Show claim number and all processing steps in detail view
     detailSection = `
       <h2>Details</h2>
-      <p><strong>Vorgangsnummer:</strong> ${claim.claimId}</p>
+      <p><strong>Vorgangsnummer:</strong> ${escapeHtml(claim.claimId)}</p>
       ${rejectionDisplay}
       ${datesHtml}
       ${traceHtml}
@@ -125,6 +151,8 @@ export function run(claim: Claim): string {
   }
 
   // T5-REQ-005: Make detail view clickable from list row
+  // T5-REQ-006: Show stage with label and escape all text
+  const stageLabel = getStageLabel(claim.meta.currentStage);
   const html = `
     <html>
       <head>
@@ -150,12 +178,12 @@ export function run(claim: Claim): string {
           </thead>
           <tbody>
             <tr style="${rowStyle}">
-              <td>${claim.claimId}</td>
-              <td>${claim.stage1?.claimant?.name || 'N/A'}</td>
-              <td>${claim.stage1?.damageType || 'N/A'}</td>
+              <td>${escapeHtml(claim.claimId)}</td>
+              <td>${escapeHtml(claim.stage1?.claimant?.name || 'N/A')}</td>
+              <td>${escapeHtml(claim.stage1?.damageType || 'N/A')}</td>
               <td>${claim.meta.currentStage}</td>
-              <td>${statusMessage}</td>
-              <td><button onclick="document.getElementById('detail-section').classList.toggle('visible')">Details</button></td>
+              <td>${escapeHtml(statusMessage)}</td>
+              <td><button onclick="document.getElementById('detail-section').classList.toggle('visible')">Details – Stage ${claim.meta.currentStage}: ${escapeHtml(stageLabel)}</button></td>
             </tr>
           </tbody>
         </table>
