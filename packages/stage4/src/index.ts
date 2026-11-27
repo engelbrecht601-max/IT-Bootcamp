@@ -11,6 +11,7 @@ export type { Claim } from "./claim.js";
  */
 export function run(claim: Claim): Claim {
   // T4-REQ-001: Freigabe eines Falles bis 10.000€
+  // T4-REQ-002: Zahlung bei "unter Vorbehalt"
   const stage2 = claim.stage2;
   const stage3 = claim.stage3;
 
@@ -20,12 +21,19 @@ export function run(claim: Claim): Claim {
 
   // Check conditions for settlement approval
   const isGedeckt = coverageDecision === "gedeckt";
+  const isUnterVorbehalt = coverageDecision === "unter Vorbehalt";
   const isAssessmentComplete = !isProvisional;
   const hasAmount = assessedAmount && assessedAmount > 0;
   const withinLimit = assessedAmount ? assessedAmount <= 10000 : false;
   const hasRecipient = !!claim.stage1?.claimant?.name;
 
-  if (isGedeckt && isAssessmentComplete && hasAmount && withinLimit && hasRecipient) {
+  // T4-REQ-001: Fully covered cases up to 10,000€
+  const isReq001Approved = isGedeckt && isAssessmentComplete && hasAmount && withinLimit && hasRecipient;
+
+  // T4-REQ-002: Cases under reservation (no limit)
+  const isReq002Approved = isUnterVorbehalt && isAssessmentComplete && hasAmount && hasRecipient;
+
+  if (isReq001Approved || isReq002Approved) {
     // Approve settlement
     const now = new Date().toISOString();
     const recipient = claim.stage1?.claimant?.name || "Anspruchsteller";

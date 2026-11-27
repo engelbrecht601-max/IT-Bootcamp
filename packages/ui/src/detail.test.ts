@@ -104,3 +104,81 @@ test("[T5-REQ-002] Detailansicht funktioniert mit abweichenden Daten (anderes Da
   // Check that the claim ID is correct
   assert.match(html, /SCH-2026-00103/);
 });
+
+test("[T5-REQ-003] Abgelehnter Vorgang zeigt rote Kennzeichnung in Detailansicht", async () => {
+  // T5-REQ-003: Given a rejected claim SCH-2026-00103 with reason "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung."
+  // When I open the detail view, then the claim header is highlighted in red and the reason is visible next to or under the status line
+  const rejectedCase: Claim = {
+    ...baseDetailFixture,
+    claimId: "SCH-2026-00103",
+    meta: {
+      ...baseDetailFixture.meta,
+      currentStage: 2,
+    },
+    stage2: {
+      completedAt: "2026-11-05T14:45:00Z",
+      coverageDecision: "nicht gedeckt",
+      reasoning: "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung.",
+      deductible: 250.0,
+    },
+  };
+
+  const html = run(rejectedCase);
+
+  // Check that the HTML contains red styling indicator
+  assert.match(html, /red|background-color: red|background.*red|rot/i);
+
+  // Check that the HTML contains the rejection reason
+  assert.match(
+    html,
+    /Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung/
+  );
+
+  // Check that the claim ID is present
+  assert.match(html, /SCH-2026-00103/);
+});
+
+test("[T5-REQ-003] Abgelehnter Vorgang funktioniert mit abweichender Begründung", async () => {
+  // Modified copy of rejected case with different rejection reason:
+  // - Different claim ID (SCH-2026-00104)
+  // - Different damage type (Personenschaden)
+  // - Different rejection reason
+  const differentRejectCase: Claim = {
+    ...baseDetailFixture,
+    claimId: "SCH-2026-00104",
+    meta: {
+      ...baseDetailFixture.meta,
+      currentStage: 2,
+    },
+    stage1: {
+      ...baseDetailFixture.stage1!,
+      damageType: "Personenschaden",
+      description: "Besucher hat auf der Treppe des Mietshauses einen Sturz gehabt.",
+      injury: "Beinserienbuch mit Bruch",
+      claimant: {
+        name: "Dr. Petra Müller",
+        contact: "petra.mueller@example.org",
+      },
+    },
+    stage2: {
+      completedAt: "2026-11-06T10:30:00Z",
+      coverageDecision: "nicht gedeckt",
+      reasoning: "Die Haftung für Treppenstürze ist ausgeschlossen. Der Versicherte hat nicht dafür gesorgt, dass die Treppe in verkehrssicherer Weise begehbar war.",
+      deductible: 250.0,
+    },
+  };
+
+  const html = run(differentRejectCase);
+
+  // Check that the HTML contains red styling indicator
+  assert.match(html, /red|background-color: red|background.*red|rot/i);
+
+  // Check that the HTML contains the different rejection reason
+  assert.match(html, /Die Haftung für Treppenstürze ist ausgeschlossen/);
+
+  // Check that the modified claim ID is present
+  assert.match(html, /SCH-2026-00104/);
+
+  // Check that the modified damage type is present
+  assert.match(html, /Personenschaden/);
+});

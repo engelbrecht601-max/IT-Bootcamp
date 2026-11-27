@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { run } from "./index.js";
 import type { Claim } from "./claim.js";
 import standardfallFixture from "../../../fixtures/3-4/standardfall.json" assert { type: "json" };
+import grenzfallFixture from "../../../fixtures/3-4/grenzfall.json" assert { type: "json" };
 
 // T4-REQ-001: Freigabe eines Falles bis 10.000€
 test("[T4-REQ-001] Gegeben gedeckter Fall mit abgeschlossener Bewertung, dann wird Zahlung freigegeben", () => {
@@ -101,5 +102,110 @@ test("[T4-REQ-001] Gegeben fehlender Empfänger, dann wird keine Zahlung freigeg
     () => run(claim),
     /noch nicht implementiert/,
     "settlement should not be approved without a known recipient"
+  );
+});
+
+// T4-REQ-002: Zahlung bei "unter Vorbehalt"
+test("[T4-REQ-002] Gegeben unter Vorbehalt mit abgeschlossener Bewertung, dann wird Zahlung freigegeben", () => {
+  const claim = JSON.parse(JSON.stringify(grenzfallFixture)) as Claim;
+
+  const result = run(claim);
+
+  // Verify that stage4 block was added
+  assert(result.stage4, "stage4 block should exist");
+
+  // Verify settlementDecision is "Zahlung"
+  assert.equal(
+    result.stage4.settlementDecision,
+    "Zahlung",
+    "settlementDecision should be 'Zahlung'"
+  );
+
+  // Verify payoutAmount equals the assessed amount
+  assert.equal(
+    result.stage4.payoutAmount,
+    1250.0,
+    "payoutAmount should equal the assessed amount of 1250€"
+  );
+
+  // Verify completedAt is set
+  assert(result.stage4.completedAt, "completedAt should be set");
+
+  // Verify a new trace entry was added
+  const lastTrace = result.trace[result.trace.length - 1];
+  assert.equal(lastTrace.stage, 4, "last trace entry should be from stage 4");
+  assert.equal(lastTrace.action, "reguliert", "trace action should be 'reguliert'");
+
+  // Verify the claimant name from stage1 is documented
+  assert(result.stage4, "stage4 should exist");
+  assert.equal(
+    result.stage4.recipient,
+    "Emre Yıldız",
+    "recipient in stage4 result should be from stage1 claimant"
+  );
+});
+
+// T4-REQ-002: Verifying implementation with modified amount
+test("[T4-REQ-002] Gegeben unter Vorbehalt mit anderer Bewertung, dann wird dieser Betrag freigegeben", () => {
+  const claim = JSON.parse(JSON.stringify(grenzfallFixture)) as Claim;
+
+  // Modify the assessed amount to verify the implementation uses the actual value
+  if (!claim.stage3) claim.stage3 = { assessedAmount: 3500.0, provisional: false };
+  else {
+    claim.stage3.assessedAmount = 3500.0;
+    claim.stage3.provisional = false;
+  }
+
+  const result = run(claim);
+
+  // Verify stage4 block was added
+  assert(result.stage4, "stage4 block should exist");
+
+  // Verify payoutAmount matches the modified assessed amount
+  assert.equal(
+    result.stage4.payoutAmount,
+    3500.0,
+    "payoutAmount should equal the modified assessed amount of 3500€"
+  );
+
+  assert.equal(
+    result.stage4.settlementDecision,
+    "Zahlung",
+    "settlementDecision should be 'Zahlung'"
+  );
+
+  // Verify recipient is documented in stage4 result
+  assert.equal(
+    result.stage4.recipient,
+    "Emre Yıldız",
+    "recipient should be documented from stage1"
+  );
+});
+
+// T4-REQ-002: Verifying with modified name
+test("[T4-REQ-002] Gegeben unter Vorbehalt mit anderer Name, dann wird neuer Name als Empfänger dokumentiert", () => {
+  const claim = JSON.parse(JSON.stringify(grenzfallFixture)) as Claim;
+
+  // Modify the claimant name to verify it is properly used
+  if (claim.stage1?.claimant) {
+    claim.stage1.claimant.name = "Eva Muster";
+  }
+
+  const result = run(claim);
+
+  // Verify stage4 block was added
+  assert(result.stage4, "stage4 block should exist");
+
+  // Verify recipient is the modified name
+  assert.equal(
+    result.stage4.recipient,
+    "Eva Muster",
+    "recipient should be the modified name 'Eva Muster'"
+  );
+
+  assert.equal(
+    result.stage4.settlementDecision,
+    "Zahlung",
+    "settlementDecision should still be 'Zahlung'"
   );
 });
