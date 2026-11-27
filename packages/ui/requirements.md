@@ -135,7 +135,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Umsetzung zeigt jetzt eine Zeile pro Vorgang, aber kein Test prüft das: Alle Tests übergeben nur einen einzelnen Vorgang, und die Stage-Prüfung (/2|Stage 2/) wäre auch bei falscher Anzeige grün; ebenso fehlt eine Prüfung, dass der rote Punkt nur beim abgelehnten Vorgang und in der letzten Spalte steht.
+- **Verifiziert:** nein, 2026-11-27: Die Tests sind zu schwach: Die Stage-Spalte wird nur mit /2|Stage 2/ geprüft (trifft schon auf '2026' in der Schadennummer, table.test.ts Test 1), der rote Punkt wird nicht als letzte Spalte der richtigen Zeile geprüft, und die Zeilenzahl nur mit 'mindestens 2'; eine falsche Stage-Anzeige oder ein Punkt in der falschen Spalte bliebe grün. Die Umsetzung selbst verhielt sich bei allen 12 Musterakten und abgewandelten Eingaben richtig.
 
 ## Offene Fragen an die Fachperson
 
