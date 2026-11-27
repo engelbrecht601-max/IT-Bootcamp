@@ -68,7 +68,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich Verdienstausfälle bei Personenschaden berücksichtigen, damit die Schadenhöhe vollständig berechnet wird.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Personenschaden mit gebrochenen Handgelenk, Verdienstausfall mit Nachweis 500 €, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 3.250 € (3.000 € + 500 € − 250 €) und die Berechnung ist dokumentiert.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
