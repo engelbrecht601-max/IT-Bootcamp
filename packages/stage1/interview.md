@@ -23,3 +23,15 @@ Es reicht aber nicht, dass die Angaben vorhanden sind, sie müssen auch stimmen.
 Der Schadentag darf außerdem nicht in der Zukunft liegen und nicht nach dem Tag der Meldung. Sonst lege ich den Vorgang ebenfalls nicht an, und das ist dann ein ungültiger Schadentag. Das ist ein anderer Fall als eine unvollständige Meldung.
 
 Erfüllt die Meldung diese Punkte, lege ich sie an und gebe sie weiter.
+
+**Gruppe:** Okay. wie siehts aus mit grenzfällen? was fällt unter grenzfällen und wie wird mit denen gehandlet?
+
+**Fachperson:** Grenzfälle sind für mich die Meldungen, bei denen es knapp wird, ohne dass sie falsch sind. Das häufigste Beispiel ist die Spätmeldung. Liegen zwischen Schadentag und Meldung mehr als sechs Monate, lege ich den Vorgang trotzdem an. Ich markiere ihn aber deutlich für die Deckungsprüfung. Ob die Verspätung schadet, entscheide ich nicht. Mein Kollege dort muss es nur sofort sehen.
+
+Dabei zählt der Kalendertag. Bei einem Schaden am 15.03. ist eine Meldung am 15.09. noch rechtzeitig. Am 16.09. ist sie verspätet. Gibt es den Tag im Zielmonat nicht, etwa bei einem Schaden am 31.08., gilt der Monatsletzte.
+
+Im letzten Winter ist zum Beispiel ein Paketzusteller vor einem Haus ausgerutscht. Der Anwalt hat sich erst elf Monate später gemeldet. Das war eine klassische Spätmeldung.
+
+Ein Schaden am Tag der Meldung selbst ist übrigens in Ordnung. Nur ein Schadentag danach wäre ungültig.
+
+Welchen Bereich meinen Sie genau, die Fristen oder eher Meldungen, die an anderer Stelle knapp sind?
