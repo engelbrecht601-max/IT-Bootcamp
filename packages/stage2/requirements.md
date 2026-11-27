@@ -52,7 +52,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Der Winterdienst-Hinweis erscheint schon, wenn nur das Wort 'Mietvertrag' in der Beschreibung steht (z. B. Sturz im Treppenhaus, siehe Mietvertrag), und fehlt, wenn der Winterdienst anders formuliert ist (Gehweg vereist, Winterdienst bei Mietern); der Code prüft den Winterdienst nicht (packages/stage2/src/index.ts, Regex /Mietvertrag/). Der Fehler mit dem Monatsende ist behoben.
+- **Verifiziert:** nein, 2026-11-27: Die Fristprüfung hängt von der Zeitzone des Rechners ab: Bei anderer Systemzeit (z. B. TZ=America/Los_Angeles) wird die Meldung am 15.09.2026 zum Schaden vom 15.03.2026 fälschlich als verspätet 'unter Vorbehalt' bewertet (index.ts, getDateOnly/isLateReport mischen UTC-Datum mit lokalen getFullYear/getMonth/getDate).
 
 ### T2-REQ-003: Eigenschaden ablehnen
 
