@@ -93,6 +93,17 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die Bearbeiternamen stehen nur in den Musterakten, weil die Oberfläche die gemeinsamen Dateien in fixtures/ selbst verändert hat (assignedTo ergänzt). Der Contract kennt kein Feld für den Bearbeiter, mit den echten Musterakten zeigt die Statuszeile keinen Bearbeiter; die Tests sind nur dank der geänderten Akten grün.
 
+### T5-REQ-006: Ablehnung in der Detailansicht deutlich anzeigen
+
+- **User Story:** Als Sachbearbeiterin möchte ich in der Detailansicht beim Abschluss deutlich erkennen, wenn ein Vorgang abgelehnt wurde, damit ich die Ablehnung nicht übersehe.
+- **Akzeptanzkriterien:**
+  1. Gegeben der Ablehnungsfall (fixtures/4-ende/ablehnungskandidat), wenn die Detailansicht geladen wird, dann zeigt die Seite außer der Statuszeile oben noch eine zweite, deutlich erkennbare Warnung an, dass der Vorgang abgelehnt ist.
+  2. Gegeben der Standardfall (fixtures/4-ende/standardfall), wenn die Detailansicht geladen wird, dann zeigt die Seite diese Warnung nicht.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
