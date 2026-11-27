@@ -112,8 +112,8 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich Gutachterberichte zu großen Schäden erfassen und die Bewertung auf Basis der Gutachterfeststellungen durchführen, damit die Leistung auf Grundlage einer unabhängigen Prüfung reguliert wird.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Sachschaden mit Kostenvoranschlag 5.500 €, ein Gutachterbericht zeigt Reparaturkosten von 5.200 €, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 4.950 € (5.200 € − 250 €) und die Quelle ist „Gutachterbericht" dokumentiert.
-  2. Gegeben ein Sachschaden mit Gutachterbericht, der einen Totalschaden feststellt, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe dem Zeitwert des Fahrzeugs entsprechend (dokumentiert als „Totalschaden") und wird mit dem Selbstbehalt verrechnet.
-  3. Gegeben ein Sachschaden mit Gutachterbericht, der eine Wertminderung von 800 € feststellt, wenn die Bewertung durchgeführt wird, dann wird diese zur Schadenhöhe hinzugerechnet und als „Wertminderung dokumentiert".
+  2. Gegeben ein Sachschaden mit Gutachterbericht, der einen Totalschaden mit Zeitwert 18.000 € feststellt, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 17.750 € (18.000 € − 250 €) und ist dokumentiert als „Totalschaden".
+  3. Gegeben ein Sachschaden mit Gutachterbericht zeigt Reparaturkosten von 7.000 € und Wertminderung 500 €, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 7.250 € (7.000 € + 500 € − 250 €) und ist dokumentiert als „mit Wertminderung".
 - **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
