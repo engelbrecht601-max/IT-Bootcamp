@@ -70,6 +70,17 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 > Die Begründung im Ablehnungsschreiben muss für den Kunden verständlich formuliert sein, nicht in Juristendeutsch.
 
+### T4-REQ-004: Sachbearbeiter:in zuweisen
+
+- **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich den Namen des zuständigen Sachbearbeiters dokumentieren, damit nachverfolgbar ist, wer den Fall bearbeitet hat.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Schaden mit Deckungsentscheidung „gedeckt", abgeschlossener Bewertung, bewerteter Betrag 2.090 € wie SCH-2026-00101 und der Sachbearbeiter wurde vom UI auf „Maria Schmidt" zugewiesen, wenn die Regulierung diesen Fall bearbeitet, dann wird der Akte ein stage4-Block mit assignedTo „Maria Schmidt" hinzugefügt.
+  2. Gegeben ein Schaden wie SCH-2026-00101 und noch keine Zuweisung durch das UI (assignedTo ist leer), wenn die Regulierung diesen Fall bearbeitet, dann bleibt assignedTo im stage4-Block leer.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
