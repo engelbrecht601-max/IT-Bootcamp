@@ -60,9 +60,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich Schäden, die nicht gedeckt sind, mit 0 € bewerten und dokumentieren, damit die Regulierung nachvollziehen kann, warum keine Zahlung erfolgt.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Schaden mit Deckungsentscheidung „nicht gedeckt" und Forderung 8.900 €, wenn die Bewertung durchgeführt wird, dann wird der Versicherungsanteil mit 0 € berechnet und die Berechnung „Forderung 8.900,00 € − nicht gedeckt, anerkannt 0,00 €" aufgezeichnet.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
