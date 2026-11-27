@@ -39,7 +39,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ist ein Schaden mit Vertrag GH-4711023, Schadentag 01.11.2026, gemeldet am 03.11.2026, Auto des Nachbarn. Wenn die Deckungsprüfung läuft, dann prüft sie (1) dass der Vertrag am Schadentag bestand, (2) dass es ein Drittschaden ist, (3) dass die Meldung innerhalb von 6 Monaten kam, und gibt aus: coverageDecision „gedeckt".
   2. Gegeben ist ein Schaden mit unbekannter oder beendeter Vertragnummer, oder Schadentag vor Vertragsbeginn, oder kein Drittschaden, oder Meldung nach mehr als 180 Tagen. Wenn die Deckungsprüfung läuft, dann gibt sie aus: coverageDecision „nicht gedeckt".
-- **Status:** umgesetzt
+- **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die Drittschaden-Prüfung schaut nur auf die Art der Sache: Die Musterakte Ablehnungskandidat (Schaden in der selbst genutzten Einliegerwohnung des Versicherungsnehmers, Einbauküche und Parkett) wird als gedeckt ausgegeben, mit der Begründung gedeckter Drittschaden, obwohl nirgends geprüft wird, wem die Sache gehört (index.ts, isThirdPartyDamage; erwartet laut fixtures/2-3: nicht gedeckt). Außerdem wird ein Fenster des Nachbarn (Gebäudeteil) als nicht gedeckt abgelehnt, im Widerspruch zur eigenen Auslegung, und Test 9 sichert diesen Fehler ab.
