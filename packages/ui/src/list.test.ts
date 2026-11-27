@@ -343,7 +343,7 @@ test("[T5-REQ-005] Detailansicht rot für abgelehnten Vorgang mit Ablehnungsgrun
       contractVersion: "1.1.0",
       createdAt: "2026-11-06T09:00:00Z",
       currentStage: 2,
-      testCase: "Ablehnungsfall",
+      testCase: "Ablehnungskandidat",
     },
     trace: [
       {
@@ -355,7 +355,7 @@ test("[T5-REQ-005] Detailansicht rot für abgelehnten Vorgang mit Ablehnungsgrun
       {
         stage: 2,
         at: "2026-11-06T14:00:00Z",
-        action: "abgelehnt",
+        action: "abgebrochen",
         note: "Deckung geprüft, nicht gedeckt.",
       },
     ],

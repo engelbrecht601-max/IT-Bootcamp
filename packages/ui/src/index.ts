@@ -58,7 +58,7 @@ export function run(claim: Claim): string {
 
   // Check if claim is rejected (coverage not approved)
   if (claim.error?.code === 'KEINE_DECKUNG' || claim.stage2?.coverageDecision === 'nicht gedeckt') {
-    statusMessage = claim.error?.message || `Abgelehnt: ${claim.stage2?.reasoning || 'Keine Deckung'}`;
+    statusMessage = claim.error?.message || `abgelehnt: ${claim.stage2?.reasoning || 'Keine Deckung'}`;
     rowStyle = 'background-color: red; color: white;';
   }
   // Check if claim has an error (aborted)
