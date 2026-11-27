@@ -53,7 +53,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Der Winterdienst-Hinweis steht fest im Code und wird bei jeder Spätmeldung angehängt, auch wenn die Akte nichts mit Winterdienst zu tun hat (Test: Dachziegel-Schaden auf Auto, 11 Monate spät, liefert trotzdem den Winterdienst-Hinweis; packages/stage2/src/index.ts, hints.push). Der Code prüft nirgends, ob in der Akte vom Winterdienst die Rede ist. Nebenbefund: Schadentag 31.08.2026 und Meldung 03.03.2027 gilt wegen Monatsende-Überlauf als rechtzeitig, obwohl 6 Monate am 28.02. enden.
 
 ### T2-REQ-003: Eigenschaden ablehnen
 
