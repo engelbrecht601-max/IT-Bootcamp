@@ -65,7 +65,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Entscheidung hängt an einzelnen Stichwörtern im Meldetext: Ein Wasserschaden in der Nachbarwohnung wird fälschlich als Eigentumsschaden abgelehnt, sobald im Text das Wort Eigentümer oder Einliegerwohnung vorkommt (z. B. Wohnung nebenan, der Eigentümer dort meldet, oder Wasser aus der Nachbarwohnung, Einliegerwohnung trocken), obwohl Kriterium 3 gedeckt verlangt; die Tests treffen nur das Wort Nachbarwohnung.
+- **Verifiziert:** nein, 2026-11-27: Die Entscheidung hängt an Stichwörtern im Meldetext: Ein Wasserschaden in der Nachbarwohnung wird fälschlich als Eigentumsschaden abgelehnt, sobald zusätzlich das Wort Eigentümer oder Einliegerwohnung vorkommt (z. B. 'Wohnung nebenan, der Eigentümer dort meldet Wasserschaden' ergibt nicht gedeckt, Kriterium 3 verlangt gedeckt); die Tests treffen nur das Wort Nachbarwohnung. Ein Rohrbruch ohne jedes Stichwort gilt zudem als gedeckt.
 
 ## Offene Fragen an die Fachperson
 

@@ -85,8 +85,7 @@ export function run(claim: Claim): Claim {
   // Decision is based on location description: "Einliegerwohnung" (not covered) vs "Nachbarwohnung" (covered).
   const descriptionLower = description?.toLowerCase() || "";
   const hasNeighborDescription = descriptionLower.includes("nachbarwohnung");
-  const hasOwnDescription = descriptionLower.includes("einliegerwohnung") ||
-    (descriptionLower.includes("eigentümer") && !hasNeighborDescription);
+  const hasOwnDescription = descriptionLower.includes("einliegerwohnung");
 
   const isOwnPropertyDamage = covered && damageType === "Sachschaden" && hasOwnDescription;
 
