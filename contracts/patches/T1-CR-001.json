@@ -1,0 +1,46 @@
+{
+  "id": "T1-CR-001",
+  "task": 1,
+  "requirementId": "T1-REQ-001",
+  "rationale": "Markiert die Vollständigkeit eines Vorgangs und speichert die Schadensart-Details.",
+  "fragment": {
+    "properties": {
+      "stage1": {
+        "properties": {
+          "isComplete": {
+            "description": "Markiert, ob der Vorgang mit allen Pflichtangaben und Schadensart-Details vollständig ist.",
+            "type": "boolean"
+          },
+          "damageDetails": {
+            "description": "Strukturierte Angaben zur Schadensart.",
+            "type": "object",
+            "properties": {
+              "damageKind": {
+                "type": "string",
+                "enum": [
+                  "Sachschaden",
+                  "Personenschaden"
+                ],
+                "description": "Art des Schadens."
+              },
+              "description": {
+                "type": "string",
+                "description": "Beschreibung des Sachschadens."
+              },
+              "injury": {
+                "type": "string",
+                "description": "Beschreibung der Verletzung bei Personenschaden."
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T11:16:03.127Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T11:16:03.127Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
