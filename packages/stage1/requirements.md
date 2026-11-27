@@ -59,6 +59,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (3/3). Mit abgewandelten Eingaben geprüft: Meldung 28.2.2027 23:30 UTC (in Deutschland 1.3.) bei Schadentag 31.8.2026 gilt jetzt als verspätet; 22:59 UTC noch rechtzeitig. Sommerzeit-Grenze (Schadentag 15.1.2026: 21:59 UTC rechtzeitig, 22:30 UTC verspätet) stimmt. Monatsende 30.9.2026 korrekt. Conformance Stage 1 grün. Lücke: Tests prüfen die Zeitzonen-Grenze nicht, nur Tagesbeispiele.
 
+### T1-REQ-003: Möglichen Eigenschaden erkennen und markieren
+
+- **User Story:** Als Sachbearbeiter:in möchte ich erkennen, wenn der Anspruchsteller der Versicherungsnehmer selbst oder dessen Hausverwaltung ist, damit ich das deutlich markiere und der Kollege bei der Deckungsprüfung sofort sieht, dass ein möglicher Eigenschaden vorliegt.
+- **Akzeptanzkriterien:**
+  1. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" und Anspruchsteller "Hausverwaltung Kramer & Söhne GbR" (die eingetragene Hausverwaltung), wenn die Meldung verarbeitet wird, dann wird im `stage1`-Block `potentialSelfDamage` auf `true` gesetzt.
+  2. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" und Anspruchsteller "Heinrich Kramer" (der Versicherungsnehmer selbst), wenn die Meldung verarbeitet wird, dann wird `potentialSelfDamage` auf `true` gesetzt.
+  3. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" und Anspruchsteller "Max Müller" (nicht im Bestand), wenn die Meldung verarbeitet wird, dann wird `potentialSelfDamage` auf `false` gesetzt.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage1/src/index.ts
+- **Verifiziert:** 2026-11-27, Tests grün (3/3), prüfen potentialSelfDamage direkt. Abgewandelt geprüft: Hausverwaltung und Versicherungsnehmer von GH-4712390 true, Max Müller false, andere Schreibweise der Scheinnummer true, unbekannte Nummer GH-9999999 false; Werte kommen aus dem Vertragsbestand. Conformance Stage 1 grün. Lücke: Tests prüfen weder Hinweistext noch andere Verträge.
+
 ## Offene Fragen an die Fachperson
 
 - 
