@@ -276,3 +276,96 @@ test("[T4-REQ-003] Gegeben anderer nicht gedeckter Fall mit anderer Schadennumme
     "modified claimId should be preserved"
   );
 });
+
+// T4-REQ-003: Ablehnungsschreiben mit Schadennummer
+test("[T4-REQ-003] Gegeben nicht gedeckter Fall, dann enthält Ablehnungsschreiben die Schadennummer", () => {
+  const claim = JSON.parse(JSON.stringify(ablehnungskandidatFixture)) as Claim;
+
+  const result = run(claim);
+
+  // Verify stage4 block was added
+  assert(result.stage4, "stage4 block should exist");
+
+  // Verify rejectionLetter exists
+  assert(result.stage4.rejectionLetter, "rejectionLetter should be created for rejection");
+
+  // Verify rejectionLetter contains the claim ID
+  assert(
+    result.stage4.rejectionLetter.includes(claim.claimId),
+    `rejectionLetter should contain the claim ID ${claim.claimId}`
+  );
+
+  // Verify rejectionLetter contains the claim ID in the expected format
+  assert(
+    result.stage4.rejectionLetter.includes("SCH-2026-00103"),
+    "rejectionLetter should contain the specific claim ID SCH-2026-00103"
+  );
+});
+
+// T4-REQ-003: Ablehnungsschreiben mit Begründung
+test("[T4-REQ-003] Gegeben nicht gedeckter Fall, dann enthält Ablehnungsschreiben die Begründung aus stage2", () => {
+  const claim = JSON.parse(JSON.stringify(ablehnungskandidatFixture)) as Claim;
+
+  const result = run(claim);
+
+  // Verify stage4 block was added
+  assert(result.stage4, "stage4 block should exist");
+
+  // Verify rejectionLetter exists
+  assert(result.stage4.rejectionLetter, "rejectionLetter should be created for rejection");
+
+  // Verify rejectionLetter contains the reasoning
+  const reasoning = claim.stage2?.reasoning || "";
+  assert(
+    result.stage4.rejectionLetter.includes(reasoning),
+    `rejectionLetter should contain the reasoning from stage2: "${reasoning}"`
+  );
+});
+
+// T4-REQ-003: Ablehnungsschreiben mit Widerspruchsrecht
+test("[T4-REQ-003] Gegeben nicht gedeckter Fall, dann enthält Ablehnungsschreiben einen Hinweis auf Widerspruchsrecht mindestens einen Monat", () => {
+  const claim = JSON.parse(JSON.stringify(ablehnungskandidatFixture)) as Claim;
+
+  const result = run(claim);
+
+  // Verify stage4 block was added
+  assert(result.stage4, "stage4 block should exist");
+
+  // Verify rejectionLetter exists
+  assert(result.stage4.rejectionLetter, "rejectionLetter should be created for rejection");
+
+  // Verify rejectionLetter contains notice about right of appeal
+  const letterLower = result.stage4.rejectionLetter.toLowerCase();
+  const hasMonthNotice = letterLower.includes("monat") || letterLower.includes("month");
+  assert(hasMonthNotice, "rejectionLetter should contain notice about right of appeal with time period (at least one month)");
+
+  // Verify it mentions appeal/objection rights specifically
+  const hasAppealNotice =
+    letterLower.includes("widerspruch") ||
+    letterLower.includes("einspruch") ||
+    letterLower.includes("appeal") ||
+    letterLower.includes("recht");
+  assert(hasAppealNotice, "rejectionLetter should mention the right to appeal/object (Widerspruch/Einspruch)");
+});
+
+// T4-REQ-003: Ablehnungsschreiben mit abgewandelter Begründung
+test("[T4-REQ-003] Gegeben nicht gedeckter Fall mit anderer Begründung, dann wird diese im Ablehnungsschreiben verwendet", () => {
+  const claim = JSON.parse(JSON.stringify(ablehnungskandidatFixture)) as Claim;
+
+  // Modify the reasoning to verify it's actually used
+  const modifiedReasoning = "Dies ist eine andere Begründung für die Ablehnung.";
+  if (claim.stage2) {
+    claim.stage2.reasoning = modifiedReasoning;
+  }
+
+  const result = run(claim);
+
+  // Verify stage4 block was added
+  assert(result.stage4, "stage4 block should exist");
+
+  // Verify rejectionLetter contains the modified reasoning
+  assert(
+    result.stage4.rejectionLetter.includes(modifiedReasoning),
+    `rejectionLetter should contain the modified reasoning: "${modifiedReasoning}"`
+  );
+});
