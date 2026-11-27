@@ -79,7 +79,7 @@ test("[T5-REQ-002] Detailansicht funktioniert mit abweichenden Daten (anderes Da
       createdAt: "2026-01-01T08:00:00Z",
     },
     report: {
-      ...baseDetailFixture.report,
+      ...baseDetailFixture.report!,
       receivedAt: "2026-01-15T14:00:00Z",
       answers: {
         ...baseDetailFixture.report!.answers,

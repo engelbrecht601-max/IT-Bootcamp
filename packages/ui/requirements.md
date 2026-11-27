@@ -50,10 +50,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich in der Detailansicht das Schadendatum und das Meldedatum sehen, damit ich weiß, wie lange ein Fall schon liegt.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Vorgang SCH-2026-00102, Schadendatum 19.12.2025, Meldedatum 04.11.2026. Wenn ich die Detailansicht aufrufe, dann sehe ich beide Daten in deutschem Format (19.12.2025 und 04.11.2026).
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Das Meldedatum wird in UTC statt in deutscher Zeit angezeigt: Eine Meldung vom 04.11.2026 um 23:30 UTC (also 05.11.2026, 00:30 Uhr in Deutschland) erscheint als 04.11.2026; ebenso 30.06.2025 22:30 UTC statt 01.07.2025. Ursache: index.ts formatDateToGermanFormat nutzt getUTC*, die Regel verlangt Europe/Berlin. Kein Test deckt das ab.
+- **Verifiziert:** 2026-11-27, Tests grün (2/2). Abgewandelte Akten per run(): Meldezeit 04.11.2026 23:30 UTC erscheint als 05.11.2026, 30.06.2025 22:30 UTC als 01.07.2025 (deutsche Zeit, der frühere Blocker ist behoben); Daten kommen aus der Akte. Lücke ohne Blocker: kein Test prüft die Zeitzonenumrechnung; Schadendatum ohne Uhrzeit wird nicht umgerechnet-sicher getestet.
 
 ## Offene Fragen an die Fachperson
 
