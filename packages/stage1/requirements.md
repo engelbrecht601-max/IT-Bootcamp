@@ -33,12 +33,13 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 ## Anforderungen
 
-### T1-REQ-001: Pflichtangaben einer Schadenmeldung erfassen
+### T1-REQ-001: Schadenmeldung mit Pflichtangaben aufnehmen und optional erweitern
 
-- **User Story:** Als Sachbearbeiter:in möchte ich die Pflichtangaben einer Schadenmeldung erfassen, damit ich den Vorgang mit vollständiger Information anlegen kann.
+- **User Story:** Als Sachbearbeiter:in möchte ich die Pflichtangaben einer Schadenmeldung erfassen und optional weitere Informationen hinzufügen, damit ich den Vorgang mit vollständiger oder erweiterter Information anlegen kann.
 - **Akzeptanzkriterien:**
   1. Gegeben: Ein Melder mit Versicherungsscheinnummer, Namen des Anspruchstellers, Schadentag, Hergang und Schadensart. Wenn: Alle fünf Angaben vorhanden sind. Dann: Der Vorgang wird angelegt und als vollständig markiert.
   2. Gegeben: Ein Melder ohne eine der fünf Pflichtangaben. Wenn: Die Meldung eingegeben wird. Dann: Der Vorgang wird nicht angelegt, sondern die fehlende Angabe wird angefordert.
+  3. Gegeben: Ein Melder mit Pflichtangaben und zusätzlich Betrag, Kostenvoranschlag, Schadensart-Details (Sachschaden mit Beschreibung oder Personenschaden mit Verletzung). Wenn: Diese optionalen Angaben eingegeben werden. Dann: Der Vorgang wird angelegt und alle optionalen Angaben werden erfasst.
 - **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
