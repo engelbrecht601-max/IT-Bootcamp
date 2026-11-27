@@ -42,7 +42,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Drittschaden ignoriert die Schadenart: Ein Personenschaden mit angegebenem Fahrzeug wird als gedeckt ausgegeben, obwohl die eigene Auslegung Personenschäden ausschließt. Zugleich wird ein zerstörtes Fenster des Nachbarn (Gebäudeteil) abgelehnt, obwohl die Auslegung Fenster als Drittschaden nennt; Test 9 sichert dieses falsche Verhalten ab (index.ts isThirdPartyDamage).
+- **Verifiziert:** nein, 2026-11-27: Die Drittschaden-Prüfung ignoriert die Schadenart: Ein Personenschaden mit angegebenem Fahrzeug wird als gedeckt ausgegeben (Probe mit abgewandelter Standardakte). Zudem wird ein zerstörtes Fenster des Nachbarn als nicht gedeckt abgelehnt, obwohl die eigene Auslegung Fenster als Drittschaden nennt; Test 9 sichert das falsche Verhalten ab (packages/stage2/src/index.ts, isThirdPartyDamage).
 
 > **Auslegungsentscheidungen:**
 > - Drittschaden: Ein Schaden ist ein Drittschaden, wenn die beschädigte Sache fremdes Eigentum ist (z.B. Fahrzeug, Fenster, Einrichtung), aber nicht das versicherte Gebäude und nicht Personenschäden.
