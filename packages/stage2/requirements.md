@@ -62,7 +62,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-28 (Rohrbruch in der Einliegerwohnung: Wasserschaden an Parkett und Küche, vom Versicherungsnehmer selbst genutzt), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt".
   2. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-28 (Rohrbruch in der Einliegerwohnung: Wasserschaden an Parkett und Küche), ohne Angabe, wer die Wohnung nutzt, wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", weil es ein Eigentumsschaden ist.
   3. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-28 (Wasserschaden in der Nachbarwohnung, gemeldet durch den dortigen Eigentümer), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „gedeckt", weil es kein Eigentumsschaden ist.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Eigenschaden sucht nur Schlagwörter im Freitext (Zeilen 79-83 in packages/stage2/src/index.ts) und vergleicht nichts mit dem Versicherungsnehmer: Dieselbe Einliegerwohnung des Versicherungsnehmers gilt ohne die Wörter selbst/Eigentümer als gedeckt, ein Schaden beim Nachbarn mit diesen Wörtern als nicht gedeckt. Nachgestellt mit abgewandelter Musterakte, Tests bleiben grün.

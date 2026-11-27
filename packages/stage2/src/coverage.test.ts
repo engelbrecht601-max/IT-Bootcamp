@@ -266,3 +266,95 @@ test("[T2-REQ-003] Gegeben Eigentumsschaden mit modifizierter Akte (anderes Datu
   // Current stage should be advanced to stage 3
   assert.strictEqual(result.meta.currentStage, 3, "Current stage should advance to 3");
 });
+
+test("[T2-REQ-003] Gegeben Rohrbruch ohne Angabe, wer die Wohnung nutzt, dann nicht gedeckt als Eigentumsschaden", () => {
+  // Create a modified claim with same property damage scenario but WITHOUT mentioning who uses the apartment
+  // This tests that property damage is correctly identified even without explicit ownership mention
+  const claimNoOwnershipMention: Claim = {
+    ...ablehnungskandidat,
+    claimId: "SCH-2026-00108",
+    report: {
+      ...ablehnungskandidat.report,
+      receivedAt: "2026-11-05T09:47:00Z",
+      answers: {
+        ...ablehnungskandidat.report?.answers,
+        description: "Durch einen Rohrbruch im Keller ist Wasser in die Einliegerwohnung gelaufen. Parkett und Küche sind beschädigt.",
+      },
+    },
+    stage1: {
+      ...ablehnungskandidat.stage1,
+      description: "Durch einen Rohrbruch im Keller ist Wasser in die Einliegerwohnung gelaufen. Parkett und Küche sind beschädigt.",
+    },
+  };
+
+  const result = run(claimNoOwnershipMention);
+
+  // Even without mentioning owner, property damage should be "nicht gedeckt"
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "nicht gedeckt",
+    "Coverage decision should be 'nicht gedeckt' for property damage to insured's own apartment even without explicit ownership mention"
+  );
+
+  // Should not have deductible for property damage
+  assert.strictEqual(
+    result.stage2?.deductible,
+    undefined,
+    "Deductible should not be provided for property damage"
+  );
+
+  // Should have trace entry for stage 2
+  assert(result.trace.some((t) => t.stage === 2 && t.action === "geprüft"), "Should have trace entry for stage 2");
+
+  // Current stage should be advanced to stage 3
+  assert.strictEqual(result.meta.currentStage, 3, "Current stage should advance to 3");
+});
+
+test("[T2-REQ-003] Gegeben Wasserschaden in Nachbarwohnung, gemeldet vom dortigen Eigentümer, dann gedeckt", () => {
+  // Create a claim for damage to a neighbor's apartment (NOT the insured's property)
+  // This should be covered because it's third-party property damage, not property damage to the insured
+  const neighborClaimant: Claim = {
+    ...ablehnungskandidat,
+    claimId: "SCH-2026-00109",
+    report: {
+      ...ablehnungskandidat.report,
+      receivedAt: "2026-11-05T10:30:00Z",
+      answers: {
+        ...ablehnungskandidat.report?.answers,
+        claimantName: "Thomas Müller",
+        claimantContact: "thomas.mueller@example.org",
+        description: "Wasserschaden in der Nachbarwohnung. Der Rohrbruch erfolgte im Gebäude des Versicherungsnehmers, aber das Wasser floss in meine Wohnung. Parkett und Küche sind beschädigt.",
+      },
+    },
+    stage1: {
+      ...ablehnungskandidat.stage1,
+      description: "Wasserschaden in der Nachbarwohnung. Der Rohrbruch erfolgte im Gebäude des Versicherungsnehmers, aber das Wasser floss in meine Wohnung. Parkett und Küche sind beschädigt.",
+      claimant: {
+        name: "Thomas Müller",
+        contact: "thomas.mueller@example.org",
+      },
+    },
+  };
+
+  const result = run(neighborClaimant);
+
+  // For damage to third-party property (neighbor), should be covered
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "gedeckt",
+    "Coverage decision should be 'gedeckt' for damage to third-party property (neighbor's apartment)"
+  );
+
+  // Should have deductible for covered claim
+  assert.strictEqual(
+    result.stage2?.deductible,
+    250,
+    "Deductible should be provided for covered third-party damage claim"
+  );
+
+  // Should have trace entry for stage 2
+  assert(result.trace.some((t) => t.stage === 2 && t.action === "geprüft"), "Should have trace entry for stage 2");
+
+  // Current stage should be advanced to stage 3
+  assert.strictEqual(result.meta.currentStage, 3, "Current stage should advance to 3");
+});
