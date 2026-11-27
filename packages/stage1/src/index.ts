@@ -10,5 +10,54 @@ export type { Claim } from "./claim.js";
  * Übergabe an: Deckungsprüfung (Task 2).
  */
 export function run(claim: Claim): Claim {
-  throw new Error(`Stage 1 ist noch nicht implementiert (${claim.claimId}).`);
+  // T1-REQ-001: Erfasse die fünf wesentlichen Daten und normalisiere sie
+
+  if (!claim.report?.answers) {
+    throw new Error(`No report data found (${claim.claimId}).`);
+  }
+
+  const answers = claim.report.answers;
+  const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+
+  const normalizePolicy = (input: string): string => {
+    return input.replace(/\s+/g, "-").toUpperCase();
+  };
+
+  const normalizeDate = (input: string): string => {
+    const [day, month, year] = input.split(".");
+    const d = String(day).padStart(2, "0");
+    const m = String(month).padStart(2, "0");
+    return `${year}-${m}-${d}`;
+  };
+
+  const stage1 = {
+    policyNumber: normalizePolicy(answers.policyNumber),
+    incidentDate: normalizeDate(answers.incidentDate),
+    description: answers.description,
+    claimant: {
+      name: answers.claimantName,
+    },
+    damageType: answers.damageType,
+    reportedAt: claim.report.receivedAt,
+    completedAt: now,
+  };
+
+  const trace = [
+    ...claim.trace,
+    {
+      stage: 1 as const,
+      at: now,
+      action: "erfasst" as const,
+    },
+  ];
+
+  return {
+    ...claim,
+    stage1,
+    trace,
+    meta: {
+      ...claim.meta,
+      currentStage: 2 as const,
+    },
+  };
 }
