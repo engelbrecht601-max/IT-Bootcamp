@@ -78,9 +78,10 @@ export function run(claim: Claim): Claim {
   const lowerDesc = description?.toLowerCase() || "";
   const isOwnPropertyDamage =
     damageType === "Sachschaden" &&
-    (lowerDesc.includes("eigentümer") ||
-      (lowerDesc.includes("selbst") && lowerDesc.includes("genutzt")) ||
-      (lowerDesc.includes("versicherungsnehmer") && lowerDesc.includes("selbst")));
+    ((lowerDesc.includes("versicherungsnehmer") && lowerDesc.includes("selbst")) ||
+      lowerDesc.includes("vom eigentümer selbst") ||
+      lowerDesc.includes("des eigentümer") ||
+      (lowerDesc.includes("eigentümer") && lowerDesc.includes("selbst")));
 
   if (isOwnPropertyDamage) {
     coverageDecision = "nicht gedeckt";
