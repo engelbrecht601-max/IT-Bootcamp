@@ -90,10 +90,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben eine Meldung, bei der der Anspruchsteller weder Telefonnummer noch E-Mail-Adresse hat; wenn ich sie verarbeite, dann wird das als „Rückruf nicht möglich" markiert.
   2. Gegeben eine Meldung mit Telefonnummer aber ohne E-Mail; wenn ich sie verarbeite, dann wird das nicht als „Rückruf nicht möglich" markiert.
   3. Gegeben eine Meldung mit E-Mail aber ohne Telefonnummer; wenn ich sie verarbeite, dann wird das nicht als „Rückruf nicht möglich" markiert.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, pnpm test:req T1-REQ-005 grün (3 Tests, prüfen den Wert true/false je Kriterium). pnpm conformance 1 grün. Abgewandelt: Kontakt fehlt, leer oder nur Leerzeichen gibt Rückruf nicht möglich; Telefonnummer oder E-Mail gibt nicht markiert; Wert kommt aus der Eingabe. Lücke: Platzhalter wie '-' oder 'keine' gelten als Kontakt (von den Kriterien nicht verlangt). Hinweis: Stammdaten werden über relativen Pfad gelesen, läuft nur aus dem Hauptverzeichnis.
 
 ## Offene Fragen an die Fachperson
 
