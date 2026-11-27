@@ -61,8 +61,9 @@ function determineDamageType(
 }
 
 function isLateReport(incidentDate: Date, reportedAt: Date): boolean {
-  // "Mehr als sechs Monate" means the difference is > 6 months
-  // Calculate using calendar months, not just days
+  // T1-REQ-001: Spätmeldung ist mehr als sechs Monate nach dem Schadentag.
+  // Genau sechs Monate (selber Tag im sechsten Monat) ist noch rechtzeitig.
+  // Calculate using calendar months, day-precise.
   const incidentYear = incidentDate.getUTCFullYear();
   const incidentMonth = incidentDate.getUTCMonth();
   const incidentDay = incidentDate.getUTCDate();
@@ -75,9 +76,12 @@ function isLateReport(incidentDate: Date, reportedAt: Date): boolean {
   let monthDiff =
     (reportYear - incidentYear) * 12 + (reportMonth - incidentMonth);
 
-  // If the report day is before the incident day in the month, subtract 1
-  // e.g., incident on 15th, report on 10th of later month = not a full month yet
-  if (reportDay < incidentDay) {
+  // Adjust for the day of the month:
+  // If report day is AFTER incident day, it's beyond the full month boundary (e.g., 15th to 16th = one extra day)
+  // If report day is BEFORE incident day, it hasn't reached the full month yet
+  if (reportDay > incidentDay) {
+    monthDiff += 1;
+  } else if (reportDay < incidentDay) {
     monthDiff -= 1;
   }
 
