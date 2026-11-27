@@ -38,10 +38,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich den Sachschaden berechnen, damit die Leistung korrekt reguliert wird.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Sachschaden mit Kostenvoranschlag 2.340 €, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 2.090 € und die Berechnung ist dokumentiert.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, Tests grün (6/6). Mit abgewandelten Werten (Kostenvoranschlag 1.234,5 und Selbstbehalt 100 sowie 5.000 und 500) ändern sich Schadenhöhe, Berechnung und Trace korrekt, nichts ist fest eingetragen. Conformance Stage 3 grün, ein Trace-Eintrag, nur Block stage3. Lücken, die spätere Anforderungen regeln: nicht gedeckte Akte wird noch bewertet, Grenzfall ohne Kostenvoranschlag bricht ab.
 
 ## Offene Fragen an die Fachperson
 
