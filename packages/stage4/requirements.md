@@ -84,6 +84,17 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 > Die Oberfläche (Station 5) speichert den Namen direkt in `stage4.assignedTo`; die Regulierung liest von dort und behält den Wert bei.
 
+### T4-REQ-005: Fehlhafte oder vorläufige Bewertung zur Überprüfung zurückschicken
+
+- **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich einen Schaden zur Bewertung zurückschicken, wenn die Bewertung noch vorläufig ist oder der Auszahlungsbetrag fehlerhaft aussieht, damit die Bewertung die Zahlen nochmal überprüft, bevor der Fall abgeschlossen wird.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Schaden wie SCH-2026-00101 mit abgeschlossener Bewertung und Betrag 2.090 €, aber die Bewertung ist als vorläufig markiert (provisional: true), wenn die Regulierung diesen Fall bearbeitet, dann wird der Akte kein stage4-Block hinzugefügt, stattdessen wird der Vorgang mit error.code „RUECKGABE_BEWERTUNG" und Grund „Bewertung ist noch vorläufig" abgebrochen und im Trace als „abgebrochen" notiert.
+  2. Gegeben ein Schaden mit Deckungsentscheidung „gedeckt", Selbstbehalt 250 €, aber bewerteter Betrag ist negativ oder 0 €, wenn die Regulierung diesen Fall bearbeitet, dann wird der Akte kein stage4-Block hinzugefügt, stattdessen wird der Vorgang mit error.code „RUECKGABE_BEWERTUNG" und Grund „Auszahlungsbetrag fehlerhaft" abgebrochen und im Trace als „abgebrochen" notiert.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
