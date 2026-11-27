@@ -45,7 +45,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Aufnahme prüft die Anforderung nicht richtig: Bei einer fehlenden Pflichtangabe wird kein Kennzeichen 'unvollständig' gesetzt (Kriterium 2). Ein Sachschaden ohne Beschreibung des Sachschadens gilt trotzdem als vollständig angelegt (Kriterium 1/2). Ohne Schadensart wird abgebrochen und die optionalen Angaben gehen verloren (Kriterium 3). Ein unlesbares Datum wie 'gestern' lässt die Aufnahme abstürzen (Kriterium 4). Die Musterakten aus fixtures/1-2 werden abgebrochen.
+- **Verifiziert:** nein, 2026-11-27: Bei fehlender Pflichtangabe wird 'unvollständig' nicht gesetzt (Kriterium 2). Ohne Schadensart gilt die Meldung als Sachschaden und vollständig, statt abgelehnt zu werden (Kriterium 1/2). Ein unlesbares Datum wie 'gestern' bringt die Aufnahme zum Absturz (Kriterium 4).
 
 > Auslegungsentscheidungen:
 > - Versicherungsscheinnummer: Normalisierung mit Bindestrichen und Großbuchstaben (z. B. "gh 4711023" → "GH-4711023")
