@@ -33,7 +33,44 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 ## Anforderungen
 
-<!-- Hier die Anforderungen nach der Vorlage eintragen. -->
+### T2-REQ-001: Standardfall durchprüfen und freigeben
+
+- **User Story:** Als Sachbearbeiter:in möchte ich, dass ein normaler Schaden mit bestehendem Vertrag und Schaden an einem Dritten als „gedeckt“ mit Selbstbehalt an die Schadenbewertung geht, damit er ohne Umweg weiterläuft.
+- **Akzeptanzkriterien:**
+  1. Gegeben ist die Musterakte 1-2/standardfall: Vertrag GH-4711023 (läuft seit 01.03.2019 ohne Ende), Schadentag 01.11.2026, gemeldet am 03.11.2026, ein herabgefallener Dachziegel beschädigt das Auto des Nachbarn Jonas Albers. Wenn die Deckungsprüfung läuft, dann ist coverageDecision „gedeckt“, deductible 250 und reasoning eine kurze Begründung (nicht leer).
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage2/src/index.ts
+- **Verifiziert:** 2026-11-27, Tests grün (3). Conformance 2 grün. Abgewandelte Akten per run(): anderer Vertrag/Selbstbehalt aus Stammdaten, Schadentag vor Vertragsbeginn -> nicht gedeckt, Gebäude als Schadenobjekt -> nicht gedeckt, unbekannter Vertrag -> nicht gedeckt; Begründung wird geprüft. Hinweis: alle Stammdaten-Selbstbehalte sind 250, daher nicht unterscheidbar; Hints/Spätmeldung gehören zu REQ-002.
+
+### T2-REQ-002: Spätmeldung als „unter Vorbehalt“ melden
+
+- **User Story:** Als Sachbearbeiter:in möchte ich, dass ein Schaden, der mehr als sechs Monate nach dem Schadentag gemeldet wird, nicht abgelehnt, sondern „unter Vorbehalt“ gedeckt wird, damit die Obliegenheitsverletzung festgehalten ist und die Bewertung den Hinweis zum Winterdienst bekommt.
+- **Akzeptanzkriterien:**
+  1. Gegeben ist die Musterakte 1-2/grenzfall: Vertrag GH-4711587 (seit 15.01.2021 ohne Ende), Schadentag 19.12.2025, gemeldet am 04.11.2026, ein Paketzusteller bricht sich auf dem vereisten Gehweg das Handgelenk. Wenn die Deckungsprüfung läuft, dann ist coverageDecision „unter Vorbehalt“, deductible 250, und reasoning nennt die Spätmeldung (Obliegenheitsverletzung) in Kundensprache.
+  2. Gegeben dieselbe Akte, wenn die Deckungsprüfung läuft, dann enthält hints den Eintrag „Winterdienst war per Mietvertrag an die Mieter im Erdgeschoss übertragen.“
+  3. Gegeben ein Schaden am 15.03.2026, wenn er am 15.09.2026 gemeldet wird, dann ist die Meldung rechtzeitig (coverageDecision „gedeckt“); wird er am 16.09.2026 gemeldet, dann ist sie verspätet (coverageDecision „unter Vorbehalt“). Die Frist zählt nach Kalendertagen.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
+### T2-REQ-003: Eigenschaden ablehnen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich, dass ein Eigenschaden als „nicht gedeckt“ mit verständlicher Begründung an die Schadenbewertung geht, damit der Kunde weiß, dass die Wohngebäudeversicherung zuständig ist.
+- **Akzeptanzkriterien:**
+  1. Gegeben ist die Musterakte 1-2/ablehnungskandidat: Vertrag GH-4712390, Schadentag 28.10.2026, Rohrbruch setzt die vom Eigentümer selbst genutzte Einliegerwohnung unter Wasser, Anspruch stellt die Hausverwaltung des Versicherungsnehmers (Hausverwaltung Kramer & Söhne GbR). Wenn die Deckungsprüfung läuft, dann ist coverageDecision „nicht gedeckt“, deductible 250, und reasoning erklärt in Kundensprache, dass es ein Schaden am eigenen Gebäude ist und die Wohngebäudeversicherung zuständig ist.
+  2. Gegeben dieselbe Akte, bei der im Hergang „vermietet“ statt „selbst genutzt“ steht und ein Mieter den Anspruch stellt, wenn die Deckungsprüfung läuft, dann ist es ein Drittschaden und coverageDecision „gedeckt“.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
+> **Auslegungsentscheidungen (nach Aussagen der Fachperson):**
+> - Drittschaden: Ob Mensch oder Sache betroffen ist, spielt keine Rolle; entscheidend ist, dass der Geschädigte ein Dritter ist und nicht der Eigentümer oder sein eigener Bereich. Ein Paketzusteller ist ein Dritter.
+> - Eigenschaden: erkennbar am Anspruchsteller (Versicherungsnehmer selbst oder seine Hausverwaltung) und an Hinweisen wie „selbst genutzt“ oder „selbst bewohnt“ im Hergang. Steht „vermietet“ dabei, ist der Mieter ein Dritter.
+> - Frist: sechs Monate, gerechnet in Kalendertagen; verspätet ist kein Ablehnungsgrund, sondern „unter Vorbehalt“.
+> - Selbstbehalt: 250 € je Schadenfall, wird immer mitgegeben.
 
 ## Offene Fragen an die Fachperson
 
