@@ -30,18 +30,53 @@ function normalizeAndValidatePolicyNumber(input: string): string | null {
 }
 
 function parseDateString(input: string): Date | null {
+  // T1-REQ-004: Meldungen mit mehrdeutigen oder unvollständigen Schadendaten ablehnen
+
   // Try ISO format first
   if (/^\d{4}-\d{2}-\d{2}$/.test(input)) {
-    const date = new Date(input + "T00:00:00Z");
-    if (!isNaN(date.getTime())) return date;
+    const [year, month, day] = input.split("-").map(p => parseInt(p, 10));
+    if (day > 0 && day <= 31 && month > 0 && month <= 12 && year > 1900) {
+      // Create date and validate it's a real date (not 2026-02-31 or 2026-04-31, etc.)
+      const date = new Date(Date.UTC(year, month - 1, day));
+      // Check if the parsed date matches the input
+      if (date.getUTCDate() !== day || date.getUTCMonth() !== month - 1 || date.getUTCFullYear() !== year) {
+        return null;
+      }
+      return date;
+    }
+    return null;
   }
-  // Try German format: d.m.yyyy or dd.mm.yyyy
+
+  // Try German format: d.m.yyyy or dd.mm.yyyy or d.m.yy (two-digit year)
   const parts = input.split(".");
   if (parts.length === 3) {
+    // Validate that each part contains only digits
+    if (!parts.every(p => /^\d+$/.test(p))) {
+      return null;
+    }
     const [day, month, year] = parts.map((p) => parseInt(p, 10));
-    if (day > 0 && day <= 31 && month > 0 && month <= 12 && year > 1900) {
+
+    // Handle two-digit year (convert to four-digit)
+    let fullYear = year;
+    if (parts[2].length === 2) {
+      if (year >= 0 && year <= 99) {
+        // Interpret two-digit years as 20xx
+        fullYear = 2000 + year;
+      } else {
+        return null;
+      }
+    } else if (parts[2].length === 4) {
+      fullYear = year;
+    } else {
+      return null;
+    }
+    if (fullYear < 1900 || fullYear > 9999) {
+      return null;
+    }
+
+    if (day > 0 && day <= 31 && month > 0 && month <= 12 && fullYear > 1900) {
       // Create date and validate it's a real date (not 31.2 or 31.4, etc.)
-      const date = new Date(Date.UTC(year, month - 1, day));
+      const date = new Date(Date.UTC(fullYear, month - 1, day));
       // Check if the parsed date matches the input (e.g., 31.2 would become 3.3)
       if (date.getUTCDate() !== day || date.getUTCMonth() !== month - 1) {
         return null;
@@ -49,6 +84,7 @@ function parseDateString(input: string): Date | null {
       return date;
     }
   }
+
   return null;
 }
 
@@ -184,14 +220,14 @@ export function run(claim: Claim): Claim {
   if (!incidentDate) {
     claim.error = {
       stage: 1,
-      code: "INVALID_INCIDENT_DATE",
-      message: `Schadentag ungültig: "${answers.incidentDate}".`,
+      code: "UNVOLLSTAENDIGE_MELDUNG",
+      message: `Schadentag ungültig oder unvollständig: "${answers.incidentDate}".`,
     };
     claim.trace.push({
       stage: 1,
       at: new Date().toISOString(),
       action: "abgebrochen",
-      note: "Schadentag ungültig.",
+      note: "Schadentag ungültig oder unvollständig.",
     });
     return claim;
   }
