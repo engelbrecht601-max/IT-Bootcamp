@@ -192,30 +192,48 @@ test("[T5-REQ-005] Listenzeile enthält Detailansicht mit allen Bearbeitungsschr
   // T5-REQ-005 Criterion 1: Given the claim list with claim SCH-2026-00101 (Jonas Albers, Sachschaden, Stage 2).
   // When I click on this row, then I see the detail view for SCH-2026-00101 with all processing steps.
   // Test: When run() is called with a claim that has trace entries, the HTML should contain:
+  // - A Details button that makes the detail section visible
+  // - The detail section is initially hidden (display: none)
   // - The detail section with the claim ID
   // - All trace entries with stage, date, time, action, and note
   const html = run(standardCaseFixture);
 
+  // Check that the button "Details" exists with the correct onclick handler
+  assert.match(html, /<button[^>]*onclick="document\.getElementById\('detail-section'\)\.classList\.toggle\('visible'\)"[^>]*>Details<\/button>/);
+
+  // Check that the CSS sets #detail-section to display: none initially
+  assert.match(html, /#detail-section\s*\{\s*display:\s*none;\s*\}/);
+
+  // Check that the CSS sets #detail-section.visible to display: block
+  assert.match(html, /#detail-section\.visible\s*\{\s*display:\s*block;\s*\}/);
+
+  // Check that detail-section div exists
+  assert.match(html, /<div id="detail-section">/);
+
   // Check that the HTML contains the claim ID in the detail section
-  assert.match(html, /SCH-2026-00101/);
+  const detailSectionMatch = html.match(/<div id="detail-section">([\s\S]*?)<\/div>/);
+  assert(detailSectionMatch, "Detail section div must exist");
+
+  const detailContent = detailSectionMatch![1];
+  assert.match(detailContent, /SCH-2026-00101/);
 
   // Check that the HTML contains a detail section header
-  assert.match(html, /[Dd]etails|Bearbeitungshistorie/);
+  assert.match(detailContent, /[Dd]etails/);
 
   // Check that the HTML contains the trace entry action "erfasst"
-  assert.match(html, /erfasst/);
+  assert.match(detailContent, /erfasst/);
 
   // Check that the HTML contains the trace note
-  assert.match(html, /Meldung vollständig, Kostenvoranschlag der Werkstatt liegt vor/);
+  assert.match(detailContent, /Meldung vollständig, Kostenvoranschlag der Werkstatt liegt vor/);
 
   // Check that the HTML contains the stage number from the trace
-  assert.match(html, /[Ss]tage\s*1|1[\s\:]|Stufe\s*1/i);
+  assert.match(detailContent, /Stage\s*1/i);
 
   // Check that the HTML contains the trace date (03.11.2026)
-  assert.match(html, /03\.11\.2026/);
+  assert.match(detailContent, /03\.11\.2026/);
 
   // Check that the HTML contains the trace time (09:40 Berlin time)
-  assert.match(html, /09:40/);
+  assert.match(detailContent, /09:40/);
 });
 
 test("[T5-REQ-005] Detailansicht zeigt sich mit abweichenden Bearbeitungsschritten", async () => {
