@@ -38,10 +38,11 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich eine Meldung mit den fünf erforderlichen Daten verarbeiten, prüfen und speichern, damit die Deckungsprüfung die Akte weiter bearbeiten kann.
 - **Akzeptanzkriterien:**
   1. Gegeben eine vollständige Meldung mit gültiger Versicherungsscheinnummer (Format: GH-NNNNNNN), gültigem Schadentag (nicht in der Zukunft, nicht nach dem Meldungstag), Hergang, Anspruchsteller und Schadenart; wenn ich sie verarbeite, dann wird die Akte gespeichert und ist bereit zur Übergabe an die Deckungsprüfung.
-  2. Gegeben eine Spätmeldung (mehr als sechs Monate zwischen Schadentag und Meldungstag), wenn ich sie verarbeite, dann wird das als Spätmeldung vermerkt.
-  3. Gegeben eine Meldung von Versicherungsnehmer oder Hausverwaltung selbst, wenn ich sie verarbeite, dann wird das als möglicher Eigenschaden vermerkt.
-  4. Gegeben eine Meldung mit ungültiger Versicherungsscheinnummer oder ungültigem Schadentag, wenn ich sie verarbeite, dann wird sie nicht angelegt.
-- **Status:** umgesetzt
+  2. Gegeben eine Meldung mit genau sechs Monaten zwischen Schadentag und Meldungstag, wenn ich sie verarbeite, dann wird das nicht als Spätmeldung vermerkt.
+  3. Gegeben eine Meldung mit mehr als sechs Monaten zwischen Schadentag und Meldungstag (z. B. sechs Monate und einen Tag), wenn ich sie verarbeite, dann wird das als Spätmeldung vermerkt.
+  4. Gegeben eine Meldung von Versicherungsnehmer oder Hausverwaltung selbst, wenn ich sie verarbeite, dann wird das als möglicher Eigenschaden vermerkt.
+  5. Gegeben eine Meldung mit ungültiger Versicherungsscheinnummer oder ungültigem Schadentag, wenn ich sie verarbeite, dann wird sie nicht angelegt.
+- **Status:** offen
 - **Quelle:** Interview vom 27.11.2026
 - **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Spätmeldung wird zu spät erkannt: Schadentag 2. Mai 2026 und Meldung 3. November 2026 (sechs Monate und ein Tag) wird nicht als Spätmeldung vermerkt, erst ab sieben vollen Monaten (index.ts, isLateReport: monthDiff > 6); die Tests prüfen nur einen Fall weit über der Grenze.
