@@ -91,10 +91,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Reguliererin möchte ich einen Vorgang an die Bewertung zurückgeben, wenn diese noch vorläufig ist, damit sie nachbessern kann und wir dann zu einer endgültigen Entscheidung kommen.
 - **Akzeptanzkriterien:**
   1. Gegeben: Bewertung ist noch vorläufig (provisional ist true), Betrag ist 1.500 € vor Selbstbehalt. Wenn: Ich den Vorgang reguliere. Dann: Der Vorgang wird nicht bezahlt und nicht abgelehnt, sondern mit Fehlercode „RUECKGABE_BEWERTUNG" zurückgegeben.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts packages/stage4/src/provisional.test.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, pnpm test:req T4-REQ-006 grün (2 Tests). Quellcode gelesen: Rückgabe hängt am Feld 'vorläufig' der Eingabe, Fehlercode wie gefordert. Mit allen drei Musterakten 3-4 jeweils vorläufig ja/nein durchgespielt: ja ergibt RUECKGABE_BEWERTUNG ohne Entscheidung, nein ergibt wie bisher Zahlung bzw. Ablehnung. pnpm conformance 4 grün, ein Trace-Eintrag. Lücke: Test prüft 'vorläufig fehlt' nicht, vom Kriterium nicht verlangt.
 
 ## Offene Fragen an die Fachperson
 
