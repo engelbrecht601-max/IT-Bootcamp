@@ -14,6 +14,22 @@ export function run(claim: Claim): Claim {
   const updated = { ...claim };
   const now = new Date().toISOString();
 
+  // Check if coverage is confirmed or conditional
+  const coverage = updated.stage2?.coverageDecision;
+  if (coverage !== "gedeckt" && coverage !== "unter Vorbehalt") {
+    updated.error = {
+      stage: 4,
+      code: "ABLEHNUNG",
+      message: "Deckung ist nicht vorhanden",
+    };
+    updated.trace.push({
+      stage: 4,
+      at: now,
+      action: "abgebrochen",
+    });
+    return updated;
+  }
+
   // Check if assessment is not provisional (complete)
   if (updated.stage3?.provisional === true) {
     updated.error = {
