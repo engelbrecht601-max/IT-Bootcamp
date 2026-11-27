@@ -74,7 +74,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Das Feld für verspätete Meldungen (isOverdue) ist im gemeinsamen Datenvertrag nicht angelegt; die Konformitätsprüfung für Stage 1 scheitert bei allen drei Musterakten (/stage1 must NOT have additional properties), die Akte wäre für die Deckungsprüfung ungültig. Fristrechnung selbst und Tests sind in Ordnung.
+- **Verifiziert:** nein, 2026-11-27: Das Feld für verspätete Meldungen (isOverdue) ist im gemeinsamen Datenvertrag nicht angelegt; die Konformitätsprüfung für Stage 1 scheitert bei allen drei Musterakten (/stage1 must NOT have additional properties), die Akte wäre für die Deckungsprüfung ungültig.
 
 > Auslegungsentscheidung:
 > - Sechs-Monats-Frist: Genau sechs Monate nach dem Schadentag. Wenn der Schadentag der 31. eines Monats ist und es sechs Monate später keinen 31. gibt, gilt der Monatsletzte (z.B. 31.08. → 28.02.). Die Berechnung erfolgt immer nach deutscher Zeit (Europe/Berlin), nicht nach UTC. Ist die Meldung älter als diese Frist, wird `isOverdue` auf `true` gesetzt.
