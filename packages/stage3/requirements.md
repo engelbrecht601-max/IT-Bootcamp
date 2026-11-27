@@ -48,7 +48,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich Personenschäden nach dem systematischen Prozess bewerten (Schmerzensgeld nach Tabelle, Verdienstausfall, Haftungsquote, Forderungsprüfung, Selbstbehalt), damit die Bewertung nachvollziehbar und korrekt erfolgt.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Personenschaden mit Schmerzensgeld S, Haftungsquote H %, Selbstbehalt B, wenn die Bewertung durchgeführt wird, dann wird der Versicherungsanteil mit (S × H% − B) € berechnet und die Berechnung aufgezeichnet. Beispiel: S=3.000 €, H=50 %, B=250 € → 1.250 €.
-- **Status:** umgesetzt
+- **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Das Beispiel (3.000 € Schmerzensgeld, 50 % Haftung, 250 € Selbstbehalt = 1.250 €) funktioniert nur mit selbst erfundenen Feldern im Block der Deckungsprüfung (schmerzensgeldAmount, haftungsquotePercent), die weder im Contract noch in der echten Musterakte 2-3 Grenzfall stehen; mit dieser Akte entsteht kein Betrag (Conformance: assessedAmount fehlt), und die Haftungsquote wird nur als Bruchteil verstanden (Eingabe 50 ergibt 5000 %).
