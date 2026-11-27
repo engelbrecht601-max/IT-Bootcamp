@@ -30,6 +30,7 @@ export interface Stage1 {
   completedAt: string;
   requiresClassification?: boolean;
   late: boolean;
+  potentialSelfDamage: boolean;
 }
 
 export interface Claim {
