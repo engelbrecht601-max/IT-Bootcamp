@@ -238,7 +238,7 @@ export function run(claimInput: Claim | Claim[]): string {
               <td>${escapeHtml(c.stage1?.damageType || 'N/A')}</td>
               <td>Stage ${c.meta.currentStage}</td>
               <td>${escapeHtml(msg)}</td>
-              <td style="text-align: center; color: red; font-weight: bold;">${rejected ? '●' : ''}</td>
+              <td style="text-align: center;${rejected ? ' color: red; font-weight: bold;' : ''}">${rejected ? '●' : ''}</td>
             </tr>
           `).join('')}
         </table>
