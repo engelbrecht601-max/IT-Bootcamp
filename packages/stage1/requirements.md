@@ -59,6 +59,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (3/3). Mit abgewandelten Eingaben geprüft: Meldung 28.2.2027 23:30 UTC (in Deutschland 1.3.) bei Schadentag 31.8.2026 gilt jetzt als verspätet; 22:59 UTC noch rechtzeitig. Sommerzeit-Grenze (Schadentag 15.1.2026: 21:59 UTC rechtzeitig, 22:30 UTC verspätet) stimmt. Monatsende 30.9.2026 korrekt. Conformance Stage 1 grün. Lücke: Tests prüfen die Zeitzonen-Grenze nicht, nur Tagesbeispiele.
 
+### T1-REQ-003: Möglichen Eigenschaden erkennen und markieren
+
+- **User Story:** Als Sachbearbeiter:in möchte ich erkennen, wenn der Anspruchsteller der Versicherungsnehmer selbst oder dessen Hausverwaltung ist, damit ich das deutlich als "möglicher Eigenschaden" markiere und der Kollege bei der Deckungsprüfung sofort weiß, dass Vorsicht geboten ist.
+- **Akzeptanzkriterien:**
+  1. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" (Versicherungsnehmer: Heinrich Kramer) und Anspruchsteller "Hausverwaltung Kramer & Söhne GbR" (die eingetragene Hausverwaltung), wenn die Meldung verarbeitet wird, dann wird im `stage1`-Block ein Feld `potentialSelfDamage` auf `true` gesetzt und eine Note "Möglicher Eigenschaden: Die Hausverwaltung des Versicherungsnehmers meldet." hinzugefügt.
+  2. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" und Anspruchsteller "Heinrich Kramer" (der Versicherungsnehmer selbst), wenn die Meldung verarbeitet wird, dann wird `potentialSelfDamage` auf `true` gesetzt und die Note "Möglicher Eigenschaden: Der Versicherungsnehmer selbst ist Anspruchsteller." hinzugefügt.
+  3. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" und Anspruchsteller "Max Müller" (Nachbar, nicht im Bestand), wenn die Meldung verarbeitet wird, dann wird `potentialSelfDamage` auf `false` gesetzt und keine Note hinzugefügt.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
