@@ -33,13 +33,14 @@ export function run(claim: Claim): string {
   // T5-REQ-003: Ablehnungsgründe deutlich anzeigen
   const damageType = stage1?.damageType || "";
   const rejectionReason = stage2?.reasoning || "";
+  const isRejected = stage2?.coverageDecision === "nicht gedeckt" || stage4?.settlementDecision === "Ablehnung";
 
   let detailsSection = "";
   if (damageType) {
     detailsSection += `<div class="damage-type">${damageType}</div>`;
   }
-  if (rejectionReason) {
-    detailsSection += `<div class="rejection-reason"><strong>Grund:</strong> ${rejectionReason}</div>`;
+  if (isRejected && rejectionReason) {
+    detailsSection += `<div class="rejection-reason"><h3>Grund der Ablehnung</h3><p>${rejectionReason}</p></div>`;
   }
 
   return `<div class="claim-row">
