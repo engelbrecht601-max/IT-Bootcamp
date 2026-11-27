@@ -20,6 +20,31 @@ function formatDateToGermanFormat(dateString: string): string {
   return `${day}.${month}.${year}`;
 }
 
+function formatDateTimeToGerman(dateString: string): { date: string; time: string } {
+  // T5-REQ-004: Convert to German time (Europe/Berlin) and format with time
+  const date = new Date(dateString);
+  const berlinFormatter = new Intl.DateTimeFormat('de-DE', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Europe/Berlin'
+  });
+
+  const parts = berlinFormatter.formatToParts(date);
+  const day = parts.find(p => p.type === 'day')?.value || '01';
+  const month = parts.find(p => p.type === 'month')?.value || '01';
+  const year = parts.find(p => p.type === 'year')?.value || '0000';
+  const hour = parts.find(p => p.type === 'hour')?.value || '00';
+  const minute = parts.find(p => p.type === 'minute')?.value || '00';
+
+  return {
+    date: `${day}.${month}.${year}`,
+    time: `${hour}:${minute}`
+  };
+}
+
 /**
  * Task 5: Oberfläche. Zeigt eine Schadenakte in jedem Zustand an, vom Mock-Server gespeist.
  * Das UI-Framework ist noch nicht entschieden; dieses Gerüst ist framework-neutral.
@@ -60,6 +85,22 @@ export function run(claim: Claim): string {
   if (claim.stage1?.incidentDate || claim.stage1?.reportedAt) {
     const incidentDate = claim.stage1?.incidentDate ? formatDateToGermanFormat(claim.stage1.incidentDate) : 'N/A';
     const reportedDate = claim.stage1?.reportedAt ? formatDateToGermanFormat(claim.stage1.reportedAt) : 'N/A';
+
+    // T5-REQ-004: Build trace/history section
+    let traceHtml = '';
+    if (claim.trace && claim.trace.length > 0) {
+      const traceEntries = claim.trace.map(entry => {
+        const { date, time } = formatDateTimeToGerman(entry.at);
+        return `<li>Stage ${entry.stage}, ${date} ${time}, ${entry.action}: ${entry.note}</li>`;
+      }).join('');
+      traceHtml = `
+      <h3>Bearbeitungshistorie</h3>
+      <ul>
+        ${traceEntries}
+      </ul>
+      `;
+    }
+
     detailSection = `
       <h2>Details</h2>
       ${rejectionDisplay}
@@ -69,6 +110,7 @@ export function run(claim: Claim): string {
         <dt>Meldedatum</dt>
         <dd>${reportedDate}</dd>
       </dl>
+      ${traceHtml}
     `;
   }
 
