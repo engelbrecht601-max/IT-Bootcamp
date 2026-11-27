@@ -33,7 +33,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 ## Anforderungen
 
-<!-- Hier die Anforderungen nach der Vorlage eintragen. -->
+### T1-REQ-001: Meldung mit erforderlichen Daten verarbeiten und prüfen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich eine Meldung mit den fünf erforderlichen Daten verarbeiten, prüfen und speichern, damit die Deckungsprüfung die Akte weiter bearbeiten kann.
+- **Akzeptanzkriterien:**
+  1. Gegeben eine vollständige Meldung mit gültiger Versicherungsscheinnummer (Format: GH-NNNNNNN), gültigem Schadentag (nicht in der Zukunft, nicht nach dem Meldungstag), Hergang, Anspruchsteller und Schadenart; wenn ich sie verarbeite, dann wird die Akte gespeichert und ist bereit zur Übergabe an die Deckungsprüfung.
+  2. Gegeben eine Spätmeldung (mehr als sechs Monate zwischen Schadentag und Meldungstag), wenn ich sie verarbeite, dann wird das als Spätmeldung vermerkt.
+  3. Gegeben eine Meldung von Versicherungsnehmer oder Hausverwaltung selbst, wenn ich sie verarbeite, dann wird das als möglicher Eigenschaden vermerkt.
+  4. Gegeben eine Meldung mit ungültiger Versicherungsscheinnummer oder ungültigem Schadentag, wenn ich sie verarbeite, dann wird sie nicht angelegt.
+- **Status:** spezifiziert
+- **Quelle:** Interview vom 27.11.2026
+- **Umgesetzt in:** –
+- **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
 
