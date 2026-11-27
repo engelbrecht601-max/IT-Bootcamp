@@ -49,3 +49,11 @@ Was noch zu beachten ist, kann ich nicht abgleichen, weil ich Ihre bisherigen Fr
 Aktiv entscheide ich, ob überhaupt Versicherungsschutz besteht. Die Höhe des Schadens bewerte ich nicht, das macht die Bewertung. Ich prüfe zum Beispiel, ob der Vertrag am Schadentag bestand und ob es ein Drittschaden ist. Mehr verrate ich erst, wenn ihr konkret nachfragt.
 
 Mit welchem Fall wollt ihr anfangen, einem klaren Standardfall oder einem Grenzfall?
+
+**Gruppe:** Was meinst du mit Drittschaden? Was entscheidest du?
+
+**Fachperson:** Ein Drittschaden ist ein Schaden, den jemand anderes erleidet als der Versicherungsnehmer. Ein Beispiel: Ein Dachziegel fällt von einem versicherten Haus und beschädigt das Auto eines Passanten. Die Gebäudehaftpflicht zahlt nur solche Schäden. Wenn dagegen das eigene Haus oder die selbst bewohnte Wohnung des Eigentümers betroffen ist, nennen wir das Eigenschaden. Der gehört in die Wohngebäudeversicherung.
+
+Ich entscheide in der Deckungsprüfung nur, ob für den gemeldeten Schaden Versicherungsschutz besteht. Die Höhe des Schadens bewerte ich nicht. Das Ergebnis ist gedeckt, nicht gedeckt oder gedeckt unter Vorbehalt. Eine Ablehnung muss ich immer begründen.
+
+Wollt ihr wissen, woran ich einen Eigenschaden erkenne, oder wie ich die Prüfung insgesamt angehe?
