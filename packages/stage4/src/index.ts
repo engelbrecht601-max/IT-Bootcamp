@@ -35,6 +35,8 @@ export function run(claim: Claim): Claim {
       payoutAmount: 0,
       completedAt: now,
       rejectionLetter: generateRejectionLetter(updatedClaim),
+      // T4-REQ-004: Store assigned processor name if set
+      ...(updatedClaim.assignedTo && { assignedTo: updatedClaim.assignedTo }),
     };
 
     updatedClaim.trace.push({
@@ -49,6 +51,8 @@ export function run(claim: Claim): Claim {
       settlementDecision: "Zahlung",
       payoutAmount: updatedClaim.stage3?.assessedAmount ?? 0,
       completedAt: now,
+      // T4-REQ-004: Store assigned processor name if set
+      ...(updatedClaim.assignedTo && { assignedTo: updatedClaim.assignedTo }),
     };
 
     // T4-REQ-002: Document coverage reservation if decision was "unter Vorbehalt"

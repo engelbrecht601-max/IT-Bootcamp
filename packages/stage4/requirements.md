@@ -77,9 +77,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben ein Schaden mit Deckungsentscheidung „gedeckt", abgeschlossener Bewertung, bewerteter Betrag 2.090 € wie SCH-2026-00101 und der Sachbearbeiter wurde vom UI auf „Maria Schmidt" zugewiesen, wenn die Regulierung diesen Fall bearbeitet, dann wird der Akte ein stage4-Block mit assignedTo „Maria Schmidt" hinzugefügt.
   2. Gegeben ein Schaden wie SCH-2026-00101 und noch keine Zuweisung durch das UI (assignedTo ist leer), wenn die Regulierung diesen Fall bearbeitet, dann bleibt assignedTo im stage4-Block leer.
   3. Gegeben ein Schaden mit Deckungsentscheidung „nicht gedeckt", Sachbearbeiter „Klaus Meyer" zugewiesen, wie SCH-2026-00103, wenn die Regulierung diesen Fall bearbeitet und ablehnt, dann wird die Zuweisung assignedTo „Klaus Meyer" im stage4-Block gespeichert.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage4/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
