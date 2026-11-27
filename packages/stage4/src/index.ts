@@ -21,6 +21,11 @@ export function run(claim: Claim): Claim {
     completedAt: now,
   };
 
+  // T4-REQ-002: Document coverage reservation if decision was "unter Vorbehalt"
+  if (updatedClaim.stage2?.coverageDecision === "unter Vorbehalt" && updatedClaim.stage2?.reasoning) {
+    updatedClaim.stage4.coverageNote = updatedClaim.stage2.reasoning;
+  }
+
   // T4-REQ-001: Add trace entry for settlement completion
   updatedClaim.trace.push({
     stage: 4,
