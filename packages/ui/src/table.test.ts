@@ -243,7 +243,8 @@ test("[T5-REQ-009] Normale Tabellenzeile ohne Rot-Hinterlegung", async () => {
 test("[T5-REQ-009] Abgelehnte Zeile ohne Rot-Hinterlegung, aber mit rotem Punkt in letzter Spalte", async () => {
   // T5-REQ-009 Criterion 3: Rejected case must NOT have red row background,
   // but MUST have a red dot in the last column
-  // This test addresses weakness 2: verifying red dot is specifically in the last column
+  // Strengthened: Last cell must contain exactly the dot character (●), possibly with red styling.
+  // Any other text (like "abgelehnt") in that cell fails the test.
   const rejectedCase: Claim = {
     claimId: "SCH-2026-00103",
     meta: {
@@ -333,13 +334,22 @@ test("[T5-REQ-009] Abgelehnte Zeile ohne Rot-Hinterlegung, aber mit rotem Punkt 
   const cellMatches = rowContent.match(/<td[^>]*>[\s\S]*?<\/td>/g) || [];
   assert(cellMatches.length > 0, "Row must contain table cells");
 
-  // Check the last cell specifically for the red dot
+  // Check the last cell specifically for the red dot (●)
   const lastCell = cellMatches[cellMatches.length - 1];
+
+  // Extract text content from the cell, removing HTML tags
+  const textContent = lastCell.replace(/<[^>]+>/g, '').trim();
+
+  // Verify the cell contains exactly the dot character (●), not other text like "abgelehnt"
   assert(
-    lastCell.includes("●") ||
-    lastCell.match(/color:\s*red/) ||
-    lastCell.includes("🔴"),
-    "Last column of rejected case row must contain a red dot or red-colored indicator"
+    textContent === "●",
+    `Last column of rejected case must contain exactly the dot character (●), but found: "${textContent}"`
+  );
+
+  // Verify red styling is applied
+  assert(
+    lastCell.match(/color:\s*red/i) || lastCell.includes("red"),
+    "Red dot must have red color styling"
   );
 });
 
@@ -526,9 +536,10 @@ test("[T5-REQ-009] Tabelle mit mehreren Vorgängen, korrekte Punkte-Zuordnung", 
   // Second row (rejected) should have red dot in last column
   const row2Cells = row2.match(/<td[^>]*>[\s\S]*?<\/td>/g) || [];
   const row2LastCell = row2Cells[row2Cells.length - 1] || "";
+  const row2LastCellText = row2LastCell.replace(/<[^>]+>/g, '').trim();
   assert(
-    row2LastCell.includes("●") || row2LastCell.match(/color:\s*red/),
-    "Rejected case SCH-2026-00152 must have red dot in last column"
+    row2LastCellText === "●",
+    `Rejected case SCH-2026-00152 must have exactly a dot (●) in last column, found: "${row2LastCellText}"`
   );
 
   // Third row (normal) should NOT have red dot
@@ -696,8 +707,9 @@ test("[T5-REQ-009] Mit geänderter Akte: Daten kommen aus Input, nicht hardcoded
   const cells = rowContent.match(/<td[^>]*>[\s\S]*?<\/td>/g) || [];
   const lastCell = cells[cells.length - 1] || "";
 
+  const lastCellText = lastCell.replace(/<[^>]+>/g, '').trim();
   assert(
-    lastCell.includes("●") || lastCell.match(/color:\s*red/),
-    "Modified rejected case must have red indicator in last column"
+    lastCellText === "●",
+    `Modified rejected case must have exactly a dot (●) in last column, found: "${lastCellText}"`
   );
 });

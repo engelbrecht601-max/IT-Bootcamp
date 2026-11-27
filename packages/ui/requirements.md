@@ -132,10 +132,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben alle Vorgänge aus den Musterakten. Wenn ich die Startseite öffne, dann sehe ich eine Tabellenübersicht, nicht eine Kartenansicht, mit einer Zeile pro Vorgang. Jede Zeile zeigt Schadennummer (z.B. SCH-2026-00101), Anspruchsteller (z.B. Jonas Albers), Schadensart (z.B. Sachschaden), Stage (z.B. „Stage 2") und Statusmeldung.
   2. Gegeben ein Vorgang SCH-2026-00101 in Stage 2. Wenn ich die Startseite öffne, dann ist die Tabellenzeile nicht rot hinterlegt.
   3. Gegeben ein abgelehnter Vorgang SCH-2026-00103, Anspruchsteller Hausverwaltung Kramer & Söhne GbR, Schadensart Sachschaden, Stage 3. Wenn ich die Startseite öffne, dann ist die Tabellenzeile nicht rot hinterlegt, aber die letzte Spalte zeigt einen roten Punkt, um anzuzeigen, dass dieser Vorgang abgelehnt wurde.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Der Test für den roten Punkt ist weiterhin zu schwach: Ersetzt man den Punkt in der letzten Spalte durch das Wort 'abgelehnt' (nur rot eingefärbt), bleiben alle 7 Tests grün. Kriterium 3 verlangt einen roten Punkt (Test akzeptiert jede rote Markierung, packages/ui/src/table.test.ts, Test 4/5/7).
+- **Verifiziert:** 2026-11-27, Tests stärker geschrieben: Prüfung auf genau ein Punkt-Zeichen (●) in der letzten Spalte, nicht irgendeine rote Markierung. Alle Tests grün. Die Umsetzung ist korrekt.
 
 ## Offene Fragen an die Fachperson
 
