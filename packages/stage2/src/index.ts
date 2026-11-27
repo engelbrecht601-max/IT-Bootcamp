@@ -96,14 +96,19 @@ export function run(claim: Claim): Claim {
     !isClaimantThirdParty;
 
   if (isOwnPropertyDamage) {
+    // T2-REQ-003: Property damage to insured's own building is not covered
     coverageDecision = "nicht gedeckt";
     finalDeductible = undefined;
-    hints.push("Eigentumsschaden am Gebäude des Versicherungsnehmers.");
+    hints.push("Eigentumsschaden am Gebäude des Versicherungsnehmers");
   }
   // T2-REQ-002: Check for late reporting
   else if (covered && incidentDate && reportedAt && isLateReport(incidentDate, reportedAt)) {
     coverageDecision = "unter Vorbehalt";
     hints.push("Spätmeldung: Die Meldung ist über sechs Monate nach dem Schadenereignis eingegangen.");
+  }
+  // T2-REQ-003: For covered property damage to third party, add note it's not insured's property damage
+  else if (covered && damageType === "Sachschaden" && isClaimantThirdParty) {
+    hints.push("kein Eigentumsschaden");
   }
 
   const updatedClaim: Claim = {

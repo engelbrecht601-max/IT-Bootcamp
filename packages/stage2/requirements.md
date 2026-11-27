@@ -62,7 +62,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-28 (Rohrbruch in der Einliegerwohnung: Wasserschaden an Parkett und Küche, vom Versicherungsnehmer selbst genutzt), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", und hints enthält „Eigentumsschaden am Gebäude des Versicherungsnehmers".
   2. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-28 (Rohrbruch in der Einliegerwohnung: Wasserschaden an Parkett und Küche), ohne Angabe, wer die Wohnung nutzt, wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", und hints enthält „Eigentumsschaden am Gebäude des Versicherungsnehmers".
   3. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-28 (Wasserschaden in der Nachbarwohnung, gemeldet durch den dortigen Eigentümer oder die Hausverwaltung), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „gedeckt", und hints enthält „kein Eigentumsschaden".
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die Kriterien 2 und 3 verlangen eine Begründung (Eigentumsschaden bzw. kein Eigentumsschaden). Bei gedeckt wird gar keine Begründung geschrieben, und kein Test prüft eine Begründung. Die Entscheidung hängt nur am Namen der meldenden Person; der Text der Meldung wird nicht gelesen (Beleg: Meldung der Hausverwaltung über Nachbarwohnung wird als Eigentumsschaden abgelehnt).
