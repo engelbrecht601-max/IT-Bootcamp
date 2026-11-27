@@ -76,6 +76,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-004: 3 Tests grün. Gegenprobe: Hintergrund testweise auf Neongrün #00FF00 gesetzt, alle 3 Tests rot (die frühere Notiz 'Test zu locker' ist überholt, Rot muss 100-200 sein). Abgewandelte Akte (anderer Name, Schadenart) zeigt weiterhin dasselbe Grün; Farbe ist bewusst fest, nicht aktenabhängig. Lücke: geprüft wird nur der erzeugte Text, nicht ein echter Browser.
 
+### T5-REQ-005: Logo der Pfefferminzia AG
+
+- **User Story:** Als Sachbearbeiter:in möchte ich das Logo der Pfefferminzia AG sehen, damit die Oberfläche als die Pfefferminzia-App erkennbar ist.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Standardfall (SCH-2026-00101), wenn die Vorgangsansicht angezeigt wird, dann sieht man das Logo der Pfefferminzia AG.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/ui/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-005: 2 Tests grün. Gegenprobe: Logo-Text und Logo-Klasse testweise entfernt, beide Tests rot, danach zurückgesetzt. Anderer Anspruchsteller und andere Schadennummer zeigen weiterhin das Logo (bewusst fest, nicht aktenabhängig). Lücken: Es gibt keine Bilddatei, das Logo ist ein fetter Schriftzug 'Pfefferminzia AG'; der Test akzeptiert auch irgendein Bild oder das Wort irgendwo im Text; geprüft wird nur der erzeugte Text, nicht ein Browser.
+
 ## Offene Fragen an die Fachperson
 
 - 

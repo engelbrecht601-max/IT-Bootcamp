@@ -60,6 +60,7 @@ export function run(claim: Claim): Claim {
 
   // T3-REQ-002: Personenschadenbewertung nach Fachperson-Prozess
   // Schmerzensgeld aus der Verletzung (stage1.injury), Haftungsquote aus den Hinweisen (stage2.hints).
+  // T3-REQ-004: Mit Forderungs-Deckel, wenn claimedAmount vorhanden ist
   if (coverageDecision !== "nicht gedeckt") {
     const injury = claim.stage1?.injury as string | undefined;
     const entry = injury ? painAndSufferingFor(injury) : undefined;
@@ -68,10 +69,26 @@ export function run(claim: Claim): Claim {
       const hints = (claim.stage2?.hints as string[] | undefined) ?? [];
       const quote = liabilityQuoteFor(hints);
       const afterHaftung = entry.amount * quote;
-      const finalAmount = Math.max(0, afterHaftung - deductible);
+      const claimedAmount = claim.stage1?.claimedAmount as number | undefined;
 
-      stage3.assessedAmount = finalAmount;
-      stage3.calculation = `${formatCurrency(entry.amount)} € Schmerzensgeld (${entry.label}) × ${Math.round(quote * 100)} % Haftungsquote = ${formatCurrency(afterHaftung)} € − ${formatCurrency(deductible)} € SB = ${formatCurrency(finalAmount)} €`;
+      let afterDeckel = afterHaftung;
+      let calculation: string;
+
+      if (claimedAmount !== undefined && claimedAmount !== null) {
+        // T3-REQ-004: Forderungs-Deckel anwenden
+        afterDeckel = Math.min(afterHaftung, claimedAmount);
+        const finalAmount = Math.max(0, afterDeckel - deductible);
+        stage3.assessedAmount = finalAmount;
+        const cappedText = afterHaftung > claimedAmount ? ` → gedeckelt auf Forderung ${formatCurrency(claimedAmount)} €` : '';
+        calculation = `${formatCurrency(entry.amount)} € Schmerzensgeld (${entry.label}) × ${Math.round(quote * 100)} % Haftungsquote = ${formatCurrency(afterHaftung)} €${cappedText} − ${formatCurrency(deductible)} € SB = ${formatCurrency(finalAmount)} €`;
+      } else {
+        // T3-REQ-002: Ohne Forderungs-Deckel
+        const finalAmount = Math.max(0, afterDeckel - deductible);
+        stage3.assessedAmount = finalAmount;
+        calculation = `${formatCurrency(entry.amount)} € Schmerzensgeld (${entry.label}) × ${Math.round(quote * 100)} % Haftungsquote = ${formatCurrency(afterHaftung)} € − ${formatCurrency(deductible)} € SB = ${formatCurrency(finalAmount)} €`;
+      }
+
+      stage3.calculation = calculation;
     }
   }
 
