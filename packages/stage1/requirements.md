@@ -66,10 +66,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" und Anspruchsteller "Hausverwaltung Kramer & Söhne GbR" (die eingetragene Hausverwaltung), wenn die Meldung verarbeitet wird, dann wird im `stage1`-Block `potentialSelfDamage` auf `true` gesetzt.
   2. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" und Anspruchsteller "Heinrich Kramer" (der Versicherungsnehmer selbst), wenn die Meldung verarbeitet wird, dann wird `potentialSelfDamage` auf `true` gesetzt.
   3. Gegeben eine Meldung mit Versicherungsscheinnummer "GH-4712390" und Anspruchsteller "Max Müller" (nicht im Bestand), wenn die Meldung verarbeitet wird, dann wird `potentialSelfDamage` auf `false` gesetzt.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Tests prüfen nur, ob das Wort Eigenschaden in der Notiz vorkommt, nicht den vorgeschriebenen Wortlaut. Vertauschte Notizen für Hausverwaltung und Versicherungsnehmer blieben grün.
+- **Verifiziert:** 2026-11-27, Tests grün (3/3), prüfen potentialSelfDamage direkt. Abgewandelt geprüft: Hausverwaltung und Versicherungsnehmer von GH-4712390 true, Max Müller false, andere Schreibweise der Scheinnummer true, unbekannte Nummer GH-9999999 false; Werte kommen aus dem Vertragsbestand. Conformance Stage 1 grün. Lücke: Tests prüfen weder Hinweistext noch andere Verträge.
 
 ## Offene Fragen an die Fachperson
 
