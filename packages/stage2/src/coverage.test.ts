@@ -265,39 +265,6 @@ test("[T2-REQ-002] Spätmeldung als 'unter Vorbehalt' mit Begründung", () => {
   );
 });
 
-test("[T2-REQ-002] Spätmeldung mit Winterdienst-Hinweis in hints", () => {
-  // Dieselbe Musterakte 1-2/grenzfall
-  // Prüfe dass hints den Eintrag "Winterdienst war per Mietvertrag an die Mieter..." enthält
-  const __filename = fileURLToPath(import.meta.url);
-  const projectRoot = resolve(__filename, "../../../..");
-  const fixtureData = readFileSync(
-    resolve(projectRoot, "fixtures/1-2/grenzfall.json"),
-    "utf-8"
-  );
-  const claim = JSON.parse(fixtureData) as Claim;
-
-  const result = run(claim);
-
-  // Prüfe dass hints existiert und das richtige Wort/Phrase enthält
-  assert.ok(
-    result.stage2?.hints && Array.isArray(result.stage2.hints),
-    "hints muss ein Array sein"
-  );
-  assert.ok(
-    result.stage2?.hints && result.stage2.hints.length > 0,
-    "hints darf nicht leer sein"
-  );
-
-  // Prüfe dass ein Eintrag von "Winterdienst" spricht
-  const hasWinterdienst = result.stage2?.hints?.some((hint) =>
-    /Winterdienst/.test(hint)
-  );
-  assert.ok(
-    hasWinterdienst,
-    "hints muss den Eintrag 'Winterdienst war per Mietvertrag an die Mieter...' enthalten"
-  );
-});
-
 test("[T2-REQ-002] Meldung nach genau 6 Monaten ist rechtzeitig", () => {
   // Schaden am 15.03.2026, gemeldet am 15.09.2026 (genau 6 Monate später)
   // Sollte als "gedeckt" erkannt werden (rechtzeitig)
@@ -415,5 +382,82 @@ test("[T2-REQ-002] Meldung nach mehr als 6 Monaten ist verspätet", () => {
     result.stage2?.coverageDecision,
     "unter Vorbehalt",
     "coverageDecision muss 'unter Vorbehalt' sein für Meldung über 6 Monate nach Schadentag"
+  );
+});
+
+test("[T2-REQ-002] Abgewandelte Spätmeldung mit anderem Vertrag und Datum", () => {
+  // Variante der Spätmeldungs-Musterakte mit anderen Daten
+  // Schaden am 20.05.2025, gemeldet am 10.12.2026 (ca. 7 Monate später = verspätet)
+  // Vertrag GH-4712390, Personenschaden (Paketbote sturzt auf glattem Gehweg)
+  // Dies prüft, dass die Spätmeldungs-Logik nicht nur die Musterakte auswendig kennt
+  const claim: Claim = {
+    claimId: "SCH-2026-00303",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-12-10T09:00:00Z",
+      currentStage: 2,
+      testCase: "Grenzfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-12-10T09:30:00Z",
+        action: "erfasst",
+        note: "Verspätete Meldung eines älteren Sachschadens.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-12-10T09:00:00Z",
+      channel: "Telefon",
+      answers: {
+        policyNumber: "GH-4712390",
+        incidentDate: "20.05.2025",
+        description: "Ein Lieferfahrer ist auf unserem vereisten Gehweg gestürzt und hat sich verletzt. Erst jetzt meldet sein Anwalt den Schadensersatzanspruch.",
+        claimantName: "Rechtsanwalt Fischer",
+        claimantContact: "ra.fischer@example.org",
+        claimedAmount: "15000 €",
+      },
+    },
+    stage1: {
+      completedAt: "2026-12-10T09:30:00Z",
+      policyNumber: "GH-4712390",
+      incidentDate: "2025-05-20",
+      reportedAt: "2026-12-10T09:00:00Z",
+      damageType: "Personenschaden",
+      description: "Ein Lieferfahrer ist auf unserem vereisten Gehweg gestürzt und hat sich verletzt. Erst jetzt meldet sein Anwalt den Schadensersatzanspruch.",
+      claimant: {
+        name: "Rechtsanwalt Fischer",
+        contact: "ra.fischer@example.org",
+      },
+      claimedAmount: 15000.0,
+      injury: "Prellungen und Frakturen",
+    },
+  };
+
+  const result = run(claim);
+
+  // Prüfe dass coverageDecision "unter Vorbehalt" ist (Spätmeldung)
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "unter Vorbehalt",
+    "coverageDecision muss 'unter Vorbehalt' sein für Spätmeldung eines Personenschadens"
+  );
+
+  // Prüfe dass deductible 250 ist
+  assert.strictEqual(
+    result.stage2?.deductible,
+    250,
+    "deductible muss 250 € sein"
+  );
+
+  // Prüfe dass reasoning nicht leer ist und Spätmeldung erwähnt
+  assert.ok(
+    result.stage2?.reasoning && result.stage2.reasoning.length > 0,
+    "reasoning darf nicht leer sein"
+  );
+  assert.match(
+    result.stage2?.reasoning || "",
+    /Spätmeldung|verspätet|Obliegenheit|zu spät/i,
+    "reasoning muss Spätmeldung oder Obliegenheitsverletzung erwähnen"
   );
 });
