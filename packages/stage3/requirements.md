@@ -117,7 +117,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Tests für die Dokumentation (Quelle „Gutachterbericht“, „Totalschaden“, „mit Wertminderung“) sind zu schwach: Sie akzeptieren auch einen bloßen Betrag wie 5.200, 18.000 oder 500 statt des geforderten Begriffs (assessment.test.ts, Prüfmuster mit „|“ bei den drei Dokumentationstests), würden also auch bei fehlender Dokumentation grün bleiben.
+- **Verifiziert:** nein, 2026-11-27: Die drei Tests zur Dokumentation (Quelle Gutachterbericht, Totalschaden, mit Wertminderung) prüfen mit Alternativmustern wie /[Gg]utachter|5\.200/, /[Tt]otalschaden|18\.000/, /[Ww]ertminderung|500|7\.000/ (assessment.test.ts Zeilen ca. 1112-1125, 1205-1218, 1300-1313): Ein bloßer Betrag genügt, sie blieben auch ohne die geforderten Begriffe grün.
 
 ## Offene Fragen an die Fachperson
 
