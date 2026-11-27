@@ -45,6 +45,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün, Verträge aus stammdaten/vertragsbestand.json, Selbstbehalt nur bei aktiven Verträgen. Drittschaden-Erkennung via Keywords für Prototyp akzeptiert.
 
+### T2-REQ-002: Spätmeldung erkannt und unter Vorbehalt kennzeichnen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich eine Spätmeldung erkennen, damit ich die Deckung unter Vorbehalt kennzeichne und die Bewertung das Risiko prüft.
+- **Akzeptanzkriterien:**
+  1. Gegeben der Schaden war am 2025-12-19, Vertrag GH-4711587 (seit 2021-01-15, läuft noch), wenn die Meldung erst am 2026-11-04 ankommt (rund elf Monate später), dann entscheide ich **"unter Vorbehalt"** mit Begründung zur Obliegenheitsverletzung und gebe Selbstbehalt 250 € und einen Hinweis zum Winterdienst weiter.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage2/src/index.ts packages/stage2/src/coverage.test.ts
+- **Verifiziert:** 2026-11-27, Tests grün (2 von 2). Mit abgewandelten Akten gegengeprüft: anderes Meldedatum (3 Monate, 11 Monate) ändert Begründung und Entscheidung; Meldung innerhalb von zwei Monaten bleibt gedeckt; Glatteis/gestürzt, vereister Gehweg und Schneelast liefern den Winterdienst-Hinweis, Nachbar-Autoschaden ohne Winterbezug nicht. Selbstbehalt kommt aus dem Vertragsbestand. Der frühere Blocker (Glatteis nicht erkannt) ließ sich nicht nachstellen. conformance 2 grün. Lücken: Winter-Erkennung per Stichwörter (für Prototyp akzeptiert); Schwelle 60 Tage fest; Test 2 prüft Hinweis nur bedingt.
+
 ## Offene Fragen an die Fachperson
 
 - 
