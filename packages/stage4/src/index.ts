@@ -49,6 +49,19 @@ export function run(claim: Claim): Claim {
     updated.stage4.rejectionReason = reasoning;
     updated.stage4.completedAt = now;
 
+    // T4-REQ-005: Create rejection letter with claim number, reason and objection period
+    const claimNumber = updated.claimId || "Unbekannt";
+    updated.stage4.rejectionLetter = `Sehr geehrter Versicherungsnehmer,
+
+Ihren Schadensersatzanspruch für den Schaden mit der Nummer ${claimNumber} können wir leider nicht übernehmen.
+
+Grund: ${reasoning}
+
+Sie haben das Recht, innerhalb von 1 Monat Widerspruch gegen diese Entscheidung einzulegen.
+
+Mit freundlichen Grüßen,
+Versicherungsgesellschaft`;
+
     updated.trace.push({
       stage: 4,
       at: now,

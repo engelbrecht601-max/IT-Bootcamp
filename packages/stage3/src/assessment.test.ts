@@ -403,3 +403,132 @@ test("[T3-REQ-003] Bewertung bei nicht gedecktem Schaden: Abgewandelter Fall mit
   assert.equal(latestTrace.stage, 3);
   assert.equal(latestTrace.action, "bewertet");
 });
+
+test("[T3-REQ-004] Personenschadenbewertung mit Mitverantwortung und Forderungs-Deckel: Schmerzensgeld 3.000 € mit 50% Quote, Forderung 1.200 €, SB 250 € = 950 €", () => {
+  // Gegeben: Ein Personenschaden mit Schmerzensgeld 3.000 € (von Handgelenk-Verletzung),
+  // Haftungsquote 50 % (von Winterdienst-Hinweis), Forderung 1.200 € und Selbstbehalt 250 €
+  const claim: Claim = {
+    claimId: "SCH-2026-00701",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-07T10:00:00Z",
+      currentStage: 3,
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-07T10:30:00Z",
+        action: "erfasst",
+      },
+      {
+        stage: 2,
+        at: "2026-11-07T11:00:00Z",
+        action: "geprüft",
+      },
+    ],
+    stage1: {
+      completedAt: "2026-11-07T10:30:00Z",
+      policyNumber: "GH-9999666",
+      incidentDate: "2026-11-05",
+      reportedAt: "2026-11-07T10:00:00Z",
+      damageType: "Personenschaden",
+      description: "Personenschaden durch Sturz auf vereister Treppe",
+      claimant: {
+        name: "Test Claimant",
+        contact: "test@example.org",
+      },
+      claimedAmount: 1200.0,
+      injury: "Handgelenk gebrochen",
+    },
+    stage2: {
+      completedAt: "2026-11-07T11:00:00Z",
+      coverageDecision: "gedeckt",
+      deductible: 250.0,
+      hints: [
+        "Winterdienst war per Mietvertrag an die Mieter im Erdgeschoss übertragen.",
+      ],
+    },
+  };
+
+  // Wenn: Die Bewertung durchgeführt wird
+  const result = run(claim);
+
+  // Dann: Der Versicherungsanteil wird mit 950 € berechnet
+  // (3.000 € × 50 % = 1.500 € → gedeckelt auf 1.200 € − 250 € = 950 €)
+  assert.equal(result.stage3?.assessedAmount, 950.0);
+
+  // Und: Die Berechnung wird aufgezeichnet mit dem Forderungs-Deckel
+  assert.equal(
+    result.stage3?.calculation,
+    "3.000,00 € Schmerzensgeld (Handgelenk) × 50 % Haftungsquote = 1.500,00 € → gedeckelt auf Forderung 1.200,00 € − 250,00 € SB = 950,00 €"
+  );
+
+  // Und: Ein Trace-Eintrag mit action "bewertet" wird hinzugefügt
+  const latestTrace = result.trace[result.trace.length - 1];
+  assert.equal(latestTrace.stage, 3);
+  assert.equal(latestTrace.action, "bewertet");
+});
+
+test("[T3-REQ-004] Personenschadenbewertung mit Mitverantwortung und Forderungs-Deckel: Abgewandelter Fall Arm 3.000 € mit 100% Quote, Forderung 1.000 €, SB 150 € = 850 €", () => {
+  // Gegeben: Ein Personenschaden mit Schmerzensgeld 3.000 € (von Arm-Bruch),
+  // Haftungsquote 100 % (kein Winterdienst-Hinweis), Forderung 1.000 € und Selbstbehalt 150 €,
+  // wobei die berechnete Summe deutlich über der Forderung liegt und somit gedeckelt wird
+  const claim: Claim = {
+    claimId: "SCH-2026-00702",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-07T12:00:00Z",
+      currentStage: 3,
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-07T12:30:00Z",
+        action: "erfasst",
+      },
+      {
+        stage: 2,
+        at: "2026-11-07T13:00:00Z",
+        action: "geprüft",
+      },
+    ],
+    stage1: {
+      completedAt: "2026-11-07T12:30:00Z",
+      policyNumber: "GH-9999555",
+      incidentDate: "2026-11-06",
+      reportedAt: "2026-11-07T12:00:00Z",
+      damageType: "Personenschaden",
+      description: "Personenschaden durch Sturz auf Treppe",
+      claimant: {
+        name: "Test Claimant 2",
+        contact: "test2@example.org",
+      },
+      claimedAmount: 1000.0,
+      injury: "Arm",
+    },
+    stage2: {
+      completedAt: "2026-11-07T13:00:00Z",
+      coverageDecision: "gedeckt",
+      deductible: 150.0,
+      hints: [],
+    },
+  };
+
+  // Wenn: Die Bewertung durchgeführt wird
+  const result = run(claim);
+
+  // Dann: Der Versicherungsanteil wird mit 850 € berechnet
+  // (3.000 € × 100 % = 3.000 € → gedeckelt auf Forderung 1.000 € − 150 € = 850 €)
+  assert.equal(result.stage3?.assessedAmount, 850.0);
+
+  // Und: Die Berechnung wird aufgezeichnet mit dem Forderungs-Deckel
+  assert.equal(
+    result.stage3?.calculation,
+    "3.000,00 € Schmerzensgeld (Arm) × 100 % Haftungsquote = 3.000,00 € → gedeckelt auf Forderung 1.000,00 € − 150,00 € SB = 850,00 €"
+  );
+
+  // Und: Ein Trace-Eintrag mit action "bewertet" wird hinzugefügt
+  const latestTrace = result.trace[result.trace.length - 1];
+  assert.equal(latestTrace.stage, 3);
+  assert.equal(latestTrace.action, "bewertet");
+});

@@ -65,6 +65,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-003 grün (2 Tests, prüfen Betrag 0 und exakten Berechnungstext). Gegenprobe: Forderung 1.234,50 / 100.000 / 0 € ändert den Text korrekt, Betrag bleibt 0; Entscheidung 'gedeckt' führt zur normalen Bewertung. Betrag und Entscheidung kommen aus der Akte, nichts fest eingetragen. pnpm conformance 3 grün, genau ein Trace-Eintrag. Lücke: Forderung fehlt in der Akte ergibt 0,00 € im Text (nicht verlangt).
 
+### T3-REQ-004: Personenschaden-Bewertung mit Mitverantwortung und Forderungs-Deckel
+
+- **User Story:** Als Sachbearbeiter:in möchte ich Personenschäden bei Mitverantwortung nach der korrekten Rechnungslogik bewerten (Quote → Forderungs-Deckel → Selbstbehalt), damit der Betrag immer stimmt.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Personenschaden mit Schmerzensgeld 3.000 € (Handgelenk), Haftungsquote 50 %, Forderung 1.200 € und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann wird der Versicherungsanteil mit 950 € berechnet und die Berechnung aufgezeichnet als „3.000,00 € Schmerzensgeld (Handgelenk) × 50 % Haftungsquote = 1.500,00 € → gedeckelt auf Forderung 1.200,00 € − 250,00 € SB = 950,00 €".
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage3/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-004 grün (2 Tests, prüfen Betrag und exakten Rechenweg-Text). Gegenprobe mit geänderter Forderung (800/5000), Selbstbehalt, Verletzung (Prellung) und ohne Winterdienst-Hinweis: Betrag und Text ändern sich korrekt; 'gedeckelt auf Forderung' steht nur, wenn wirklich gedeckelt wird (Forderung 5.000 ergibt 1.250). Werte kommen aus der Akte bzw. der Schmerzensgeld-Tabelle des Interviews. pnpm conformance 3 grün, genau ein Trace-Eintrag. Frühere Blocker (Wortlaut, unbedingter Deckel-Text) sind behoben. Lücke: Test für den Fall ohne Deckel fehlt (nicht verlangt).
+
+> **Auslegungsentscheidung:** Der Forderungs-Deckel wird angewendet, wenn die `claimedAmount` (Forderung) in der Akte vorhanden ist. Die Rechnungslogik ist: Schmerzensgeld × Haftungsquote → min(Ergebnis, Forderung) − Selbstbehalt. Damit wird der berechnete Anspruch auf die tatsächlich eingereichte Forderung begrenzt, bevor der Selbstbehalt abgezogen wird. Die T3-REQ-002-Logik (ohne Deckel) bleibt erhalten, wenn die Forderung fehlt.
+
 ## Offene Fragen an die Fachperson
 
 - 
