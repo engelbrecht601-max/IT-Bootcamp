@@ -1,0 +1,23 @@
+{
+  "id": "T4-CR-003",
+  "task": 4,
+  "requirementId": "T4-REQ-005",
+  "rationale": "Speichert das automatisch generierte Ablehnungsschreiben mit Schadennummer, Grund und Widerspruchsfrist",
+  "fragment": {
+    "properties": {
+      "stage4": {
+        "properties": {
+          "rejectionLetter": {
+            "description": "Automatisch generiertes Ablehnungsschreiben mit Schadennummer, Ablehnungsgrund und Hinweis auf Widerspruchsfrist",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T13:52:25.357Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T13:52:25.357Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}

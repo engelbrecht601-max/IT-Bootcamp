@@ -205,9 +205,11 @@ test("[T2-REQ-002] Gegeben Schaden 2025-12-19 mit Spätmeldung am 2026-11-04 (el
     result.stage2?.hints && result.stage2.hints.length > 0,
     "Should provide at least one hint about winter service responsibility"
   );
+  // T2-REQ-002: Check for exact hint text as per updated requirements
+  const exactHint = "Winterdienst war per Mietvertrag an die Mieter im Erdgeschoss übertragen.";
   assert.ok(
-    result.stage2?.hints && result.stage2.hints.some(h => h.toLowerCase().includes("winterdienst")),
-    "Hints should mention 'Winterdienst' (winter service)"
+    result.stage2?.hints && result.stage2.hints.includes(exactHint),
+    `Hints should include exact text: "${exactHint}"`
   );
 
   // Verify completedAt is set
@@ -294,6 +296,237 @@ test("[T2-REQ-002] Modifizierter Fall: Schaden am 2026-07-15, Meldung am 2026-11
   assert.ok(result.stage2?.completedAt, "completedAt should be set");
 
   // Verify trace has been updated
+  assert.ok(result.trace.length > inputClaim.trace.length, "Trace should have a new entry");
+  const lastTraceEntry = result.trace[result.trace.length - 1];
+  assert.strictEqual(lastTraceEntry.stage, 2, "Last trace entry should be from stage 2");
+  assert.strictEqual(lastTraceEntry.action, "geprüft", "Last trace entry action should be 'geprüft'");
+
+  // Verify currentStage advancement
+  assert.strictEqual(result.meta.currentStage, 3, "currentStage should be advanced to 3");
+});
+
+test("[T2-REQ-002] Modifizierter Fall: Schaden 2026-02-10 auf Glatteis gestürzt, Meldung 2026-11-27 (neun Monate später), Vertrag GH-4711023, dann unter Vorbehalt mit exaktem Winterdienst-Hinweis", () => {
+  // Modified case verifying exact hint text with different incident date (winter incident: slipped on ice)
+  // Incident 2026-02-10, reported 2026-11-27 (about 9 months = 290 days > 60 day threshold)
+  // Description contains winter keywords (Glatteis/slipped on ice), should trigger winter service hint
+  const inputClaim: Claim = {
+    claimId: "SCH-2026-00107",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-27T08:15:00Z",
+      currentStage: 2
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-27T08:45:00Z",
+        action: "erfasst",
+        note: "Spätmeldung: neun Monate nach Glatteis-Sturz. Klage angekündigt."
+      }
+    ],
+    stage1: {
+      completedAt: "2026-11-27T08:45:00Z",
+      policyNumber: "GH-4711023",
+      incidentDate: "2026-02-10",
+      reportedAt: "2026-11-27T08:15:00Z",
+      damageType: "Personenschaden",
+      description:
+        "Ein Lieferant ist auf dem vereisten Gehweg vor unserem Haus auf Glatteis gestürzt und hat sich mehrere Rippen gebrochen. Der Winterdienst war laut Mietvertrag an die Mieter im Erdgeschoss übertragen.",
+      claimant: {
+        name: "Klage Lieferdienst",
+        contact: "legal@lieferdienst.example.org"
+      },
+      injury: "Mehrere Rippen gebrochen"
+    }
+  };
+
+  const result = run(inputClaim);
+
+  // Verify coverage decision is "unter Vorbehalt" for late winter claim
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "unter Vorbehalt",
+    "Coverage decision for late winter claim (9 months) should be 'unter Vorbehalt'"
+  );
+
+  // Verify deductible is set
+  assert.strictEqual(result.stage2?.deductible, 250, "Deductible should be 250 from contract GH-4711023");
+
+  // Verify exact hint text is present (this is the key requirement)
+  assert.ok(result.stage2?.hints && Array.isArray(result.stage2.hints), "Hints should be an array");
+  const exactHint = "Winterdienst war per Mietvertrag an die Mieter im Erdgeschoss übertragen.";
+  assert.ok(
+    result.stage2?.hints && result.stage2?.hints.includes(exactHint),
+    `Hints must include exact text: "${exactHint}"`
+  );
+
+  // Verify completedAt is set
+  assert.ok(result.stage2?.completedAt, "completedAt should be set");
+
+  // Verify trace has been updated
+  assert.ok(result.trace.length > inputClaim.trace.length, "Trace should have a new entry");
+  const lastTraceEntry = result.trace[result.trace.length - 1];
+  assert.strictEqual(lastTraceEntry.stage, 2, "Last trace entry should be from stage 2");
+  assert.strictEqual(lastTraceEntry.action, "geprüft", "Last trace entry action should be 'geprüft'");
+
+  // Verify currentStage advancement
+  assert.strictEqual(result.meta.currentStage, 3, "currentStage should be advanced to 3");
+});
+
+test("[T2-REQ-003] Gegeben Eigenschaden in Einliegerwohnung, Vertrag GH-4712390, Schaden 2026-10-28, dann nicht gedeckt mit Eigenschaden-Begründung", () => {
+  // Requirement T2-REQ-003: Property damage (Eigenschaden) rejection
+  // Given: standard fixture with contract GH-4712390, incident date 2026-10-28,
+  // description mentioning "vom Eigentümer selbst genutzte Einliegerwohnung"
+  // When: damage is reported
+  // Then: decide "nicht gedeckt" with reasoning about property damage and pass deductible 250 EUR
+  const inputClaim: Claim = {
+    claimId: "SCH-2026-00103",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-05T09:47:00Z",
+      currentStage: 2,
+      testCase: "Ablehnungskandidat"
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-05T10:02:00Z",
+        action: "erfasst",
+        note: "Möglicher Eigenschaden: Die Hausverwaltung des Versicherungsnehmers meldet."
+      }
+    ],
+    report: {
+      receivedAt: "2026-11-05T09:47:00Z",
+      channel: "Telefon",
+      answers: {
+        policyNumber: "GH-4712390",
+        incidentDate: "28.10.2026",
+        description:
+          "Durch einen Rohrbruch im Keller ist Wasser in die vom Eigentümer selbst genutzte Einliegerwohnung gelaufen. Parkett und Küche sind beschädigt.",
+        claimantName: "Hausverwaltung Kramer & Söhne GbR",
+        claimantContact: "info@kramer-soehne.example.org",
+        claimedAmount: "8.900 €",
+        costEstimate: "8.900 € (Angebot Schreinerei Hellwig)",
+        damagedItem: "Parkett und Einbauküche, Küche 7 Jahre alt"
+      }
+    },
+    stage1: {
+      completedAt: "2026-11-05T10:02:00Z",
+      policyNumber: "GH-4712390",
+      incidentDate: "2026-10-28",
+      reportedAt: "2026-11-05T09:47:00Z",
+      damageType: "Sachschaden",
+      description:
+        "Durch einen Rohrbruch im Keller ist Wasser in die vom Eigentümer selbst genutzte Einliegerwohnung gelaufen. Parkett und Küche sind beschädigt.",
+      claimant: {
+        name: "Hausverwaltung Kramer & Söhne GbR",
+        contact: "info@kramer-soehne.example.org"
+      },
+      claimedAmount: 8900.0,
+      costEstimate: 8900.0,
+      damagedItem: {
+        kind: "Einrichtungsgegenstand",
+        ageYears: 7,
+        label: "Einbauküche und Parkett"
+      }
+    }
+  };
+
+  const result = run(inputClaim);
+
+  // Verify coverage decision is "nicht gedeckt" for property damage
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "nicht gedeckt",
+    "Coverage decision should be 'nicht gedeckt' for property damage to owner-occupied ancillary apartment"
+  );
+
+  // Verify deductible is provided even for rejection
+  assert.strictEqual(result.stage2?.deductible, 250, "Deductible should be 250 from contract GH-4712390");
+
+  // Verify reasoning explains the property damage rejection (Eigenschaden)
+  assert.ok(
+    result.stage2?.reasoning && result.stage2.reasoning.length > 0,
+    "Reasoning should explain the property damage rejection"
+  );
+  assert.ok(
+    result.stage2?.reasoning && (result.stage2.reasoning.toLowerCase().includes("eigenschaden") || result.stage2.reasoning.toLowerCase().includes("eigentümer")),
+    "Reasoning should mention property damage (Eigenschaden) or owner-occupied concept"
+  );
+
+  // Verify completedAt is set
+  assert.ok(result.stage2?.completedAt, "completedAt should be set");
+
+  // Verify trace has been updated
+  assert.ok(result.trace.length > inputClaim.trace.length, "Trace should have a new entry");
+  const lastTraceEntry = result.trace[result.trace.length - 1];
+  assert.strictEqual(lastTraceEntry.stage, 2, "Last trace entry should be from stage 2");
+  assert.strictEqual(lastTraceEntry.action, "geprüft", "Last trace entry action should be 'geprüft'");
+
+  // Verify currentStage has been advanced
+  assert.strictEqual(result.meta.currentStage, 3, "currentStage should be advanced to 3");
+});
+
+test("[T2-REQ-003] Modifizierter Fall: Schaden am 2026-09-15, Eigenschaden in eigennutzter Wohnung, Vertrag GH-4711587, dann nicht gedeckt", () => {
+  // Modified test case with different dates and contract to verify property damage detection
+  // is not hardcoded to the standard fixture values
+  // Incident 2026-09-15 (different from 2026-10-28), contract GH-4711587 (different from GH-4712390),
+  // but still property damage description mentioning self-occupied apartment
+  const inputClaim: Claim = {
+    claimId: "SCH-2026-00106",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-20T11:00:00Z",
+      currentStage: 2
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-20T11:30:00Z",
+        action: "erfasst",
+        note: "Eigenschaden an eigennutzter Wohnung erkannt."
+      }
+    ],
+    stage1: {
+      completedAt: "2026-11-20T11:30:00Z",
+      policyNumber: "GH-4711587",
+      incidentDate: "2026-09-15",
+      reportedAt: "2026-11-20T11:00:00Z",
+      damageType: "Sachschaden",
+      description:
+        "Durch Wasserschaden vom Nachbarhaus ist Wasser in unsere vom Eigentümer selbst genutzte Wohnung eingedrungen. Laminat und Möbel sind beschädigt.",
+      claimant: {
+        name: "Test Property Owner"
+      },
+      claimedAmount: 5000.0,
+      costEstimate: 5000.0,
+      damagedItem: {
+        kind: "Einrichtungsgegenstand",
+        ageYears: 3,
+        label: "Laminat und Möbel"
+      }
+    }
+  };
+
+  const result = run(inputClaim);
+
+  // Verify coverage decision is "nicht gedeckt" for property damage
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "nicht gedeckt",
+    "Coverage decision should be 'nicht gedeckt' for property damage to self-occupied apartment"
+  );
+
+  // Verify deductible is provided from contract GH-4711587
+  assert.strictEqual(result.stage2?.deductible, 250, "Deductible should be 250 from contract GH-4711587");
+
+  // Verify reasoning explains property damage
+  assert.ok(
+    result.stage2?.reasoning && result.stage2.reasoning.length > 0,
+    "Reasoning should explain the rejection reason"
+  );
+
+  // Verify trace entry exists
   assert.ok(result.trace.length > inputClaim.trace.length, "Trace should have a new entry");
   const lastTraceEntry = result.trace[result.trace.length - 1];
   assert.strictEqual(lastTraceEntry.stage, 2, "Last trace entry should be from stage 2");
