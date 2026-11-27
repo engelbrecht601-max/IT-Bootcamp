@@ -82,10 +82,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ein Fall (SCH-2026-00101) mit einem bestehenden `stage4` Block; Wenn die Regulierung den Fall verarbeitet; Dann wird ein Fehler zurückgegeben und kein neuer `stage4` Block erstellt.
   2. Gegeben ein Fall ohne `stage4` Block; Wenn die Regulierung den Fall verarbeitet; Dann wird normal ein `stage4` Block erstellt.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Tests prüfen nur, dass ein Fehler kommt, nicht dass der vorhandene Abschlussblock und der Verlauf unverändert bleiben (Kriterium 1: kein neuer Block); zudem akzeptiert die Fehlerprüfung auch den Text 'noch nicht implementiert'. Eine Umsetzung, die erst überschreibt und dann den Fehler wirft, bliebe grün.
+- **Verifiziert:** 2026-11-27, pnpm test:req T4-REQ-005 grün (3 Tests, prüfen jetzt Fehlertext Doppelverarbeitung, unveränderten stage4-Block und unveränderten Verlauf). pnpm conformance 4 grün. Gegenprobe mit abgeänderter Akte (andere Schadennummer, Name, Betrag 777): Fehler bei vorhandenem Block ohne Änderung; ohne Block entsteht Zahlung 777 an den neuen Namen mit genau einem Verlaufseintrag. Keine festen Werte gefunden.
 
 ## Offene Fragen an die Fachperson
 
