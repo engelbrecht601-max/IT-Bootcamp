@@ -50,10 +50,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ein Grenzfall (SCH-2026-00102, Status „Deckung unter Vorbehalt" in Stage 2), wenn die Detailansicht angezeigt wird, dann sieht man den Text „Vorbehalt" oder „unter Vorbehalt" in der Ansicht.
   2. Gegeben ein Ablehnungsfall (SCH-2026-00103, Status „Abgelehnt!"), wenn die Detailansicht angezeigt wird, dann sieht man den Text „Abgelehnt!" deutlich angezeigt.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-002: 3 Tests grün. Mit abgewandelten Akten geprüft: Vorbehalt erscheint nur bei 'unter Vorbehalt' (bei 'gedeckt' verschwindet er), 'Abgelehnt!' erscheint bei Ablehnungsfall und bei nicht gedeckt, nicht bei Standardfällen. Werte kommen aus der Akte. Lücken: Tests prüfen nicht, dass der Hinweis bei Standardfällen fehlt, und der Ablehnungstest akzeptiert auch das Wort 'Ablehnung'; 'nicht gedeckt' in Stage 2 zeigt ebenfalls 'Abgelehnt!' (nicht ausdrücklich verlangt). pnpm conformance gilt für Stages, nicht für die Oberfläche.
 
 ## Offene Fragen an die Fachperson
 
