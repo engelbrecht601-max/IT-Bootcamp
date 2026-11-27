@@ -58,7 +58,7 @@ export function run(claim: Claim): string {
 
   // Check if claim is rejected (coverage not approved)
   if (claim.error?.code === 'KEINE_DECKUNG' || claim.stage2?.coverageDecision === 'nicht gedeckt') {
-    statusMessage = claim.error?.message || `Abgelehnt: ${claim.stage2?.reasoning || 'Keine Deckung'}`;
+    statusMessage = claim.error?.message || `abgelehnt: ${claim.stage2?.reasoning || 'Keine Deckung'}`;
     rowStyle = 'background-color: red; color: white;';
   }
   // Check if claim has an error (aborted)
@@ -114,18 +114,27 @@ export function run(claim: Claim): string {
       `;
     }
 
+    // T5-REQ-005: Show claim number and all processing steps in detail view
     detailSection = `
       <h2>Details</h2>
+      <p><strong>Vorgangsnummer:</strong> ${claim.claimId}</p>
       ${rejectionDisplay}
       ${datesHtml}
       ${traceHtml}
     `;
   }
 
+  // T5-REQ-005: Make detail view clickable from list row
   const html = `
     <html>
       <head>
         <title>Vorgangsliste</title>
+        <style>
+          tr.clickable { cursor: pointer; }
+          tr.clickable:hover { opacity: 0.8; }
+          #detail-section { display: none; }
+          #detail-section.visible { display: block; }
+        </style>
       </head>
       <body>
         <h1>Vorgangsliste</h1>
@@ -146,10 +155,13 @@ export function run(claim: Claim): string {
               <td>${claim.stage1?.damageType || 'N/A'}</td>
               <td>${claim.meta.currentStage}</td>
               <td>${statusMessage}</td>
+              <td><button onclick="document.getElementById('detail-section').classList.toggle('visible')">Details</button></td>
             </tr>
           </tbody>
         </table>
-        ${detailSection}
+        <div id="detail-section">
+          ${detailSection}
+        </div>
       </body>
     </html>
   `;
