@@ -35,7 +35,7 @@ export function run(claim: Claim): Claim {
     return `${year}-${m}-${d}`;
   };
 
-  const inferDamageType = (description: string): string => {
+  const inferDamageType = (description: string): string | null => {
     const lower = description.toLowerCase();
     if (
       lower.includes("verletzung") ||
@@ -44,23 +44,68 @@ export function run(claim: Claim): Claim {
     ) {
       return "Personenschaden";
     }
-    return "Sachschaden";
+    return null;
   };
 
-  const damageType =
-    answers.damageType || inferDamageType(answers.description);
+  // Validation: Description must exist and not be empty
+  const description = answers.description?.trim() ?? "";
+  if (!description) {
+    const trace = [
+      ...claim.trace,
+      {
+        stage: 1 as const,
+        at: now,
+        action: "abgebrochen" as const,
+      },
+    ];
+    return {
+      ...claim,
+      trace,
+      error: {
+        stage: 1,
+        code: "INCOMPLETE_REPORT",
+        message: "Beschreibung erforderlich",
+      },
+    };
+  }
+
+  // Validation: Damage type must be provided or inferable
+  const providedDamageType = answers.damageType?.trim() ?? "";
+  const inferredType = inferDamageType(description);
+
+  if (!providedDamageType && !inferredType) {
+    const trace = [
+      ...claim.trace,
+      {
+        stage: 1 as const,
+        at: now,
+        action: "abgebrochen" as const,
+      },
+    ];
+    return {
+      ...claim,
+      trace,
+      error: {
+        stage: 1,
+        code: "INCOMPLETE_REPORT",
+        message: "Schadensart kann nicht bestimmt werden",
+      },
+    };
+  }
+
+  const damageType = providedDamageType || inferredType;
 
   const stage1 = {
     policyNumber: normalizePolicy(answers.policyNumber),
     incidentDate: normalizeDate(answers.incidentDate),
-    description: answers.description,
+    description,
     claimant: {
       name: answers.claimantName,
     },
     damageType,
     reportedAt: claim.report.receivedAt,
     completedAt: now,
-    requiresClassification: !answers.damageType,
+    requiresClassification: !providedDamageType,
   };
 
   const trace = [
