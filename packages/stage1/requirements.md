@@ -39,10 +39,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben: Ein Melder mit Versicherungsscheinnummer, Namen des Anspruchstellers, Schadentag, Hergang und Schadensart sowie deren Details (bei Sachschaden: Beschreibung des Sachschadens, bei Personenschaden: Beschreibung der Verletzung). Wenn: Alle fünf Pflichtangaben und die Schadensart-Details vorhanden und valide sind. Dann: Der Vorgang wird angelegt und das Feld `stage1.isComplete` wird auf `true` gesetzt.
   2. Gegeben: Ein Melder ohne eine der fünf Pflichtangaben oder ohne die zur Schadensart gehörenden Details. Wenn: Die Meldung eingegeben wird. Dann: Der Vorgang wird nicht angelegt, `stage1.isComplete` ist `false`, und die fehlende Angabe wird angefordert.
-  3. Gegeben: Ein Melder mit Pflichtangaben, Schadensart-Details und zusätzlich Betrag, Kostenvoranschlag, beschädigtes Objekt. Wenn: Diese optionalen Angaben eingegeben werden. Dann: Der Vorgang wird angelegt und alle optionalen Angaben werden erfasst, auch wenn die Schadensart nicht explizit angegeben ist.
+  3. Gegeben: Ein Melder mit Pflichtangaben, Schadensart-Details und zusätzlich Betrag, Kostenvoranschlag, beschädigtes Objekt. Wenn: Diese optionalen Angaben eingegeben werden. Dann: Der Vorgang wird angelegt und alle optionalen Angaben werden erfasst.
   4. Gegeben: Ein Melder mit einem deutschen Datumsformat (z. B. „1.11.2026") oder einem ISO-Format (z. B. „2026-11-01"). Wenn: Das Datum eingegeben wird. Dann: Beide Formate werden akzeptiert und im ISO-Format gespeichert.
   5. Gegeben: Leere Strings, reine Leerzeichen, null oder undefined als Pflichtangabe. Wenn: Validierung läuft. Dann: Sie gelten nicht als gültig und führen zu einem Validierungsfehler.
-- **Status:** umgesetzt
+- **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die Aufnahme prüft die Anforderung nicht richtig: Bei einer fehlenden Pflichtangabe wird kein Kennzeichen 'unvollständig' gesetzt (Kriterium 2). Ein Sachschaden ohne Beschreibung des Sachschadens gilt trotzdem als vollständig angelegt (Kriterium 1/2). Ohne Schadensart wird abgebrochen und die optionalen Angaben gehen verloren (Kriterium 3). Ein unlesbares Datum wie 'gestern' lässt die Aufnahme abstürzen (Kriterium 4). Die Musterakten aus fixtures/1-2 werden abgebrochen.
