@@ -38,7 +38,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich eine Übersicht aller Vorgänge mit Schadennummer, Anspruchsteller, Schadensart, Stage und Statusmeldung direkt in der Liste sehen, damit ich auf einen Blick erfasse, wo jeder Vorgang steht.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Vorgang SCH-2026-00101, Anspruchsteller Jonas Albers, Schadensart Sachschaden, Stage 2 (Deckungsprüfung), ohne Fehler. Wenn ich die Liste aufrufe, dann sehe ich in der Listenzeile Schadennummer, Anspruchsteller, Schadensart, Stage und die Meldung „Standardworkflow fortsetzbar: Stage 3".
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
