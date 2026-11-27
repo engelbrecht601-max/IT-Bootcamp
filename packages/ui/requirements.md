@@ -85,10 +85,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben die Vorgangsliste mit Vorgang SCH-2026-00101 (Jonas Albers, Sachschaden, Stage 2). Wenn ich auf den "Details"-Button klicke, dann sehe ich die Detailansicht mit der Vorgangsnummer SCH-2026-00101 und allen Bearbeitungsschritten.
   2. Gegeben ein abgelehnter Vorgang SCH-2026-00103 in der Liste. Wenn ich auf den "Details"-Button klicke, dann ist die Detailansicht rot hinterlegt und zeigt den Ablehnungsgrund.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Der Test für Kriterium 2 (Detailansicht rot hinterlegt) würde auch grün bleiben, wenn die rote Hinterlegung fehlt: Er akzeptiert schon das Wort 'Ablehnung' als Beleg (list.test.ts, Test 'Detailansicht rot für abgelehnten Vorgang', Prüfung /red|...|ablehnung/i). Nachgestellt: Die rote Farbe in der Detailansicht entfernt, alle 7 Tests bleiben grün. Button und Verstecken sind inzwischen abgesichert.
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-005: 7 Tests grün. Gegenprobe: rote Hinterlegung in der Detailansicht entfernt, dann schlägt der Test 'Detailansicht rot für abgelehnten Vorgang' fehl. Mit den echten Musterakten (SCH-2026-00103 in 2-3, 3-4, 4-ende) erscheint rot und Ablehnungsgrund aus der Akte; Nummer, Schritte und Grund kommen aus der Eingabe, nichts fest eingetragen. Lücken: Der Klick (Umschalten der Ansicht) wird nur am Quelltext geprüft, nicht im Browser. In der Akte 1-2 (noch ohne Deckungsentscheidung) ist die Detailansicht nicht rot, das regelt diese Anforderung nicht. Ein älterer, schwacher Test (Prüfung auf das Wort 'ablehnung') bleibt, wird aber vom stärkeren Test abgedeckt.
 
 ## Offene Fragen an die Fachperson
 
