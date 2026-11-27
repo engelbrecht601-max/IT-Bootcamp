@@ -52,10 +52,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich einen Schaden erfassen, bei dem sowohl eine Person verletzt ist als auch Sachen beschädigt sind, damit die Bewertung alle Schadenpositionen berücksichtigen kann.
 - **Akzeptanzkriterien:**
   1. Gegeben eine Meldung, bei der ein Paketzusteller auf dem vereisten Gehweg stürzt, sich das Handgelenk bricht und sein Handy beschädigt wird; wenn ich sie erfasse, dann wird der Schaden als Personenschaden mit der Verletzung "Handgelenk gebrochen" und dem beschädigten Handy gespeichert.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 27.11.2026
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, pnpm test:req T1-REQ-002 grün (1 Test). Abgewandelt geprüft: andere Verletzung und andere Gegenstände (Knöchel verstaucht, Brille und Jacke) erscheinen so im Ergebnis; ohne Verletzung kein Personenschaden; ohne Gegenstandsangabe keine Gegenstandsliste. Nichts fest eingetragen. pnpm conformance 1 grün. Lücke: Der Gegenstand wird nur aus einer eigenen Angabe zu beschädigten Gegenständen gelesen, nicht aus dem Freitext der Beschreibung; der Test ergänzt diese Angabe selbst.
 
 ## Offene Fragen an die Fachperson
 

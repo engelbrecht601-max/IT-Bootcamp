@@ -17,8 +17,10 @@ test("[T1-REQ-002] Gegeben Meldung von Paketzusteller mit Handgelenkbruch und be
   const incoming = loadIncoming("grenzfall");
 
   // Add information about damaged phone to the report
-  incoming.report.answers.damagedItems = "Handy";
-  incoming.report.answers.description = "Ein Paketzusteller ist im letzten Winter auf dem vereisten Gehweg vor dem Haus gestürzt, hat sich das Handgelenk gebrochen und sein Handy wurde beschädigt. Der Winterdienst war laut Mietvertrag an die Mieter im Erdgeschoss übertragen. Der Anwalt des Zustellers meldet sich erst jetzt.";
+  if (incoming.report && incoming.report.answers) {
+    incoming.report.answers.damagedItems = "Handy";
+    incoming.report.answers.description = "Ein Paketzusteller ist im letzten Winter auf dem vereisten Gehweg vor dem Haus gestürzt, hat sich das Handgelenk gebrochen und sein Handy wurde beschädigt. Der Winterdienst war laut Mietvertrag an die Mieter im Erdgeschoss übertragen. Der Anwalt des Zustellers meldet sich erst jetzt.";
+  }
 
   const result = run(incoming);
 
