@@ -135,7 +135,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts packages/ui/src/table.test.ts
-- **Verifiziert:** nein, 2026-11-27: Die Tests sind zu schwach: Die Stage-Spalte wird nur mit /2|Stage 2/ geprüft (trifft schon auf '2026' in der Schadennummer, table.test.ts Test 1), der rote Punkt wird nicht als letzte Spalte der richtigen Zeile geprüft, und die Zeilenzahl nur mit 'mindestens 2'; eine falsche Stage-Anzeige oder ein Punkt in der falschen Spalte bliebe grün. Die Umsetzung selbst verhielt sich bei allen 12 Musterakten und abgewandelten Eingaben richtig.
+- **Verifiziert:** nein, 2026-11-27: Der Test für den roten Punkt ist zu schwach: Er akzeptiert auch jede letzte Spalte, die nur rot eingefärbt ist (das gilt für alle Zeilen). Ersetzt man den Punkt durch Text, bleiben alle 5 Tests grün (Gegenprobe gemacht, danach zurückgesetzt). Die Umsetzung selbst verhält sich mit abgewandelten Akten richtig.
 
 ## Offene Fragen an die Fachperson
 
