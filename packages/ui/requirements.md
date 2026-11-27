@@ -123,7 +123,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Oberfläche ist weiterhin eine Tabellenzeile, keine Kartenansicht, und es gibt kein Modal, nur einen ein-/ausblendbaren Bereich (index.ts ca. Z. 130-206). Abgelehnte Vorgänge zeigen kein deutliches 'Abgelehnt' (Gegenprobe run() mit Ablehnung: kein 'Abgelehnt', nur Sachtext in Zeile mit rotem Hintergrund). Die Tests sind zu lasch (Alternativen wie /Details|Modal|onclick/ und /Ablehnung/ bleiben grün, daher grün trotz fehlender Karten und Modal).
+- **Verifiziert:** nein, 2026-11-27: Die Startseite zeigt nur eine Karte pro Aufruf, nicht eine Karte je Vorgang aller Musterakten (run() nimmt nur eine Akte und baut jedes Mal eine ganze Seite mit eigenem Modal); zudem steht die Stage als 'Stage: 2 (Deckungsprüfung)' statt 'Stage 2: Deckungsprüfung', und der Test zu Kriterium 1 prüft nur eine einzelne Akte mit sehr lockerem Textmuster.
 
 ## Offene Fragen an die Fachperson
 
