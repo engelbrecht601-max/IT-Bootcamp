@@ -121,6 +121,15 @@ export function run(claim: Claim): Claim {
       coverageDecision = "gedeckt";
       reasoning = "Versicherungsvertrag bestand am Schadentag. Es handelt sich um einen gedeckten Drittschaden, der fristgerecht gemeldet wurde.";
     }
+
+    // T2-REQ-002: Extrahiere Winterdienst-Hinweise aus der Beschreibung
+    const description = claim.stage1?.description || "";
+    if (description.includes("Winterdienst")) {
+      const winterdienstMatch = description.match(/[^.!?]*Winterdienst[^.!?]*/i);
+      if (winterdienstMatch) {
+        hints.push(winterdienstMatch[0].trim());
+      }
+    }
   }
 
   const completedAt = new Date().toISOString();
