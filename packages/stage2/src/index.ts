@@ -39,14 +39,35 @@ function isThirdPartyDamage(claim: Claim): boolean {
 }
 
 function getDateOnly(dateStr: string): Date {
+  const inputDate = new Date(dateStr);
+
   const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Europe/Berlin',
     year: 'numeric',
     month: '2-digit',
     day: '2-digit'
   });
-  const formatted = formatter.format(new Date(dateStr));
-  return new Date(formatted);
+
+  const berlinDateStr = formatter.format(inputDate);
+  const [year, month, day] = berlinDateStr.split('-').map(Number);
+
+  // Create UTC midnight for this Berlin date
+  const utcMidnight = new Date(Date.UTC(year, month - 1, day, 0, 0, 0));
+
+  // Check what Berlin date this UTC moment represents
+  const berlinCheck = formatter.format(utcMidnight);
+
+  if (berlinCheck === berlinDateStr) {
+    return utcMidnight;
+  }
+
+  // Calculate offset
+  const [checkYear, checkMonth, checkDay] = berlinCheck.split('-').map(Number);
+  const targetMs = new Date(year, month - 1, day).getTime();
+  const checkMs = new Date(checkYear, checkMonth - 1, checkDay).getTime();
+  const offsetMs = checkMs - targetMs;
+
+  return new Date(utcMidnight.getTime() - offsetMs);
 }
 
 function isReportedInTime(reportedAt: string, incidentDate: string): boolean {
@@ -65,9 +86,9 @@ function isLateReport(reportedAt: string, incidentDate: string): boolean {
   const incidentDateOnly = getDateOnly(incidentDate);
   const reportedDateOnly = getDateOnly(reportedAt);
 
-  const incidentYear = incidentDateOnly.getFullYear();
-  const incidentMonth = incidentDateOnly.getMonth();
-  const incidentDay = incidentDateOnly.getDate();
+  const incidentYear = incidentDateOnly.getUTCFullYear();
+  const incidentMonth = incidentDateOnly.getUTCMonth();
+  const incidentDay = incidentDateOnly.getUTCDate();
 
   let deadlineYear = incidentYear;
   let deadlineMonth = incidentMonth + 6;
@@ -78,10 +99,10 @@ function isLateReport(reportedAt: string, incidentDate: string): boolean {
   }
 
   // Handle month-end overflow: if the deadline month has fewer days than the incident day, use the last day of the deadline month
-  const lastDayOfDeadlineMonth = new Date(deadlineYear, deadlineMonth + 1, 0).getDate();
+  const lastDayOfDeadlineMonth = new Date(Date.UTC(deadlineYear, deadlineMonth + 1, 0)).getUTCDate();
   const deadlineDay = Math.min(incidentDay, lastDayOfDeadlineMonth);
 
-  const deadline = new Date(deadlineYear, deadlineMonth, deadlineDay);
+  const deadline = new Date(Date.UTC(deadlineYear, deadlineMonth, deadlineDay));
   return reportedDateOnly > deadline;
 }
 
