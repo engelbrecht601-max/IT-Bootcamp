@@ -53,6 +53,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage4/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (2). Mit geändertem Ansprechpartner (Kanzlei Meier) ändert sich der Zahlungsempfänger, mit anderem Betrag 800 ändert sich die Auszahlung; Empfänger kommt aus der Akte, nicht fest im Code. Conformance Stage 4 grün. Lücke: Zweiter Test prüft den Empfänger nicht; fehlt der Kontakt, wird leerer Empfänger ohne Fehler dokumentiert (nicht Teil des Kriteriums). Ablehnungskandidat bricht ab, regelt eine spätere Anforderung.
 
+### T4-REQ-003: Ablehnungsfall regulieren
+
+- **User Story:** Als Reguliererin möchte ich einen Vorgang mit Ablehnung abschließen, wenn die Deckung nicht gegeben ist, damit der Versicherungsnehmer weiß, dass wir den Schaden nicht übernehmen.
+- **Akzeptanzkriterien:**
+  1. Gegeben: Deckung ist „nicht gedeckt", Bewertung ist abgeschlossen und Betrag ist 0 €, Schadennummer ist SCH-2026-00103, Deckungsprüfung hat als Grund: „Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung." Wenn: Ich den Vorgang reguliere. Dann: Der Vorgang wird abgeschlossen mit dem Ergebnis „Ablehnung" und enthält ein Ablehnungsschreiben mit der Begründung in verständlicher Sprache.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - An wen werden die Bestätigungen oder Absagen der Regulierungen verschickt?
