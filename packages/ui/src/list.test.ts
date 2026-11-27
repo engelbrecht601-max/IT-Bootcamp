@@ -187,3 +187,220 @@ test("[T5-REQ-001] Abgelehnter Vorgang wird rot hinterlegt und zeigt Ablehnungsg
   assert.match(html, /SCH-2026-00105/);
 });
 
+// T5-REQ-005: Tests for opening claims from the list in detail view
+test("[T5-REQ-005] Listenzeile enthält Detailansicht mit allen Bearbeitungsschritten", async () => {
+  // T5-REQ-005 Criterion 1: Given the claim list with claim SCH-2026-00101 (Jonas Albers, Sachschaden, Stage 2).
+  // When I click on this row, then I see the detail view for SCH-2026-00101 with all processing steps.
+  // Test: When run() is called with a claim that has trace entries, the HTML should contain:
+  // - The detail section with the claim ID
+  // - All trace entries with stage, date, time, action, and note
+  const html = run(standardCaseFixture);
+
+  // Check that the HTML contains the claim ID in the detail section
+  assert.match(html, /SCH-2026-00101/);
+
+  // Check that the HTML contains a detail section header
+  assert.match(html, /[Dd]etails|Bearbeitungshistorie/);
+
+  // Check that the HTML contains the trace entry action "erfasst"
+  assert.match(html, /erfasst/);
+
+  // Check that the HTML contains the trace note
+  assert.match(html, /Meldung vollständig, Kostenvoranschlag der Werkstatt liegt vor/);
+
+  // Check that the HTML contains the stage number from the trace
+  assert.match(html, /[Ss]tage\s*1|1[\s\:]|Stufe\s*1/i);
+
+  // Check that the HTML contains the trace date (03.11.2026)
+  assert.match(html, /03\.11\.2026/);
+
+  // Check that the HTML contains the trace time (09:40 Berlin time)
+  assert.match(html, /09:40/);
+});
+
+test("[T5-REQ-005] Detailansicht zeigt sich mit abweichenden Bearbeitungsschritten", async () => {
+  // Modified copy of the standard case with different trace entries to verify
+  // the detail view correctly shows different data when clicked
+  const differentTraceCase: Claim = {
+    claimId: "SCH-2026-00106",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-05T10:00:00Z",
+      currentStage: 2,
+      testCase: "Standardfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-05T10:30:00Z",
+        action: "erfasst",
+        note: "Schaden erfasst.",
+      },
+      {
+        stage: 2,
+        at: "2026-11-05T14:45:00Z",
+        action: "geprüft",
+        note: "Deckungsprüfung abgeschlossen, gedeckt.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-05T10:00:00Z",
+      channel: "Telefon",
+      answers: {
+        policyNumber: "gh 4711028",
+        incidentDate: "4.11.2026",
+        description: "Rohrbuch in Wohnzimmer.",
+        claimantName: "Maria Rossi",
+        claimantContact: "maria.rossi@example.org",
+        claimedAmount: "8.500 €",
+        costEstimate: "8.500,00 €",
+        damagedItem: "Wohnzimmer",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-05T10:30:00Z",
+      policyNumber: "GH-4711028",
+      incidentDate: "2026-11-04",
+      reportedAt: "2026-11-05T10:00:00Z",
+      damageType: "Wasserschaden",
+      description: "Rohrbuch in Wohnzimmer.",
+      claimant: {
+        name: "Maria Rossi",
+        contact: "maria.rossi@example.org",
+      },
+      claimedAmount: 8500.0,
+      costEstimate: 8500.0,
+      damagedItem: {
+        kind: "Wohnzimmer",
+        ageYears: 25,
+        label: "Wohnraum",
+      },
+    },
+    stage2: {
+      completedAt: "2026-11-05T14:45:00Z",
+      coverageDecision: "gedeckt",
+      reasoning: "Versicherungsschutz aktiv.",
+      deductible: 500.0,
+    },
+  };
+
+  const html = run(differentTraceCase);
+
+  // Check that the modified claim ID is present
+  assert.match(html, /SCH-2026-00106/);
+
+  // Check that the modified claimant name is present
+  assert.match(html, /Maria Rossi/);
+
+  // Check that the damage type is present
+  assert.match(html, /Wasserschaden/);
+
+  // Check that both trace entries are present in the detail view
+  // First trace entry action
+  assert.match(html, /erfasst/);
+
+  // Second trace entry action
+  assert.match(html, /geprüft/);
+
+  // First trace entry note
+  assert.match(html, /Schaden erfasst/);
+
+  // Second trace entry note
+  assert.match(html, /Deckungsprüfung abgeschlossen, gedeckt/);
+
+  // Check that the trace date is present (05.11.2026)
+  assert.match(html, /05\.11\.2026/);
+
+  // Check that the trace times are present (11:30 and 15:45 Berlin time)
+  assert.match(html, /11:30/);
+  assert.match(html, /15:45/);
+});
+
+test("[T5-REQ-005] Detailansicht rot für abgelehnten Vorgang mit Ablehnungsgrund", async () => {
+  // T5-REQ-005 Criterion 2: Given a rejected claim in the list.
+  // When I click on the red list row, then the detail view appears red with the rejection reason.
+  const rejectedDetailCase: Claim = {
+    claimId: "SCH-2026-00107",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-06T09:00:00Z",
+      currentStage: 2,
+      testCase: "Ablehnungsfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-06T09:30:00Z",
+        action: "erfasst",
+        note: "Schaden erfasst.",
+      },
+      {
+        stage: 2,
+        at: "2026-11-06T14:00:00Z",
+        action: "abgelehnt",
+        note: "Deckung geprüft, nicht gedeckt.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-06T09:00:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "gh 4711029",
+        incidentDate: "5.11.2026",
+        description: "Schaden an eigenem Objekt.",
+        claimantName: "Klaus Weber",
+        claimantContact: "klaus.weber@example.org",
+        claimedAmount: "12.000 €",
+        costEstimate: "12.000,00 €",
+        damagedItem: "Eigenschaft",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-06T09:30:00Z",
+      policyNumber: "GH-4711029",
+      incidentDate: "2026-11-05",
+      reportedAt: "2026-11-06T09:00:00Z",
+      damageType: "Sachschaden",
+      description: "Schaden an eigenem Objekt.",
+      claimant: {
+        name: "Klaus Weber",
+        contact: "klaus.weber@example.org",
+      },
+      claimedAmount: 12000.0,
+      costEstimate: 12000.0,
+      damagedItem: {
+        kind: "Eigenschaft",
+        ageYears: 30,
+        label: "Gebäude",
+      },
+    },
+    stage2: {
+      completedAt: "2026-11-06T14:00:00Z",
+      coverageDecision: "nicht gedeckt",
+      reasoning: "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter.",
+      deductible: 500.0,
+    },
+  };
+
+  const html = run(rejectedDetailCase);
+
+  // Check that the HTML contains red styling indicator
+  assert.match(html, /red|background-color: red|background.*red|rot|ablehnung/i);
+
+  // Check that the rejection reason is visible in the detail view
+  assert.match(html, /Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung/);
+
+  // Check that the claim ID is present
+  assert.match(html, /SCH-2026-00107/);
+
+  // Check that the trace entries are present
+  assert.match(html, /erfasst/);
+  assert.match(html, /abgelehnt/);
+
+  // Check that the rejection trace note is present
+  assert.match(html, /Deckung geprüft, nicht gedeckt/);
+
+  // Check that the claimant name is present
+  assert.match(html, /Klaus Weber/);
+});
+
