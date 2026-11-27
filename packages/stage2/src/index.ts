@@ -57,14 +57,20 @@ function formatDaysDifference(daysDiff: number): string {
 
 function isWinterServiceCase(description: string): boolean {
   // T2-REQ-002: Check if this is a winter service obligation case
-  const description_lower = description.toLowerCase();
-  const winterKeywords = ["schnee", "eis", "glatt", "gehweg", "glatte", "rutsch", "sturz", "winterdienst"];
-  const damagePatterns = ["nicht geräumt", "nicht gemacht", "nicht ge", "schnee", "eis"];
+  // A case qualifies if it mentions winter/snow damage AND shows clear signs of winter service relevance
+  const desc_lower = description.toLowerCase();
 
-  const hasWinterContext = winterKeywords.some(kw => description_lower.includes(kw));
-  const hasDamagePattern = damagePatterns.some(pattern => description_lower.includes(pattern));
+  // Look for winter/snow damage indicators with word boundaries to avoid false matches like "Preis" matching "eis"
+  const hasWinterDamage = /\b(schnee|eis|glätte|glatt|frost|vereist|schneeschaufel|streudienst|winterdienst)\b/.test(desc_lower);
 
-  return hasWinterContext && hasDamagePattern;
+  // Look for property/obligation-related keywords
+  const hasPropertyContext = /\b(gehweg|gehwegen|eingang|treppen|treppe|auffahrt|parkplatz|dach|rinne|gutter)\b/.test(desc_lower);
+
+  // Winter damage in context of property access/safety (falls, slips, etc.)
+  const hasDamageEvent = /\b(sturz|rutsch|ausgerutscht|gefallen)\b/.test(desc_lower);
+
+  // Must have winter damage AND either property context or damage event
+  return hasWinterDamage && (hasPropertyContext || hasDamageEvent);
 }
 
 /**
@@ -103,7 +109,7 @@ export function run(claim: Claim): Claim {
     coverageDecision = "unter Vorbehalt";
     // Hinweis zur Bewertung
     if (isWinterServiceCase(description)) {
-      hints.push("Winterdienst-Obliegenheit geprüft.");
+      hints.push("Winterdienst-Obliegenheit zu prüfen.");
     }
   } else if (!isThirdPartyDamage(description)) {
     reasoning = "Der Schaden ist kein Drittschaden und daher nicht in der Gebäudehaftpflicht gedeckt.";

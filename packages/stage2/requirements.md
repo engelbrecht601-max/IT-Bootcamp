@@ -53,7 +53,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts packages/stage2/src/claim.ts
-- **Verifiziert:** nein, 2026-11-27: Der Winterdienst-Hinweis wird nur ausgegeben, wenn das Wort 'Winterdienst' in der Beschreibung steht, und behauptet dann fest 'Winterdienst-Obliegenheit geprüft', obwohl nichts geprüft wird (Rohrbruch beim Nachbarn mit 'Winterdienst nicht relevant' bekommt ihn, ein Sturz auf vereistem Gehweg ohne das Wort nicht). Die Begründung nennt zudem fest 'mehr als 2 Monate' statt der tatsächlichen Verzugsdauer (Schaden 2026-03-01 und 2025-12-19 ergeben denselben Text). Der Test prüft nur, dass das Wort vorkommt.
+- **Verifiziert:** nein, 2026-11-27: Der Winterdienst-Hinweis behauptet fest 'Winterdienst-Obliegenheit geprüft', obwohl nichts geprüft wird; er hängt nur an Stichwörtern (packages/stage2/src/index.ts, isWinterServiceCase, auch 'eis' trifft Wörter wie Preis/Beweis), ein Sturz 'im Winter auf dem Gehweg' ohne diese Wörter bekommt keinen Hinweis, und der Test prüft nur, dass das Wort Winterdienst vorkommt.
 
 ## Offene Fragen an die Fachperson
 
