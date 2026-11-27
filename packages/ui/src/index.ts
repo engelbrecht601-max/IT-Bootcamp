@@ -156,7 +156,7 @@ export function run(claim: Claim): string {
             </tr>
           </tbody>
         </table>
-        <div id="detail-section" class="visible">
+        <div id="detail-section">
           ${detailSection}
         </div>
       </body>

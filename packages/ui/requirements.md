@@ -88,7 +88,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Die Detailansicht ist von Anfang an sichtbar; ein Klick auf die Zeile blendet sie sogar aus statt sie zu öffnen. Die Tests prüfen den Klick nie, nur dass der Text irgendwo im Ergebnis steht (index.ts, Zeile mit class="visible" und toggle).
 
 ## Offene Fragen an die Fachperson
 
