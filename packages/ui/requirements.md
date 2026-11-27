@@ -94,7 +94,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 - **User Story:** Als Sachbearbeiter:in möchte ich, dass die Vorgangsanzeige vollständig und fehlerresistent ist, damit ich alle wichtigen Informationen zuverlässig sehe.
 - **Akzeptanzkriterien:**
-  1. Gegeben ein abgelehnter Vorgang SCH-2026-00103 ohne Schaden- oder Meldedatum. Wenn ich die Detailansicht aufrufe, dann sehe ich die rote Ablehnungsanzeige mit dem Grund „Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung."
+  1. Gegeben ein abgelehnter Vorgang SCH-2026-00103 mit dem Grund „Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung." Wenn ich die Detailansicht aufrufe, dann sehe ich die rote Ablehnungsanzeige mit diesem Grund.
   2. Gegeben ein Vorgang SCH-2026-00101 in Stage 2. Wenn ich die Vorgangsliste aufrufe, dann sehe ich die Stage mit Bezeichnung, z. B. „Stage 2: Deckungsprüfung".
   3. Gegeben ein Bearbeitungsschritt ohne Notiz. Wenn ich die Detailansicht aufrufe, dann sehe ich keinen Text „undefined", sondern ein Leerzeichen oder „–".
   4. Gegeben ein Ablehnungsgrund mit Sonderzeichen wie „<", „>" oder „&". Wenn ich die Detailansicht aufrufe, dann werden diese Zeichen korrekt angezeigt und beeinträchtigen nicht die Darstellung der Seite.
