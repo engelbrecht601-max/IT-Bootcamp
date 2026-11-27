@@ -21,3 +21,7 @@ Eine Bearbeitungsfunktion oder einen Knopf zum Ändern braucht ihr also nicht. W
 Ich als Teamleiterin will zuerst eine Liste aller Vorgänge. Daran sehe ich Schadennummer, Anspruchsteller, Schadenart, aktuelle Stage und Ergebnis. Am wichtigsten ist mir die Frage „Was hängt gerade in der Deckungsprüfung?". Wenn mich ein einzelner Vorgang genauer interessiert, will ich in eine Detailansicht springen und sehen, wer wann was gemacht hat.
 
 Meine Leute brauchen im Kern dasselbe. Meinst du bestimmte Rollen im Team, oder geht es dir eher um den Ablauf einer typischen Arbeitsstunde?
+
+**Gruppe:** In der Vorgangsliste sollen neben den Feldern auch Statusmeldungen stehen wie „Schadensart fehlt", „warte auf Freigabe", „warte auf Bearbeitung des nächsten Schritts". Aus welchem Feld in der Akte liest die Oberfläche diese Meldungen aus?
+
+**Fachperson:** Mit Feldern in der Akte kenne ich mich nicht aus, das müsst ihr in euren Daten nachsehen. Mir geht es darum, dass ich in der Liste auf einen Blick lese, wo ein Vorgang steht und was hakt. Ein Text wie „Schadenart fehlt" oder „in Freigabe" hilft mir dabei, und er darf nie nur als Farbe oder Symbol erscheinen. „Unter Vorbehalt", „in Freigabe" und vorläufige Bewertungen zeige ich gelb, jeweils mit Text dabei. Für welche Fälle wollt ihr denn so eine Meldung anzeigen?
