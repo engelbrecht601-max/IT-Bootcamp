@@ -89,10 +89,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich die von der Aufnahme eingereichten Beweise und Unterlagen dokumentieren, damit ich nachvollziehen kann, welche Unterlagen der Bewertung zugrunde liegen.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Sachschaden mit Kostenvoranschlag 2.340 €, eingereichte Unterlagen (Kaufbeleg, Fotos), Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann enthält die Akte eine Liste der eingereichten Unterlagen (Kaufbeleg, Fotos) und die Schadenhöhe ist 2.090 €.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, Tests grün (3 Stück, davon einer mit abgewandelten Werten); Abwandlung von Hand (900 €, Selbstbehalt 150 €, andere Unterlagen) ergibt 750 € und die geänderte Liste; ohne Unterlagen kein Eintrag; Konformität Stage 3 grün. Keine festen Werte gefunden.
 
 ## Offene Fragen an die Fachperson
 
