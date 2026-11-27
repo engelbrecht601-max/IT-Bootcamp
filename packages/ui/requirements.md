@@ -79,6 +79,17 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 > **Auslegungsentscheidung:** Uhrzeiten werden in deutsche Zeit (Europe/Berlin) konvertiert wie Daten in T5-REQ-002. Die Musterakte zeigt UTC (08:40Z), was in Berlin-Zeit 09:40 ist (November = UTC+1). Tests müssen für deutsche Zeit neu geschrieben werden.
 
+### T5-REQ-005: Vorgänge aus der Liste in die Detailansicht öffnen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich aus der Vorgangsliste einen Vorgang anklicken und die Detailansicht öffnen, damit ich schnell sehe, wie der Vorgang bearbeitet wurde.
+- **Akzeptanzkriterien:**
+  1. Gegeben die Vorgangsliste mit Vorgang SCH-2026-00101 (Jonas Albers, Sachschaden, Stage 2). Wenn ich auf diese Listenzeile klicke, dann sehe ich die Detailansicht für SCH-2026-00101 mit allen Bearbeitungsschritten.
+  2. Gegeben ein abgelehnter Vorgang in der Liste. Wenn ich auf die rote Listenzeile klicke, dann erscheint die Detailansicht rot mit dem Ablehnungsgrund.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
