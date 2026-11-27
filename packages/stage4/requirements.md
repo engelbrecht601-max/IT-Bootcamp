@@ -64,6 +64,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage4/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T4-REQ-003: 6 Tests gruen. pnpm conformance 4 gruen. Abgewandelte Laeufe (andere Schadennummer und Begruendung -> Brief passt sich an; gedeckt -> keine Ablehnung; fehlende Begruendung -> Fehler statt erfundenem Grund; ein Trace-Eintrag). Frueherer Blocker (erfundener Grund) ist behoben. Kleinigkeit: Brief enthaelt doppelten Punkt nach der Begruendung; Kundensprache nur soweit stage2 sie liefert.
 
+### T4-REQ-004: Zurückgabe bei vorläufiger Bewertung
+
+- **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich einen Fall mit vorläufiger Bewertung nicht freigeben, sondern an die Schadenbewertung zurückgeben, damit die Daten vollständig erfasst werden, bevor wir zahlen.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Fall (SCH-2026-00102) mit Deckung "unter Vorbehalt", bewerteter Betrag 1.250€, aber Bewertung noch vorläufig; Wenn die Regulierung den Fall prüft; Dann wird der Fall nicht freigegeben, sondern an die Schadenbewertung zurückgegeben.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
