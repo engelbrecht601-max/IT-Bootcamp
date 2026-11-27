@@ -53,7 +53,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts packages/stage2/src/claim.ts
-- **Verifiziert:** nein, 2026-11-27: Der Winterdienst-Hinweis behauptet fest 'Winterdienst-Obliegenheit geprüft', obwohl nichts geprüft wird; er hängt nur an Stichwörtern (packages/stage2/src/index.ts, isWinterServiceCase, auch 'eis' trifft Wörter wie Preis/Beweis), ein Sturz 'im Winter auf dem Gehweg' ohne diese Wörter bekommt keinen Hinweis, und der Test prüft nur, dass das Wort Winterdienst vorkommt.
+- **Verifiziert:** nein, 2026-11-27: Der Winterdienst-Hinweis kommt nur bei bestimmten Stichwörtern: Ein Paketzusteller, der im Winter auf dem vereisten Gehweg gestürzt ist, bekommt ohne die Wörter Winterdienst oder Sturz/Schnee keinen Hinweis (Beleg: abgewandelte Akte, hints leer; Wortgrenzen-Suche in packages/stage2/src/index.ts, isWinterServiceCase, trifft 'vereist' und 'gestürzt' nicht). Der Test prüft nur, dass das Wort Winterdienst vorkommt, und es gibt keinen Test, dass bei einer Spätmeldung ohne Winterbezug kein Hinweis erscheint.
 
 ## Offene Fragen an die Fachperson
 
