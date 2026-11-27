@@ -46,6 +46,28 @@ function isCovered(policyNumber: string): { covered: boolean; deductible?: numbe
   };
 }
 
+// T2-REQ-003: Name vergleichen, ohne Groß-/Kleinschreibung und Leerzeichen-Unterschiede
+function sameName(a?: string | null, b?: string | null): boolean {
+  const norm = (x?: string | null) => (x ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+  return norm(a) !== "" && norm(a) === norm(b);
+}
+
+// T2-REQ-003: Eigenschaden = Anspruchsteller ist Versicherungsnehmer oder Hausverwaltung,
+// oder der Hergang nennt "selbst genutzt"/"selbst bewohnt" ohne "vermietet"
+function isOwnDamage(
+  claimantName: string | undefined,
+  description: string | undefined,
+  policyHolder?: string,
+  propertyManager?: string | null,
+): boolean {
+  if (sameName(claimantName, policyHolder) || sameName(claimantName, propertyManager)) {
+    return true;
+  }
+  const text = (description ?? "").toLowerCase();
+  const selfUsed = text.includes("selbst genutzt") || text.includes("selbst bewohnt");
+  return selfUsed && !text.includes("vermietet");
+}
+
 // T2-REQ-002: Check if more than 6 months have passed between incident and report
 function isLateReport(incidentDateStr: string, reportedAtStr: string): boolean {
   const incidentDate = new Date(incidentDateStr);
@@ -72,7 +94,7 @@ export function run(claim: Claim): Claim {
   const reportedAt = claim.stage1?.reportedAt as string;
   const damageType = claim.stage1?.damageType as string;
   const description = claim.stage1?.description as string;
-  const claimant = claim.stage1?.claimant;
+  const claimant = claim.stage1?.claimant as { name?: string } | undefined;
 
   const { covered, deductible, policyHolder, propertyManager } = isCovered(policyNumber);
 
@@ -80,55 +102,13 @@ export function run(claim: Claim): Claim {
   let finalDeductible = covered ? deductible : undefined;
   const hints: string[] = [];
 
-  // T2-REQ-003: Check if damage is to insured's own property by analyzing the damage description
-  if (covered && damageType === "Sachschaden") {
-    const lowerDescription = (description || "").toLowerCase();
-    const lowerClaimantName = (claimant?.name || "").toLowerCase();
-
-    // T2-REQ-003: Check if claim is from property manager in contract (highest priority)
-    const lowerPropertyManager = (propertyManager || "").toLowerCase();
-    const isPropertyManagerFromContract = propertyManager && lowerPropertyManager.length > 0 &&
-      (lowerClaimantName.includes(lowerPropertyManager) ||
-       lowerDescription.includes(lowerPropertyManager));
-    const isPropertyManagerClaim = isPropertyManagerFromContract;
-
-    // T2-REQ-003: Check for rented apartment / tenant indicators (third-party liability)
-    const tenantIndicators = ["mieterwohnung", "vermietet", "mieter", "mieterin"];
-    const isTenantDamage = tenantIndicators.some((indicator) =>
-      lowerDescription.includes(indicator) || lowerClaimantName.includes(indicator)
+  // T2-REQ-003: Eigenschaden (unabhängig von der Schadensart), Selbstbehalt bleibt erhalten
+  if (covered && isOwnDamage(claimant?.name, description, policyHolder, propertyManager)) {
+    coverageDecision = "nicht gedeckt";
+    finalDeductible = deductible;
+    hints.push(
+      "Der Schaden betrifft Räume oder Ansprüche des Versicherungsnehmers selbst. Die Gebäudehaftpflicht deckt nur Schäden Dritter, deshalb besteht hierfür kein Versicherungsschutz."
     );
-
-    // T2-REQ-003: Check for insured's own property damage (without tenant indicators)
-    const ownPropertyDamageIndicators = [
-      "einbauküche des eigentümers",
-      "vom eigentümer selbst genutzte",
-      "des eigentümers beschädigt",
-      "vom versicherungsnehmer selbst genutzt",
-      "des eigentümers im",
-      "selbst bewohnte",
-      "selbst genutzte",
-      "selbst nutzung"
-    ];
-    const isOwnPropertyDamage = !isTenantDamage && ownPropertyDamageIndicators.some((indicator) =>
-      lowerDescription.includes(indicator)
-    );
-
-    // T2-REQ-003: Check for standalone "Einliegerwohnung" (insured's own dwelling)
-    const hasEinliegerwohnung = lowerDescription.includes("einliegerwohnung");
-    const isEinliegerwohnungOwned = hasEinliegerwohnung && !isTenantDamage;
-
-    if (isPropertyManagerClaim || isOwnPropertyDamage || isEinliegerwohnungOwned) {
-      // T2-REQ-003: Property damage to insured's own property is not covered
-      coverageDecision = "nicht gedeckt";
-      finalDeductible = undefined;
-      hints.push("Eigentumsschaden am Gebäude des Versicherungsnehmers");
-    } else if (isTenantDamage) {
-      // T2-REQ-003: Damage to tenant's property is third-party liability, covered
-      // No property damage hint needed
-    } else {
-      // T2-REQ-003: Unclear or ambiguous case: without explicit property damage markers, treat as covered (third-party liability default)
-      // Gebäudehaftpflicht covers third-party liability; lack of explicit property damage markers is not grounds for denial
-    }
   }
   // T2-REQ-002: Check for late reporting
   if (coverageDecision === "gedeckt" && incidentDate && reportedAt && isLateReport(incidentDate, reportedAt)) {
