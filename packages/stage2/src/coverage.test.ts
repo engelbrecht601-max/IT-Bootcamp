@@ -84,3 +84,292 @@ test("[T2-REQ-001] Vertrag bestand, Drittschaden, Meldung zeitnah, dann gedeckt"
     "Trace-Action muss 'geprüft' sein"
   );
 });
+
+test("[T2-REQ-001] Vertrag unbekannt, dann nicht gedeckt", () => {
+  const claim: Claim = {
+    claimId: "SCH-2026-00202",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-10-22T10:30:00Z",
+      currentStage: 2,
+      testCase: "Ablehnungskandidat",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-10-22T11:00:00Z",
+        action: "erfasst",
+        note: "Unbekannte Vertragsnummer.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-10-22T10:30:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "GH-9999999",
+        incidentDate: "20.10.2026",
+        description: "Nachbar verletzt durch Dachziegel.",
+        claimantName: "Max Müller",
+        claimantContact: "max.mueller@example.org",
+        claimedAmount: "5000 €",
+        damagedItem: "Auto",
+      },
+    },
+    stage1: {
+      completedAt: "2026-10-22T11:00:00Z",
+      policyNumber: "GH-9999999",
+      incidentDate: "2026-10-20",
+      reportedAt: "2026-10-22T10:30:00Z",
+      damageType: "Sachschaden",
+      description: "Nachbar verletzt durch Dachziegel.",
+      claimant: {
+        name: "Max Müller",
+        contact: "max.mueller@example.org",
+      },
+      claimedAmount: 5000.0,
+      damagedItem: {
+        kind: "Fahrzeug",
+        ageYears: 3,
+        label: "Auto",
+      },
+    },
+  };
+
+  const result = run(claim);
+
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "nicht gedeckt",
+    "coverageDecision muss 'nicht gedeckt' sein für unbekannte Vertragsnummer"
+  );
+});
+
+test("[T2-REQ-001] Vertrag beendet am Schadentag, dann nicht gedeckt", () => {
+  const claim: Claim = {
+    claimId: "SCH-2026-00203",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-05T10:30:00Z",
+      currentStage: 2,
+      testCase: "Ablehnungskandidat",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-05T11:00:00Z",
+        action: "erfasst",
+        note: "Vertrag war bereits beendet.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-05T10:30:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "GH-4700001",
+        incidentDate: "15.01.2024",
+        description: "Auto des Nachbarn beschädigt.",
+        claimantName: "Max Müller",
+        claimantContact: "max.mueller@example.org",
+        claimedAmount: "2000 €",
+        damagedItem: "Auto",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-05T11:00:00Z",
+      policyNumber: "GH-4700001",
+      incidentDate: "2024-01-15",
+      reportedAt: "2026-11-05T10:30:00Z",
+      damageType: "Sachschaden",
+      description: "Auto des Nachbarn beschädigt.",
+      claimant: {
+        name: "Max Müller",
+        contact: "max.mueller@example.org",
+      },
+      claimedAmount: 2000.0,
+      damagedItem: {
+        kind: "Fahrzeug",
+        ageYears: 3,
+        label: "Auto",
+      },
+    },
+  };
+
+  const result = run(claim);
+
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "nicht gedeckt",
+    "coverageDecision muss 'nicht gedeckt' sein für beendeten Vertrag"
+  );
+});
+
+test("[T2-REQ-001] Kein Drittschaden, dann nicht gedeckt", () => {
+  const claim: Claim = {
+    claimId: "SCH-2026-00204",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-05T10:30:00Z",
+      currentStage: 2,
+      testCase: "Ablehnungskandidat",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-05T11:00:00Z",
+        action: "erfasst",
+        note: "Eigenschaft, kein Drittschaden.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-05T10:30:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "GH-4712390",
+        incidentDate: "28.10.2026",
+        description: "Rohrbruch in der Wohnung.",
+        claimantName: "Hausverwaltung",
+        claimantContact: "info@example.org",
+        claimedAmount: "8900 €",
+        damagedItem: "Küche",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-05T11:00:00Z",
+      policyNumber: "GH-4712390",
+      incidentDate: "2026-10-28",
+      reportedAt: "2026-11-05T09:47:00Z",
+      damageType: "Sachschaden",
+      description: "Rohrbruch in der Wohnung.",
+      claimant: {
+        name: "Hausverwaltung",
+        contact: "info@example.org",
+      },
+      claimedAmount: 8900.0,
+      damagedItem: {
+        kind: "Einrichtungsgegenstand",
+        ageYears: 7,
+        label: "Einbauküche und Parkett",
+      },
+    },
+  };
+
+  const result = run(claim);
+
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "nicht gedeckt",
+    "coverageDecision muss 'nicht gedeckt' sein für Sachschaden, der kein Fahrzeug betrifft"
+  );
+});
+
+test("[T2-REQ-001] Meldung nach 180 Tagen, dann nicht gedeckt", () => {
+  const claim: Claim = {
+    claimId: "SCH-2026-00205",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-04T14:05:00Z",
+      currentStage: 2,
+      testCase: "Grenzfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-04T14:30:00Z",
+        action: "erfasst",
+        note: "Spätmeldung über 6 Monate.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-04T14:05:00Z",
+      channel: "Brief",
+      answers: {
+        policyNumber: "GH-4711587",
+        incidentDate: "19.12.2025",
+        description: "Gehweg ist nicht geräumt, Zusteller gestürzt.",
+        claimantName: "Kanzlei Vogt",
+        claimantContact: "kanzlei.vogt@example.org",
+        injury: "Handgelenk gebrochen",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-04T14:30:00Z",
+      policyNumber: "GH-4711587",
+      incidentDate: "2025-12-19",
+      reportedAt: "2026-11-04T14:05:00Z",
+      damageType: "Personenschaden",
+      description: "Gehweg ist nicht geräumt, Zusteller gestürzt.",
+      claimant: {
+        name: "Kanzlei Vogt",
+        contact: "kanzlei.vogt@example.org",
+      },
+      injury: "Handgelenk gebrochen",
+    },
+  };
+
+  const result = run(claim);
+
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "nicht gedeckt",
+    "coverageDecision muss 'nicht gedeckt' sein für Meldung nach 180 Tagen (von 2025-12-19 bis 2026-11-04 sind 320+ Tage)"
+  );
+});
+
+test("[T2-REQ-001] Schadentag vor Vertragsbeginn, dann nicht gedeckt", () => {
+  const claim: Claim = {
+    claimId: "SCH-2026-00206",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-05T10:30:00Z",
+      currentStage: 2,
+      testCase: "Ablehnungskandidat",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-05T11:00:00Z",
+        action: "erfasst",
+        note: "Schaden vor Vertragsbeginn.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-05T10:30:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "GH-4711587",
+        incidentDate: "10.01.2021",
+        description: "Auto des Nachbarn beschädigt.",
+        claimantName: "Max Müller",
+        claimantContact: "max.mueller@example.org",
+        claimedAmount: "2000 €",
+        damagedItem: "Auto",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-05T11:00:00Z",
+      policyNumber: "GH-4711587",
+      incidentDate: "2021-01-10",
+      reportedAt: "2026-11-05T10:30:00Z",
+      damageType: "Sachschaden",
+      description: "Auto des Nachbarn beschädigt.",
+      claimant: {
+        name: "Max Müller",
+        contact: "max.mueller@example.org",
+      },
+      claimedAmount: 2000.0,
+      damagedItem: {
+        kind: "Fahrzeug",
+        ageYears: 3,
+        label: "Auto",
+      },
+    },
+  };
+
+  const result = run(claim);
+
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "nicht gedeckt",
+    "coverageDecision muss 'nicht gedeckt' sein für Schadentag vor Vertragsbeginn (Vertrag GH-4711587 begann 2021-01-15, Schaden 2021-01-10)"
+  );
+});
