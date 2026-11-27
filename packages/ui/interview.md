@@ -13,3 +13,11 @@ Welchen Teil meiner Arbeit meint ihr genau, die Liste, die Detailansicht oder de
 **Fachperson:** Das Team ändert in dieser Oberfläche nichts, es schaut nur. Wer in der Akte einen Fehler findet, korrigiert ihn also nicht hier. Die Oberfläche muss ihn nur gut sichtbar machen. Bei einem abgebrochenen Vorgang steht der Grund groß in der Detailansicht. Abgelehnte Vorgänge sind rot markiert und zusätzlich mit Text beschriftet.
 
 Eine Bearbeitungsfunktion oder einen Knopf zum Ändern braucht ihr also nicht. Was meint ihr genau mit Fehler: einen falschen Eintrag in der Akte oder einen abgebrochenen Vorgang?
+
+**Gruppe:** Wer öffnet die Oberfläche und mit welchen Gedanken im Kopf? Wer möchte am Ende welche Ansicht haben, um möglichst effizient arbeiten zu können?
+
+**Fachperson:** Die Oberfläche öffnen mein Team und ich, den ganzen Tag über, mit Headset und Tastatur. Im Kopf haben wir immer dieselbe Frage: Wo steht dieser Vorgang, und was hakt?
+
+Ich als Teamleiterin will zuerst eine Liste aller Vorgänge. Daran sehe ich Schadennummer, Anspruchsteller, Schadenart, aktuelle Stage und Ergebnis. Am wichtigsten ist mir die Frage „Was hängt gerade in der Deckungsprüfung?". Wenn mich ein einzelner Vorgang genauer interessiert, will ich in eine Detailansicht springen und sehen, wer wann was gemacht hat.
+
+Meine Leute brauchen im Kern dasselbe. Meinst du bestimmte Rollen im Team, oder geht es dir eher um den Ablauf einer typischen Arbeitsstunde?
