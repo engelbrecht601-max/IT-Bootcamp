@@ -42,7 +42,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   3. Gegeben: Ein Melder mit Pflichtangaben, Schadensart-Details und zusätzlich Betrag, Kostenvoranschlag, beschädigtes Objekt. Wenn: Diese optionalen Angaben eingegeben werden. Dann: Der Vorgang wird angelegt und alle optionalen Angaben werden erfasst, auch wenn die Schadensart nicht explizit angegeben ist.
   4. Gegeben: Ein Melder mit einem deutschen Datumsformat (z. B. „1.11.2026") oder einem ISO-Format (z. B. „2026-11-01"). Wenn: Das Datum eingegeben wird. Dann: Beide Formate werden akzeptiert und im ISO-Format gespeichert.
   5. Gegeben: Leere Strings, reine Leerzeichen, null oder undefined als Pflichtangabe. Wenn: Validierung läuft. Dann: Sie gelten nicht als gültig und führen zu einem Validierungsfehler.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Kriterium 3 nicht umgesetzt: Angaben zur Schadensart (Beschreibung des Sachschadens, Verletzung bei Personenschaden) werden nirgends erfasst, im Test mit Verletzung fehlt sie im Ergebnis, und der Test prüft sie nicht. Kriterium 1: Ein Vorgang wird nirgends als vollständig markiert (nur ein Zeitstempel). Außerdem stürzt die Aufnahme bei einem Datum wie 2026-11-01 ab, und eine nur aus Leerzeichen bestehende Pflichtangabe gilt als vorhanden. Die Musterakte aus fixtures/1-2 hat keine Schadensart und wird deshalb abgebrochen.
