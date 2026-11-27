@@ -71,9 +71,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich die Oberfläche mit einem Pfefferminzgrünen Hintergrund sehen.
 - **Akzeptanzkriterien:**
   1. Gegeben der Standardfall (SCH-2026-00101), wenn ich die Oberfläche im Browser öffne, dann ist der Hintergrund Pfefferminzgrün.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
