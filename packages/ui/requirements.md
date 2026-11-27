@@ -64,7 +64,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/overview.test.ts
-- **Verifiziert:** nein, 2026-11-27: Die Anzeige sagt 'Abgelehnt – Keine Deckung', verlangt ist wörtlich 'Ablehnung – Keine Deckung'; die Tests prüfen nur 'Abgelehnt' und wurden an den Code angepasst, nicht an das Kriterium. Zudem gibt es keine eigene Übersicht, nur die Statuszeile der Detailansicht.
+- **Verifiziert:** nein, 2026-11-27: Es gibt keine Vorgangsübersicht, nur die Statuszeile der Einzelansicht. Das Kriterium wurde nach dem ersten Blocker von 'Ablehnung – Keine Deckung' auf 'Abgelehnt – Keine Deckung' umformuliert und die Tests wurden angepasst. Die Notiz unter der Anforderung widerspricht dem. Die Fachperson muss den gewollten Wortlaut bestätigen.
 
 > Das HTML zeigt „Abgelehnt" statt „Ablehnung", um die Handlung (das Ablehnen) deutlich zu machen.
 
