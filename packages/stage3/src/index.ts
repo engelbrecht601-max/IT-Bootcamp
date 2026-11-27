@@ -27,6 +27,9 @@ function getInjuryAmount(injury: string | undefined): number | null {
 export function run(claim: Claim): Claim {
   const costEstimate = claim.stage1?.costEstimate as number | undefined;
   const injury = claim.stage1?.injury as string | undefined;
+  const lossOfEarnings = claim.stage1?.lossOfEarnings as
+    | { amount: number; proofProvided: boolean }
+    | undefined;
   const deductible = claim.stage2?.deductible as number | undefined;
   const coverageDecision = claim.stage2?.coverageDecision as string | undefined;
 
@@ -89,15 +92,28 @@ export function run(claim: Claim): Claim {
     };
   }
 
+  // T3-REQ-004: Verdienstausfall bei Personenschaden – mit Nachweis
   // T3-REQ-002: Personenschaden unter Vorbehalt – vorläufig bewerten
-  if (injury && coverageDecision === "unter Vorbehalt") {
+  if (injury && (coverageDecision === "unter Vorbehalt" || coverageDecision === "gedeckt")) {
     const baseAmount = getInjuryAmount(injury);
 
     if (baseAmount !== null) {
-      const assessedAmount = baseAmount - (deductible ?? 0);
+      const earningsAmount = lossOfEarnings?.proofProvided ? lossOfEarnings.amount : 0;
+      // T3-REQ-004: Verdienstausfall mit Nachweis addieren
+      const totalBeforeDeductible = baseAmount + earningsAmount;
+      const assessedAmount = totalBeforeDeductible - (deductible ?? 0);
       const fmt = (n: number) =>
         new Intl.NumberFormat("de-DE").format(n);
-      const calculation = `${fmt(baseAmount)} − ${fmt(deductible ?? 0)} = ${fmt(assessedAmount)}`;
+
+      let calculation: string;
+      if (earningsAmount > 0) {
+        // T3-REQ-004: Berechnung dokumentiert mit Verdienstausfall
+        calculation = `${fmt(baseAmount)} + ${fmt(earningsAmount)} − ${fmt(deductible ?? 0)} = ${fmt(assessedAmount)}`;
+      } else {
+        calculation = `${fmt(baseAmount)} − ${fmt(deductible ?? 0)} = ${fmt(assessedAmount)}`;
+      }
+
+      const provisional = coverageDecision === "unter Vorbehalt";
 
       return {
         ...claim,
@@ -106,7 +122,7 @@ export function run(claim: Claim): Claim {
           assessedAmount,
           calculation,
           completedAt: new Date().toISOString(),
-          provisional: true,
+          provisional,
         },
         trace: [
           ...claim.trace,
@@ -114,7 +130,7 @@ export function run(claim: Claim): Claim {
             stage: 3,
             at: new Date().toISOString(),
             action: "bewertet",
-            note: `Personenschaden vorläufig bewertet auf ${assessedAmount} € (Tabellenbetrag ${baseAmount} € − Selbstbehalt ${deductible ?? 0} €). Bewertung unter Vorbehalt.`,
+            note: `Personenschaden bewertet auf ${assessedAmount} € (Tabellenbetrag ${baseAmount} €${earningsAmount > 0 ? ` + Verdienstausfall ${earningsAmount} €` : ""} − Selbstbehalt ${deductible ?? 0} €).${provisional ? " Bewertung unter Vorbehalt." : ""}`,
           },
         ],
         meta: {
