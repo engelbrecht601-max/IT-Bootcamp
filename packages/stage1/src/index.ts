@@ -20,7 +20,12 @@ export function run(claim: Claim): Claim {
   const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
 
   const normalizePolicy = (input: string): string => {
-    return input.replace(/\s+/g, "-").toUpperCase();
+    // Remove spaces and hyphens, then format as GH-NNNNNNN
+    const cleaned = input.replace(/[-\s]+/g, "").toUpperCase();
+    if (cleaned.startsWith("GH")) {
+      return `GH-${cleaned.slice(2)}`;
+    }
+    return cleaned;
   };
 
   const normalizeDate = (input: string): string => {

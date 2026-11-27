@@ -42,7 +42,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Musterakten in fixtures/1-2/ haben damageType nicht in report.answers. Anforderung verlangt das Feld, aber Hook blockiert Änderungen außerhalb von packages/stage1/.
+- **Verifiziert:** nein, 2026-11-27: Bei der Musterakte (Standardfall) fehlt nach der Aufnahme die Schadensart, weil sie nur aus einem Meldefeld übernommen wird, das in den Musterakten nicht vorkommt. Die Prüfung der Akte gegen den Contract (pnpm conformance 1) ist deshalb rot. Außerdem wird 'GH4711587' (Grenzfall) nicht zu 'GH-4711587' normalisiert.
 
 ## Offene Fragen an die Fachperson
 
