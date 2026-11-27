@@ -30,6 +30,7 @@ export interface Stage2 {
   coverageDecision?: string;
   deductible?: number;
   hints?: string[];
+  liabilityQuota?: number;
 }
 
 export interface Stage3 {

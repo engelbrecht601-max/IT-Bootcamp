@@ -44,19 +44,20 @@ export function run(claim: Claim): Claim {
   }
 
   // T3-REQ-002: Schmerzensgeld mit Quote und Selbstbehalt abrechnen
-  if (stage1?.painAndSuffering && stage2?.coverageDecision) {
+  if (stage1?.painAndSuffering && stage2?.coverageDecision && stage2.coverageDecision !== "nicht gedeckt") {
     const painAndSuffering = stage1.painAndSuffering;
-    const liabilityQuota = 0.5; // 50% liability for pain and suffering cases
+    const liabilityQuota = stage2.liabilityQuota ?? 0.5; // T3-REQ-002: read liability quota from coverage decision, default to 50%
     const deductible = stage2.deductible || 0;
     const afterQuota = painAndSuffering * liabilityQuota;
     const assessedAmount = Math.max(0, afterQuota - deductible);
+    const quotaPercent = Math.round(liabilityQuota * 100);
 
     return {
       ...claim,
       stage3: {
         completedAt: now,
         assessedAmount,
-        calculation: `${painAndSuffering.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € × 50 % = ${afterQuota.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € − ${deductible.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € SB = ${assessedAmount.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`,
+        calculation: `${painAndSuffering.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € × ${quotaPercent} % = ${afterQuota.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € − ${deductible.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € SB = ${assessedAmount.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`,
         provisional: false,
       },
       trace: [

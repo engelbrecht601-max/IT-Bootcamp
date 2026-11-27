@@ -57,7 +57,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts packages/stage3/src/claim.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Die Haftungsquote von 50 % ist im Programm fest eingetragen (packages/stage3/src/index.ts, liabilityQuota = 0.5) und wird nicht aus der Akte gelesen; bei 80 % oder 20 % Quote kommt dasselbe Ergebnis (400 € bei 1000 € Schmerzensgeld, 100 € SB). Zudem wird auch bei 'nicht gedeckt' mit Quote gerechnet, und die Tests prüfen nur den 50-%-Fall.
 
 ## Offene Fragen an die Fachperson
 
