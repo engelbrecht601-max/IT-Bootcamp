@@ -42,7 +42,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Drittschaden schaut nur auf die Art der Sache und kennt Fenster/Gebäude gar nicht als gültige Werte (erlaubt sind Fahrzeug, Einrichtungsgegenstand, Gebäudeteil, Sonstiges): ein Fenster oder Gartenzaun des Nachbarn (Gebäudeteil/Sonstiges) wird als nicht gedeckt abgelehnt, ein eigenes Fahrzeug als gedeckter Drittschaden bestätigt; die Tests Fenster/Gebäude nutzen ungültige Werte und fangen das nicht ab (packages/stage2/src/index.ts isThirdPartyDamage). Zusätzlich zählt die 180-Tage-Frist in UTC statt deutscher Zeit.
+- **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Drittschaden lehnt Schäden an Fenstern oder Gartenzäunen des Nachbarn ab, obwohl die eigene Auslegung Fenster als Drittschaden nennt (der Test sichert das Gegenteil ab), und die 180-Tage-Frist wird in UTC statt in deutscher Zeit gezählt: Meldung 23.11.2026 23:30 UTC (= 24.11. deutsche Zeit, 181. Tag) bei Schadentag 27.05.2026 wird noch als gedeckt ausgegeben (packages/stage2/src/index.ts, isThirdPartyDamage und isReportedInTime).
 
 > **Auslegungsentscheidungen:**
 > - Drittschaden: Ein Schaden ist ein Drittschaden, wenn die beschädigte Sache fremdes Eigentum ist (z.B. Fahrzeug, Fenster, Einrichtung), aber nicht das versicherte Gebäude und nicht Personenschäden.
