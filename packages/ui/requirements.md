@@ -98,7 +98,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   2. Gegeben ein Vorgang SCH-2026-00101 in Stage 2. Wenn ich die Vorgangsliste aufrufe, dann sehe ich die Stage mit Bezeichnung, z. B. „Stage 2: Deckungsprüfung".
   3. Gegeben ein Bearbeitungsschritt ohne Notiz. Wenn ich die Detailansicht aufrufe, dann sehe ich keinen Text „undefined", sondern ein Leerzeichen oder „–".
   4. Gegeben ein Ablehnungsgrund mit Sonderzeichen wie „<", „>" oder „&". Wenn ich die Detailansicht aufrufe, dann werden diese Zeichen korrekt angezeigt und beeinträchtigen nicht die Darstellung der Seite.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
