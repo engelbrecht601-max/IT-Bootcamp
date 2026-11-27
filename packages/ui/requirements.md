@@ -39,10 +39,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben der Standardfall (SCH-2026-00101), wenn die Detailansicht geladen wird, dann zeigt sie oben groß: „Stage 4: Zahlung durchgeführt, 2.090,00 €"
   2. Gegeben der Ablehnungsfall (SCH-2026-00103), wenn die Detailansicht geladen wird, dann zeigt sie oben groß: „Stage 4: Ablehnung – Keine Deckung"
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, Tests grün (2 von 2). Abgewandelte Akten geprüft: Betrag 1234,50 und 1.000.000 wird richtig formatiert, andere Stage wird übernommen, Ablehnung ohne 'nicht gedeckt' zeigt nicht fälschlich 'Keine Deckung'. Werte kommen aus der Akte, nichts fest eingetragen. Lücke: Ablehnung aus anderem Grund zeigt nur 'Ablehnung' (von dieser Anforderung nicht verlangt). Tests nutzen includes statt exakter Zeile.
 
 > Betrag immer mit zwei Dezimalstellen formatiert (z. B. "2.090,00 €"), Euro-Symbol manuell angehängt für konsistente Ausgabe.
 
