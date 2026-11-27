@@ -62,7 +62,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Das zweite Kriterium fehlt: Es wird kein Ablehnungsschreiben erstellt (weder Schadennummer noch Begründung aus der Deckungsprüfung noch Widerspruchshinweis von mindestens einem Monat); die Ablehnung schreibt nur die Entscheidung und den Vermerk 'Nicht gedeckt', und es gibt dafür auch keinen Test.
+- **Verifiziert:** nein, 2026-11-27: Fehlt die Begründung aus der Deckungsprüfung, setzt das Ablehnungsschreiben still den erfundenen Grund 'nicht versichert' ein (packages/stage4/src/index.ts Zeile 'stage2?.reasoning || "nicht versichert"'), obwohl nichts davon geprüft wurde; geprüft per Lauf ohne reasoning: Brief sagt 'Grund: nicht versichert'.
 
 ## Offene Fragen an die Fachperson
 
