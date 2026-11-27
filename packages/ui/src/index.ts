@@ -15,7 +15,7 @@ export function run(claim: Claim): string {
   const stageLabel = getStageLabel(claim.meta.currentStage);
 
   const statusSection = isCompleted
-    ? `<div class="status completed">✓ Abgeschlossen</div>`
+    ? `<div class="status completed">${stageLabel} · ✓ Abgeschlossen</div>`
     : `<div class="status">Stage: ${stageLabel}</div>`;
 
   // T5-REQ-002: Kritische Vorgangsstatus deutlich anzeigen
