@@ -58,7 +58,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   6. Wenn: das Programm die Akte bewertet
   7. Dann: zeigt es die Rechnung 1000 € × 100 % = 1000 € – 100 € SB = 900 € an
 - **Status:** spezifiziert
-- **Quelle:** Interview vom 2026-11-27
+- **Quelle:** Interview vom 2026-11-27, Präzisierung vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Bei Schmerzensgeld ohne Haftungsquote rechnet das Programm bei Deckung 'unter Vorbehalt' mit einer selbst erfundenen 50 %-Quote (1000 € ohne Quote, SB 100 ergibt 400 € statt 900 €); das Kriterium verlangt ohne Quote immer 100 %. Die 50 % stehen fest im Code (index.ts, Zeile mit liabilityQuota ?? ...) und keine Eingabe oder Anforderung begründet sie; die Tests decken diesen Fall nicht ab.
 
