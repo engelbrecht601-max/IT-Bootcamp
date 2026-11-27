@@ -66,7 +66,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Prüfung entscheidet nur nach Schlagwörtern im Freitext (Nachbar, Einliegerwohnung, Eigentümer) und wertet nie aus, wer die Wohnung nutzt oder wer meldet. Wasser aus der Wohnung darüber (gemeldet vom Mieter) wird als Eigentumsschaden abgelehnt. Ein Brandschaden mit zufälligem Wort Nachbar gilt als kein Eigentumsschaden. Eine Einliegerwohnung, die der Mieter bewohnt, wird als Eigentumsschaden abgelehnt. Alles andere gilt pauschal als Eigentumsschaden.
+- **Verifiziert:** nein, 2026-11-27: Die Prüfung entscheidet nur nach Schlagwörtern im Freitext (Nachbar, Einliegerwohnung, Eigentümer) und wertet nie aus, wer die Wohnung nutzt oder wer meldet. Wasser aus der Wohnung darüber, gemeldet vom Mieter, wird als Eigentumsschaden abgelehnt; ein Brand mit zufälligem Wort Nachbar gilt als kein Eigentumsschaden; eine vom Mieter bewohnte Einliegerwohnung wird als Eigentumsschaden abgelehnt; alles Unklare gilt pauschal als Eigentumsschaden.
 
 ## Offene Fragen an die Fachperson
 

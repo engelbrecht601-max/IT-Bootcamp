@@ -88,19 +88,27 @@ export function run(claim: Claim): Claim {
     const ownPropertyPatterns = [
       "einbauküche des eigentümers",
       "vom eigentümer selbst genutzte",
-      "des eigentümers beschädigt"
+      "des eigentümers beschädigt",
+      "vom versicherungsnehmer selbst genutzt"
     ];
     const isOwnPropertyDamage = ownPropertyPatterns.some((pattern) =>
       lowerDescription.includes(pattern)
     );
 
-    // Clear indicators of damage in third-party property (neighbor)
-    const thirdPartyPatterns = ["nachbarwohnung", "nachbar"];
+    // Clear indicators of damage in third-party property (neighbor or tenant)
+    const thirdPartyPatterns = [
+      "nachbarwohnung",
+      "vom mieter bewohnt",
+      "vom mieter genutzt",
+      "mieterin",
+      "gemeldet durch den dortigen eigentümer",
+      "gemeldet durch die hausverwaltung"
+    ];
     const isThirdPartyDamage = thirdPartyPatterns.some((pattern) =>
       lowerDescription.includes(pattern)
     );
 
-    // Einliegerwohnung: only covered if explicitly linked to third-party (neighbor/tenant)
+    // Einliegerwohnung: only covered if explicitly linked to third-party (tenant)
     const hasEinliegerwohnung = lowerDescription.includes("einliegerwohnung");
     const isClearlyInsuredProperty = hasEinliegerwohnung && !isThirdPartyDamage;
 
