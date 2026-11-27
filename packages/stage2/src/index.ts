@@ -98,8 +98,7 @@ export function run(claim: Claim): Claim {
     // Clear indicators of damage in third-party property (neighbor or tenant)
     const thirdPartyPatterns = [
       "nachbarwohnung",
-      "vom mieter bewohnt",
-      "vom mieter genutzt",
+      "vom mieter",
       "mieterin",
       "gemeldet durch den dortigen eigentümer",
       "gemeldet durch die hausverwaltung"
