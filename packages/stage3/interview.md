@@ -5,3 +5,9 @@
 **Fachperson:** Zuerst schaue ich, ob der Schaden überhaupt gedeckt ist. Wenn nicht, bewerte ich gar nicht. Danach kommt es darauf an, ob es ein Sachschaden oder ein Personenschaden ist, denn die Grundlage ist jeweils eine andere. Außerdem schaue ich, was der Anspruchsteller fordert und was an Unterlagen da ist. Am Ende muss ich jeden Betrag nachvollziehbar vorrechnen können.
 
 Was möchtet ihr genauer wissen? Soll ich den Sachschaden oder den Personenschaden zuerst durchgehen?
+
+**Gruppe:** Wonach bestimmst du ob der Schaden gedeckt ist? Was sind die Unterschiede zwischen Personen und Sachschaden und was sind die Anhaltspunkte nach denen du den Schaden vorrechnest?
+
+**Fachperson:** Ob ein Schaden gedeckt ist, prüft die Deckungsprüfung vor mir. Das weiß die Kollegin oder der Kollege dort besser. Ich bekomme das Ergebnis und, wenn gedeckt, den Selbstbehalt dazu. Ohne Deckung bewerte ich nicht.
+
+Beim Sachschaden gehe ich vom Kostenvoranschlag aus. Beim Personenschaden setzt sich der Betrag aus Schmerzensgeld und Verdienstausfall zusammen. Das Schmerzensgeld nehme ich aus unserer Tabelle, je nach Verletzung. Verdienstausfall gibt es nur mit Nachweis.
