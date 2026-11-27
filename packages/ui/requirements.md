@@ -135,7 +135,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Die Spalte Stage zeigt nur die nackte Zahl (z. B. 2) statt wie gefordert Stage 2; der Test prüft das nur mit einer Regel, die bei jeder 2 grün bleibt. Zusätzlich zeigt die Statusmeldung bei Stage 4 den nicht existierenden Hinweis Stage 5, und die Übersicht stellt nur einen Vorgang dar statt einer Zeile pro Vorgang (index.ts, Tabellenzeile).
 
 ## Offene Fragen an die Fachperson
 
