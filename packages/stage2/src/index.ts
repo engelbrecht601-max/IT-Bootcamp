@@ -85,16 +85,12 @@ export function run(claim: Claim): Claim {
     const lowerDescription = (description || "").toLowerCase();
     const lowerClaimantName = (claimant?.name || "").toLowerCase();
 
-    // T2-REQ-003: Check for property manager indicators first (highest priority)
-    const propertyManagerIndicators = ["hausverwaltung"];
-    const isExplicitPropertyManager = propertyManagerIndicators.some((indicator) =>
-      lowerDescription.includes(indicator) || lowerClaimantName.includes(indicator)
-    );
+    // T2-REQ-003: Check if claim is from property manager in contract (highest priority)
     const lowerPropertyManager = (propertyManager || "").toLowerCase();
     const isPropertyManagerFromContract = propertyManager && lowerPropertyManager.length > 0 &&
-      (lowerClaimantName.includes(propertyManager.split(" ")[0].toLowerCase()) ||
-       lowerDescription.includes(propertyManager.split(" ")[0].toLowerCase()));
-    const isPropertyManagerClaim = isExplicitPropertyManager || isPropertyManagerFromContract;
+      (lowerClaimantName.includes(lowerPropertyManager) ||
+       lowerDescription.includes(lowerPropertyManager));
+    const isPropertyManagerClaim = isPropertyManagerFromContract;
 
     // T2-REQ-003: Check for rented apartment / tenant indicators (third-party liability)
     const tenantIndicators = ["mieterwohnung", "vermietet", "mieter", "mieterin"];
@@ -108,7 +104,10 @@ export function run(claim: Claim): Claim {
       "vom eigentümer selbst genutzte",
       "des eigentümers beschädigt",
       "vom versicherungsnehmer selbst genutzt",
-      "des eigentümers im"
+      "des eigentümers im",
+      "selbst bewohnte",
+      "selbst genutzte",
+      "selbst nutzung"
     ];
     const isOwnPropertyDamage = !isTenantDamage && ownPropertyDamageIndicators.some((indicator) =>
       lowerDescription.includes(indicator)
