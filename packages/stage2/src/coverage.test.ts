@@ -491,3 +491,125 @@ test("[T2-REQ-001] Meldung genau nach 180 Tagen, dann gedeckt", () => {
     "coverageDecision muss 'gedeckt' sein für Meldung genau innerhalb der 180-Tage-Frist (27.05.2026 bis 23.11.2026 = 180 Tage)"
   );
 });
+
+test("[T2-REQ-001] Fenster des Nachbarn beschädigt, Drittschaden, dann gedeckt", () => {
+  // Prüft, dass die Auslegungsentscheidung umgesetzt ist:
+  // Fenster sind Drittschaden, wenn sie fremdes Eigentum sind
+  const claim: Claim = {
+    claimId: "SCH-2026-00209",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-10-15T09:00:00Z",
+      currentStage: 2,
+      testCase: "Standardfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-10-15T09:30:00Z",
+        action: "erfasst",
+        note: "Nachbargrundstück beschädigt, Fenster.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-10-15T09:00:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "GH-4711023",
+        incidentDate: "13.10.2026",
+        description: "Bei Reparaturarbeiten am Dach ist ein Ziegel auf das Nachbargrundstück gefallen und hat ein Fenster zerstört.",
+        claimantName: "Anna Schmidt",
+        claimantContact: "anna.schmidt@example.org",
+        claimedAmount: "1200 €",
+        damagedItem: "Fenster Nachbarhaus",
+      },
+    },
+    stage1: {
+      completedAt: "2026-10-15T09:30:00Z",
+      policyNumber: "GH-4711023",
+      incidentDate: "2026-10-13",
+      reportedAt: "2026-10-15T09:00:00Z",
+      damageType: "Sachschaden",
+      description: "Bei Reparaturarbeiten am Dach ist ein Ziegel auf das Nachbargrundstück gefallen und hat ein Fenster zerstört.",
+      claimant: {
+        name: "Anna Schmidt",
+        contact: "anna.schmidt@example.org",
+      },
+      claimedAmount: 1200.0,
+      damagedItem: {
+        kind: "Fenster",
+        ageYears: 8,
+        label: "Fenster Nachbarhaus",
+      },
+    },
+  };
+
+  const result = run(claim);
+
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "gedeckt",
+    "coverageDecision muss 'gedeckt' sein: Fenster fremden Eigentums ist Drittschaden nach Auslegungsentscheidung"
+  );
+});
+
+test("[T2-REQ-001] Einrichtung des Nachbarn beschädigt, Drittschaden, dann gedeckt", () => {
+  // Prüft, dass die Auslegungsentscheidung umgesetzt ist:
+  // Einrichtung ist Drittschaden, wenn sie fremdes Eigentum ist
+  const claim: Claim = {
+    claimId: "SCH-2026-00210",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-09-20T14:00:00Z",
+      currentStage: 2,
+      testCase: "Standardfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-09-20T14:30:00Z",
+        action: "erfasst",
+        note: "Wasserschaden in Nachbarwohnung, Möbel beschädigt.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-09-20T14:00:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "GH-4711023",
+        incidentDate: "18.09.2026",
+        description: "Rohrbruch in unserem Keller hat Wasser in die Nachbarwohnung gelassen. Einbauschränke und Böden sind beschädigt.",
+        claimantName: "Robert Müller",
+        claimantContact: "robert.mueller@example.org",
+        claimedAmount: "7500 €",
+        damagedItem: "Einbauschränke, Parkett",
+      },
+    },
+    stage1: {
+      completedAt: "2026-09-20T14:30:00Z",
+      policyNumber: "GH-4711023",
+      incidentDate: "2026-09-18",
+      reportedAt: "2026-09-20T14:00:00Z",
+      damageType: "Sachschaden",
+      description: "Rohrbruch in unserem Keller hat Wasser in die Nachbarwohnung gelassen. Einbauschränke und Böden sind beschädigt.",
+      claimant: {
+        name: "Robert Müller",
+        contact: "robert.mueller@example.org",
+      },
+      claimedAmount: 7500.0,
+      damagedItem: {
+        kind: "Einrichtungsgegenstand",
+        ageYears: 5,
+        label: "Einbauschränke und Parkett",
+      },
+    },
+  };
+
+  const result = run(claim);
+
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "gedeckt",
+    "coverageDecision muss 'gedeckt' sein: Einrichtung fremden Eigentums ist Drittschaden nach Auslegungsentscheidung"
+  );
+});
