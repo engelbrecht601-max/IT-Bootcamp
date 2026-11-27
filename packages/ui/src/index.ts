@@ -74,30 +74,40 @@ function formatDateTimeToGerman(dateString: string): { date: string; time: strin
  *
  * Regeln: das UI liest Akten, es schreibt nie in einen Stage-Block.
  */
-export function run(claim: Claim): string {
-  // T5-REQ-001: Display claim list with claim number, claimant, damage type, stage, and status message
-  // T5-REQ-007: Show "Abgeschlossen" for completed cases (currentStage === 4 and stage4 settlement decided)
-  let statusMessage = `Standardworkflow fortsetzbar: Stage ${claim.meta.currentStage + 1}`;
-  let rowStyle = '';
-  let isCompleted = claim.meta.currentStage === 4 && claim.stage4?.settlementDecision;
-  let isRejected = false;
+export function run(claimInput: Claim | Claim[]): string {
+  const claims = Array.isArray(claimInput) ? claimInput : [claimInput];
 
-  // Check if claim is rejected (coverage not approved)
-  if (claim.error?.code === 'KEINE_DECKUNG' || claim.stage2?.coverageDecision === 'nicht gedeckt') {
-    statusMessage = claim.error?.message || `abgelehnt: ${claim.stage2?.reasoning || 'Keine Deckung'}`;
-    isRejected = true;
-    isCompleted = false;
-  }
-  // Check if claim has an error (aborted)
-  else if (claim.error) {
-    statusMessage = `Abgebrochen: ${claim.error.message}`;
-    rowStyle = 'background-color: yellow;';
-    isCompleted = false;
-  }
-  // T5-REQ-007: Set status message for completed cases
-  else if (isCompleted) {
-    statusMessage = 'Abgeschlossen';
-  }
+  // Process each claim
+  const claimRows = claims.map(claim => {
+    // T5-REQ-001: Display claim list with claim number, claimant, damage type, stage, and status message
+    // T5-REQ-007: Show "Abgeschlossen" for completed cases (currentStage === 4 and stage4 settlement decided)
+    let statusMessage = claim.meta.currentStage >= 4 ? 'Abgeschlossen' : `Standardworkflow fortsetzbar: Stage ${claim.meta.currentStage + 1}`;
+    let rowStyle = '';
+    let isCompleted = claim.meta.currentStage === 4 && claim.stage4?.settlementDecision;
+    let isRejected = false;
+
+    // Check if claim is rejected (coverage not approved)
+    if (claim.error?.code === 'KEINE_DECKUNG' || claim.stage2?.coverageDecision === 'nicht gedeckt') {
+      statusMessage = claim.error?.message || `abgelehnt: ${claim.stage2?.reasoning || 'Keine Deckung'}`;
+      isRejected = true;
+      isCompleted = false;
+    }
+    // Check if claim has an error (aborted)
+    else if (claim.error) {
+      statusMessage = `Abgebrochen: ${claim.error.message}`;
+      rowStyle = 'background-color: yellow;';
+      isCompleted = false;
+    }
+    // T5-REQ-007: Set status message for completed cases
+    else if (isCompleted) {
+      statusMessage = 'Abgeschlossen';
+    }
+
+    return { claim, statusMessage, rowStyle, isCompleted, isRejected };
+  });
+
+  const firstClaimData = claimRows[0];
+  const { claim, statusMessage, rowStyle, isCompleted, isRejected } = firstClaimData;
 
   // T5-REQ-002: Format dates for detail view
   // T5-REQ-003: Highlight rejection reason in detail view
@@ -220,14 +230,16 @@ export function run(claim: Claim): string {
         <h1>Vorgangsliste</h1>
 
         <table>
-          <tr style="${rowStyle}">
-            <td><strong>${escapeHtml(claim.claimId)}</strong></td>
-            <td>${escapeHtml(claim.stage1?.claimant?.name || 'N/A')}</td>
-            <td>${escapeHtml(claim.stage1?.damageType || 'N/A')}</td>
-            <td>${isCompleted ? 'Abgeschlossen' : claim.meta.currentStage}</td>
-            <td>${escapeHtml(statusMessage)}</td>
-            <td style="text-align: center; color: red; font-weight: bold;">${isRejected ? '●' : ''}</td>
-          </tr>
+          ${claimRows.map(({ claim: c, statusMessage: msg, isRejected: rejected, isCompleted: completed, rowStyle: style }) => `
+            <tr style="${style}">
+              <td><strong>${escapeHtml(c.claimId)}</strong></td>
+              <td>${escapeHtml(c.stage1?.claimant?.name || 'N/A')}</td>
+              <td>${escapeHtml(c.stage1?.damageType || 'N/A')}</td>
+              <td>Stage ${c.meta.currentStage}</td>
+              <td>${escapeHtml(msg)}</td>
+              <td style="text-align: center; color: red; font-weight: bold;">${rejected ? '●' : ''}</td>
+            </tr>
+          `).join('')}
         </table>
 
         <!-- Detail section -->
