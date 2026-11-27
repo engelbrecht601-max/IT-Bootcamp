@@ -103,6 +103,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-006: 5 Tests grün. Gegenproben: Bezeichnung 'Deckungsprüfung' im Code ersetzt -> 1 Test rot; Maskierung entfernt -> 1 Test rot (frühere Blocker behoben). Abgewandelte Akte (andere Nummer, Stage 1/2/3/4, Sonderzeichen in Name, Grund, Notiz, fehlende Notiz): alles kommt aus der Eingabe, kein 'undefined', Zeichen maskiert, rot nur bei 'nicht gedeckt'. pnpm conformance 5 grün. Lücke: Die Stage-Bezeichnung steht nur im Details-Knopf der Zeile, die Spalte Stage zeigt nur die Zahl; Test 1 prüft nur den Anfang des Ablehnungsgrunds.
 
+### T5-REQ-007: Abgeschlossenen Vorgang korrekt kennzeichnen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich sehen, wenn ein Vorgang abgeschlossen ist, statt Stage 5 zu sehen, damit ich weiß, dass der Fall fertig bearbeitet ist.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein abgeschlossener Vorgang aus `fixtures/4-ende/standardfall.json`. Wenn ich die Vorgangsliste aufrufe, dann sehe ich „Abgeschlossen" statt „Stage 5".
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
