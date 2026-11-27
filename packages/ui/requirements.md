@@ -88,7 +88,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben der Standardfall mit einem Bearbeiter in stage2, wenn die Detailansicht geladen wird, dann zeigt die Statuszeile nach dem Stufennamen einen Namen an.
   2. Gegeben der Standardfall ohne Bearbeiter in stage2, wenn die Detailansicht geladen wird, dann zeigt die Statuszeile keinen zusätzlichen Namen.
-- **Status:** offen
+- **Status:** gestrichen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die Bearbeiternamen stehen nur in den Musterakten, weil die Oberfläche die gemeinsamen Dateien in fixtures/ selbst verändert hat (assignedTo ergänzt). Der Contract kennt kein Feld für den Bearbeiter, mit den echten Musterakten zeigt die Statuszeile keinen Bearbeiter; die Tests sind nur dank der geänderten Akten grün.
