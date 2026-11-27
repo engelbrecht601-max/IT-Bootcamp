@@ -57,6 +57,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T1-REQ-002 grün (1 Test). Abgewandelt geprüft: andere Verletzung und andere Gegenstände (Knöchel verstaucht, Brille und Jacke) erscheinen so im Ergebnis; ohne Verletzung kein Personenschaden; ohne Gegenstandsangabe keine Gegenstandsliste. Nichts fest eingetragen. pnpm conformance 1 grün. Lücke: Der Gegenstand wird nur aus einer eigenen Angabe zu beschädigten Gegenständen gelesen, nicht aus dem Freitext der Beschreibung; der Test ergänzt diese Angabe selbst.
 
+### T1-REQ-003: Möglichen Eigenschaden erkennen und markieren
+
+- **User Story:** Als Sachbearbeiter:in möchte ich erkennen, wenn die Hausverwaltung oder der Versicherungsnehmer selbst einen Schaden meldet, und das als möglichen Eigenschaden markieren, damit die Deckungsprüfung sofort weiß, dass später eine Ablehnung drohen könnte.
+- **Akzeptanzkriterien:**
+  1. Gegeben eine Meldung von der Hausverwaltung „Hausverwaltung Kramer & Söhne GbR" zur Police GH-4712390; wenn ich sie verarbeite, dann wird das als möglicher Eigenschaden markiert.
+  2. Gegeben eine Meldung vom Versicherungsnehmer selbst; wenn ich sie verarbeite, dann wird das als möglicher Eigenschaden markiert.
+  3. Gegeben eine Meldung von einem Dritten (z. B. Anwalt); wenn ich sie verarbeite, dann wird das nicht als Eigenschaden markiert.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
