@@ -52,7 +52,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich einen Schaden erfassen, bei dem sowohl eine Person verletzt ist als auch Sachen beschädigt sind, damit die Bewertung alle Schadenpositionen berücksichtigen kann.
 - **Akzeptanzkriterien:**
   1. Gegeben eine Meldung, bei der ein Paketzusteller auf dem vereisten Gehweg stürzt, sich das Handgelenk bricht und sein Handy beschädigt wird; wenn ich sie erfasse, dann wird der Schaden als Personenschaden mit der Verletzung "Handgelenk gebrochen" und dem beschädigten Handy gespeichert.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 27.11.2026
 - **Umgesetzt in:** –
 - **Verifiziert:** –
