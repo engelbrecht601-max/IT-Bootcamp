@@ -65,7 +65,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Eigentumsschaden sucht nur Schlagwörter im Freitext (Zeilen 79-91 in packages/stage2/src/index.ts). Meldet der Versicherungsnehmer Heinrich Kramer selbst einen Wasserschaden an Parkett und Küche in seiner Wohnung, ohne eines dieser Wörter, wird er als gedeckt entschieden. Außerdem schreibt die Stage keine Begründung (Kriterium 2: weil es ein Eigentumsschaden ist).
+- **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Eigentumsschaden sucht nur Schlagwörter im Freitext (index.ts Zeilen 79-91): Dieselbe Rohrbruch-Akte für GH-4712390 mit der Beschreibung 'Wasser hat Parkett und Küche beschädigt' ohne eines der Wörter wird als gedeckt (Selbstbehalt 250) entschieden. Außerdem schreibt die Stage keine Begründung, Kriterium 2 verlangt 'weil es ein Eigentumsschaden ist'. Die Tests prüfen die Begründung nicht.
 
 ## Offene Fragen an die Fachperson
 
