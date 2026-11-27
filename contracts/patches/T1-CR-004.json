@@ -1,0 +1,24 @@
+{
+  "id": "T1-CR-004",
+  "task": 1,
+  "requirementId": "T1-REQ-000",
+  "rationale": "Der Name der Person, die die Meldung bearbeitet, wird für die Oberfläche benötigt, um zu zeigen, wer gerade verantwortlich ist.",
+  "fragment": {
+    "properties": {
+      "stage1": {
+        "properties": {
+          "assignedTo": {
+            "description": "Name der Person, die die Meldung bearbeitet hat.",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "wish": "W3",
+  "requestedAt": "2026-11-27T13:23:52.700Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T13:23:52.700Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
