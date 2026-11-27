@@ -819,3 +819,212 @@ test("[T3-REQ-006] Gegeben anderes Kostenvoranschlag 1.500 € mit eingereichten
     "Schadenhöhe sollte 1.400 € betragen (1.500 − 100)"
   );
 });
+
+// T3-REQ-007: Sachschaden über 5.000 € – vorläufig bewerten
+const req007HighInput: Claim = {
+  claimId: "SCH-2026-00107",
+  meta: {
+    contractVersion: "1.1.0",
+    createdAt: "2026-11-05T17:00:00Z",
+    currentStage: 3,
+    testCase: "Standardfall",
+  },
+  trace: [
+    {
+      stage: 1,
+      at: "2026-11-05T17:30:00Z",
+      action: "erfasst",
+      note: "Sachschaden über 5.000 € erfasst.",
+    },
+    {
+      stage: 2,
+      at: "2026-11-05T18:00:00Z",
+      action: "geprüft",
+      note: "Deckung geprüft: gedeckt, Selbstbehalt 250 €.",
+    },
+  ],
+  report: {
+    receivedAt: "2026-11-05T17:00:00Z",
+    channel: "Brief",
+    answers: {
+      policyNumber: "GH4711567",
+      incidentDate: "5.11.2026",
+      description: "Großflächige Beschädigungen am Hausdach nach Sturm.",
+      claimantName: "Robert Hoffmann",
+      claimantContact: "robert.hoffmann@example.org",
+      claimedAmount: "5.500 €",
+      costEstimate: "5.500,00 €",
+      damagedItem: "Hausdach",
+    },
+  },
+  stage1: {
+    completedAt: "2026-11-05T17:30:00Z",
+    policyNumber: "GH-4711567",
+    incidentDate: "2026-11-05",
+    reportedAt: "2026-11-05T17:00:00Z",
+    damageType: "Sachschaden",
+    description: "Großflächige Beschädigungen am Hausdach nach Sturm.",
+    claimant: {
+      name: "Robert Hoffmann",
+      contact: "robert.hoffmann@example.org",
+    },
+    claimedAmount: 5500.0,
+    costEstimate: 5500.0,
+    damagedItem: {
+      kind: "Gebäude",
+      ageYears: 10,
+      label: "Hausdach",
+    },
+  },
+  stage2: {
+    completedAt: "2026-11-05T18:00:00Z",
+    coverageDecision: "gedeckt",
+    reasoning:
+      "Vertrag bestand am Schadentag. Sturmschaden am Gebäude ist typischer Haftpflichtfall.",
+    deductible: 250.0,
+  },
+};
+
+test("[T3-REQ-007] Gegeben Sachschaden mit Kostenvoranschlag 5.500 €, Deckung gedeckt und Selbstbehalt 250 €, wenn bewertet, dann Schadenhöhe 5.250 €", () => {
+  const result = run(req007HighInput);
+
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    5250.0,
+    "Schadenhöhe sollte 5.250 € betragen (5.500 € − 250 €)"
+  );
+});
+
+test("[T3-REQ-007] Gegeben Sachschaden mit Kostenvoranschlag 5.500 €, Deckung gedeckt und Selbstbehalt 250 €, wenn bewertet, dann ist Bewertung als vorläufig markiert", () => {
+  const result = run(req007HighInput);
+
+  assert.strictEqual(
+    result.stage3?.provisional,
+    true,
+    "Bewertung sollte als provisional gekennzeichnet sein für Schäden über 5.000 €"
+  );
+});
+
+test("[T3-REQ-007] Gegeben Sachschaden mit Kostenvoranschlag 5.500 € über Schwelle, wenn bewertet, dann wird Trace-Eintrag hinzugefügt", () => {
+  const result = run(req007HighInput);
+
+  const stage3TraceEntry = result.trace.find((entry) => entry.stage === 3);
+  assert.ok(stage3TraceEntry, "Trace sollte Eintrag für Stage 3 enthalten");
+  assert.strictEqual(
+    stage3TraceEntry?.action,
+    "bewertet",
+    "Trace-Aktion sollte 'bewertet' sein"
+  );
+});
+
+const req007LimitInput: Claim = {
+  claimId: "SCH-2026-00108",
+  meta: {
+    contractVersion: "1.1.0",
+    createdAt: "2026-11-05T19:00:00Z",
+    currentStage: 3,
+    testCase: "Grenzfall",
+  },
+  trace: [
+    {
+      stage: 1,
+      at: "2026-11-05T19:30:00Z",
+      action: "erfasst",
+      note: "Sachschaden genau an der Grenze erfasst.",
+    },
+    {
+      stage: 2,
+      at: "2026-11-05T20:00:00Z",
+      action: "geprüft",
+      note: "Deckung geprüft: gedeckt, Selbstbehalt 250 €.",
+    },
+  ],
+  report: {
+    receivedAt: "2026-11-05T19:00:00Z",
+    channel: "Brief",
+    answers: {
+      policyNumber: "GH4711567",
+      incidentDate: "5.11.2026",
+      description: "Beschädigungen am Hausdach nach Sturm, genau 5.000 € Schaden.",
+      claimantName: "Patricia Schmidt",
+      claimantContact: "patricia.schmidt@example.org",
+      claimedAmount: "5.000 €",
+      costEstimate: "5.000,00 €",
+      damagedItem: "Hausdach",
+    },
+  },
+  stage1: {
+    completedAt: "2026-11-05T19:30:00Z",
+    policyNumber: "GH-4711567",
+    incidentDate: "2026-11-05",
+    reportedAt: "2026-11-05T19:00:00Z",
+    damageType: "Sachschaden",
+    description: "Beschädigungen am Hausdach nach Sturm, genau 5.000 € Schaden.",
+    claimant: {
+      name: "Patricia Schmidt",
+      contact: "patricia.schmidt@example.org",
+    },
+    claimedAmount: 5000.0,
+    costEstimate: 5000.0,
+    damagedItem: {
+      kind: "Gebäude",
+      ageYears: 10,
+      label: "Hausdach",
+    },
+  },
+  stage2: {
+    completedAt: "2026-11-05T20:00:00Z",
+    coverageDecision: "gedeckt",
+    reasoning:
+      "Vertrag bestand am Schadentag. Sturmschaden am Gebäude ist typischer Haftpflichtfall.",
+    deductible: 250.0,
+  },
+};
+
+test("[T3-REQ-007] Gegeben Sachschaden mit Kostenvoranschlag 5.000 €, Deckung gedeckt und Selbstbehalt 250 €, wenn bewertet, dann Schadenhöhe 4.750 €", () => {
+  const result = run(req007LimitInput);
+
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    4750.0,
+    "Schadenhöhe sollte 4.750 € betragen (5.000 € − 250 €)"
+  );
+});
+
+test("[T3-REQ-007] Gegeben Sachschaden mit Kostenvoranschlag 5.000 €, Deckung gedeckt und Selbstbehalt 250 €, wenn bewertet, dann ist Bewertung nicht als vorläufig markiert", () => {
+  const result = run(req007LimitInput);
+
+  assert.strictEqual(
+    result.stage3?.provisional,
+    false,
+    "Bewertung sollte nicht als provisional gekennzeichnet sein für Schäden von genau 5.000 € oder darunter"
+  );
+});
+
+test("[T3-REQ-007] Gegeben Sachschaden mit anderer Höhe 7.800 € Kostenvoranschlag mit Selbstbehalt 300 €, dann wird Bewertung als vorläufig markiert und Schadenhöhe korrekt berechnet", () => {
+  const alternativeHighInput: Claim = {
+    ...req007HighInput,
+    stage1: {
+      ...req007HighInput.stage1!,
+      costEstimate: 7800.0,
+      claimedAmount: 7800.0,
+    },
+    stage2: {
+      ...req007HighInput.stage2!,
+      deductible: 300.0,
+    },
+  };
+
+  const result = run(alternativeHighInput);
+
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    7500.0,
+    "Schadenhöhe sollte 7.500 € betragen (7.800 € − 300 €)"
+  );
+  assert.strictEqual(
+    result.stage3?.provisional,
+    true,
+    "Bewertung sollte als provisional gekennzeichnet sein für Schäden über 5.000 €"
+  );
+});
