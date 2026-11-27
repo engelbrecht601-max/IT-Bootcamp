@@ -17,3 +17,9 @@ Was wollt ihr genauer wissen? Wann ich zahle, wann ich ablehne oder was bei hohe
 Ist die Bewertung nur vorläufig, gebe ich den Vorgang an die Bewertung zurück. Ist der Schaden gedeckt, aber nach Abzug des Selbstbehalts bleiben 0 €, schließe ich mit einer Ablehnung ab. Dann geht ein Schreiben an den Versicherungsnehmer raus. Ohne Schreiben gibt es bei mir keine Ablehnung.
 
 Bei Beträgen über 10.000 € zahle ich nicht allein. Dann geht der Vorgang zur Zweitfreigabe, und bis dahin ist er weder bezahlt noch abgelehnt.
+
+**Gruppe:** Was bedeutet bei der Deckung „unter Vorbehalt" genau?
+
+**Fachperson:** Für meine Arbeit heißt „unter Vorbehalt": Ich darf zahlen, als wäre der Schaden gedeckt. Es müssen aber auch die anderen Bedingungen passen. Die Bewertung muss abgeschlossen und darf nicht vorläufig sein, und der Betrag muss über 0 € liegen. Bei „nicht gedeckt" gibt es dagegen keine Zahlung.
+
+Woher der Vorbehalt kommt und was genau er inhaltlich bedeutet, legt die Deckungsprüfung fest. Das weiß die Kollegin oder der Kollege dort besser. Bei mir ändert er nichts am Ablauf. Ich möchte nur, dass er in der Akte nachvollziehbar bleibt, falls später ein Prüfer fragt.
