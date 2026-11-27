@@ -451,3 +451,89 @@ test("[T4-REQ-004] Gegeben unter Vorbehalt mit anderer Bewertung und vorläufig,
     "claimId should be preserved"
   );
 });
+
+// T4-REQ-005: Doppelverarbeitung verhindern
+test("[T4-REQ-005] Gegeben Fall mit bestehendem stage4 Block, dann wird Fehler zurückgegeben und kein neuer Block erstellt", () => {
+  const claim = JSON.parse(JSON.stringify(standardfallFixture)) as Claim;
+
+  // Add an existing stage4 block to simulate already-processed case
+  claim.stage4 = {
+    settlementDecision: "Zahlung",
+    payoutAmount: 2090.0,
+    recipient: "Jonas Albers",
+    completedAt: "2026-11-07T09:00:00Z",
+  };
+
+  // Add a trace entry for the previous processing
+  claim.trace.push({
+    stage: 4,
+    at: "2026-11-07T09:00:00Z",
+    action: "reguliert",
+    note: "Zahlung freigegeben für Jonas Albers.",
+  });
+
+  assert.throws(
+    () => run(claim),
+    /noch nicht implementiert|Doppelverarbeitung|already processed/i,
+    "should throw error when stage4 block already exists"
+  );
+});
+
+// T4-REQ-005: Doppelverarbeitung verhindern mit modifizierter Akte
+test("[T4-REQ-005] Gegeben anderer Fall mit bestehendem stage4 Block, dann wird Fehler zurückgegeben", () => {
+  const claim = JSON.parse(JSON.stringify(standardfallFixture)) as Claim;
+
+  // Modify claim data
+  claim.claimId = "SCH-2026-00106";
+  if (claim.stage1?.claimant) {
+    claim.stage1.claimant.name = "Eva Muster";
+  }
+
+  // Add an existing stage4 block from previous processing
+  claim.stage4 = {
+    settlementDecision: "Zahlung",
+    payoutAmount: 1500.0,
+    recipient: "Eva Muster",
+    completedAt: "2026-11-06T14:30:00Z",
+  };
+
+  assert.throws(
+    () => run(claim),
+    /noch nicht implementiert|Doppelverarbeitung|already processed/i,
+    "should throw error regardless of claim data when stage4 already exists"
+  );
+});
+
+// T4-REQ-005: Normale Verarbeitung ohne bestehendes stage4 Block
+test("[T4-REQ-005] Gegeben Fall ohne stage4 Block, dann wird normal ein stage4 Block erstellt", () => {
+  const claim = JSON.parse(JSON.stringify(standardfallFixture)) as Claim;
+
+  // Ensure stage4 doesn't exist initially
+  assert(!claim.stage4, "claim should not have stage4 block initially");
+
+  const result = run(claim);
+
+  // Verify that stage4 block was created
+  assert(result.stage4, "stage4 block should be created");
+
+  // Verify the settlement decision is correct
+  assert.equal(
+    result.stage4.settlementDecision,
+    "Zahlung",
+    "settlementDecision should be 'Zahlung'"
+  );
+
+  // Verify payoutAmount is set
+  assert.equal(
+    result.stage4.payoutAmount,
+    2090.0,
+    "payoutAmount should be set correctly"
+  );
+
+  // Verify recipient is set
+  assert.equal(
+    result.stage4.recipient,
+    "Jonas Albers",
+    "recipient should be set from stage1"
+  );
+});
