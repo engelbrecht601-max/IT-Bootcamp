@@ -58,9 +58,20 @@ function parseDateString(input: string): Date | null {
 
     // Handle two-digit year (convert to four-digit)
     let fullYear = year;
-    if (year >= 0 && year <= 99) {
-      // Interpret two-digit years as 20xx
-      fullYear = 2000 + year;
+    if (parts[2].length === 2) {
+      if (year >= 0 && year <= 99) {
+        // Interpret two-digit years as 20xx
+        fullYear = 2000 + year;
+      } else {
+        return null;
+      }
+    } else if (parts[2].length === 4) {
+      fullYear = year;
+    } else {
+      return null;
+    }
+    if (fullYear < 1900 || fullYear > 9999) {
+      return null;
     }
 
     if (day > 0 && day <= 31 && month > 0 && month <= 12 && fullYear > 1900) {
