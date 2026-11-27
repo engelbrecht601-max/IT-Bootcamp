@@ -42,7 +42,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Drittschaden-Prüfung schaut nur auf die Art der Sache: Die Musterakte Ablehnungskandidat (Schaden in der selbst genutzten Einliegerwohnung des Versicherungsnehmers, Einbauküche und Parkett) wird als gedeckt ausgegeben, mit der Begründung gedeckter Drittschaden, obwohl nirgends geprüft wird, wem die Sache gehört (index.ts, isThirdPartyDamage; erwartet laut fixtures/2-3: nicht gedeckt). Außerdem wird ein Fenster des Nachbarn (Gebäudeteil) als nicht gedeckt abgelehnt, im Widerspruch zur eigenen Auslegung, und Test 9 sichert diesen Fehler ab.
+- **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Drittschaden schaut nur auf die Art der Sache, nicht auf den Eigentümer: Der Schaden in der selbst genutzten Einliegerwohnung des Versicherungsnehmers (Musterakte 1-2 Ablehnungskandidat, Einbauküche/Parkett) wird als gedeckt ausgegeben, erwartet ist nicht gedeckt (index.ts isThirdPartyDamage). Zudem wird ein Fenster des Nachbarn (Gebäudeteil) abgelehnt, obwohl die eigene Auslegung Fenster als Drittschaden nennt; Test 9 sichert das ab.
 
 > **Auslegungsentscheidungen:**
 > - Drittschaden: Ein Schaden ist ein Drittschaden, wenn die beschädigte Sache fremdes Eigentum ist (z.B. Fahrzeug, Fenster, Einrichtung), aber nicht das versicherte Gebäude und nicht Personenschäden.
