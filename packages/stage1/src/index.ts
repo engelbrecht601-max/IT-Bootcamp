@@ -1,4 +1,7 @@
-import type { Claim } from "./claim.js";
+import type { Claim, Policy } from "./claim.js";
+import { readFileSync } from "fs";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
 
 export type { Claim } from "./claim.js";
 
@@ -10,6 +13,13 @@ export type { Claim } from "./claim.js";
  * Übergabe an: Deckungsprüfung (Task 2).
  */
 export function run(claim: Claim): Claim {
+  // Load policy data once per call
+  const __dirname = dirname(fileURLToPath(import.meta.url));
+  const vertragsbestandPath = join(__dirname, "../../../stammdaten/vertragsbestand.json");
+  const vertragsbestandData = JSON.parse(readFileSync(vertragsbestandPath, "utf-8"));
+  const policiesMap = new Map<string, Policy>(
+    vertragsbestandData.map((p: Policy) => [p.policyNumber, p])
+  );
   // T1-REQ-001: Erfasse die fünf wesentlichen Daten und normalisiere sie
 
   if (!claim.report?.answers) {
@@ -181,8 +191,28 @@ export function run(claim: Claim): Claim {
   const reportedAtDate = new Date(claim.report.receivedAt);
   const late = reportedAtDate > deadlineDate;
 
+  // T1-REQ-003: Check if claimant is policyholder or property manager (potential self-damage)
+  const normalizedPolicyNum = normalizePolicy(answers.policyNumber);
+  const policy = policiesMap.get(normalizedPolicyNum);
+  const claimantName = answers.claimantName?.trim() ?? "";
+  let potentialSelfDamage = false;
+  let selfDamageNote: string | undefined;
+
+  if (policy) {
+    const isPolicyHolder = claimantName === policy.policyHolder;
+    const isPropertyManager = claimantName === policy.propertyManager;
+
+    if (isPolicyHolder) {
+      potentialSelfDamage = true;
+      selfDamageNote = "Möglicher Eigenschaden: Der Versicherungsnehmer selbst ist Anspruchsteller.";
+    } else if (isPropertyManager && policy.propertyManager) {
+      potentialSelfDamage = true;
+      selfDamageNote = "Möglicher Eigenschaden: Die Hausverwaltung des Versicherungsnehmers meldet.";
+    }
+  }
+
   const stage1 = {
-    policyNumber: normalizePolicy(answers.policyNumber),
+    policyNumber: normalizedPolicyNum,
     incidentDate: normalizeDate(answers.incidentDate),
     description,
     claimant: {
@@ -193,6 +223,7 @@ export function run(claim: Claim): Claim {
     completedAt: now,
     requiresClassification: !providedDamageType,
     late,
+    potentialSelfDamage,
   };
 
   const trace = [
@@ -201,6 +232,7 @@ export function run(claim: Claim): Claim {
       stage: 1 as const,
       at: now,
       action: "erfasst" as const,
+      ...(selfDamageNote && { note: selfDamageNote }),
     },
   ];
 
