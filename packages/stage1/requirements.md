@@ -54,9 +54,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben ein Wasserschaden mit Schadentag "31. August 2026" und Meldung vom "1. März 2027", wenn die Meldung verarbeitet wird, dann erkennt das System, dass das zu spät ist (länger als 6 Monate), und setzt im `stage1`-Block ein Feld `late` auf `true`.
   2. Gegeben ein Wasserschaden mit Schadentag "31. August 2026" und Meldung vom "28. Februar 2027", wenn die Meldung verarbeitet wird, dann erkennt das System, dass die Meldung noch rechtzeitig ist, und setzt `late` auf `false`.
   3. Gegeben eine Meldung, die früher als 6 Monate nach dem Schadentag eingereicht wird, wenn die Meldung verarbeitet wird, dann setzt das System `late` auf `false`.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson

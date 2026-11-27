@@ -128,6 +128,27 @@ export function run(claim: Claim): Claim {
   const inferredType = inferDamageType(description);
   const damageType = providedDamageType || inferredType;
 
+  // T1-REQ-002: Check if report is late (more than 6 months after incident date)
+  const incidentDateStr = normalizeDate(answers.incidentDate);
+  const [incYear, incMonth, incDay] = incidentDateStr.split("-").map(Number);
+
+  let deadlineMonth = incMonth + 6;
+  let deadlineYear = incYear;
+  if (deadlineMonth > 12) {
+    deadlineYear++;
+    deadlineMonth -= 12;
+  }
+
+  const daysInMonth = (year: number, month: number) => {
+    return new Date(year, month, 0).getDate();
+  };
+
+  const deadlineDay = Math.min(incDay, daysInMonth(deadlineYear, deadlineMonth));
+  const deadlineStr = `${deadlineYear}-${String(deadlineMonth).padStart(2, "0")}-${String(deadlineDay).padStart(2, "0")}T23:59:59Z`;
+  const deadlineDate = new Date(deadlineStr);
+  const reportedAtDate = new Date(claim.report.receivedAt);
+  const late = reportedAtDate > deadlineDate;
+
   const stage1 = {
     policyNumber: normalizePolicy(answers.policyNumber),
     incidentDate: normalizeDate(answers.incidentDate),
@@ -139,6 +160,7 @@ export function run(claim: Claim): Claim {
     reportedAt: claim.report.receivedAt,
     completedAt: now,
     requiresClassification: !providedDamageType,
+    late,
   };
 
   const trace = [
