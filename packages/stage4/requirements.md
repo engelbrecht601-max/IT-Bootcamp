@@ -59,10 +59,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben Schaden SCH-2026-00103 mit coverageDecision "nicht gedeckt"; Wenn die Regulierung prüft; Dann ist settlementDecision "Ablehnung".
   2. Gegeben Schaden SCH-2026-00103 mit Ablehnung; Wenn die Regulierung die Akte bearbeitet; Dann ist stage4.rejectionLetter gespeichert und enthält die Schadennummer, die Begründung aus stage2.reasoning (in Kundensprache) und einen Hinweis auf das Widerspruchsrecht (mindestens einen Monat).
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Fehlt die Begründung aus der Deckungsprüfung, setzt das Ablehnungsschreiben still den erfundenen Grund 'nicht versichert' ein (packages/stage4/src/index.ts Zeile 'stage2?.reasoning || "nicht versichert"'), obwohl nichts davon geprüft wurde; geprüft per Lauf ohne reasoning: Brief sagt 'Grund: nicht versichert'.
+- **Verifiziert:** 2026-11-27, pnpm test:req T4-REQ-003: 6 Tests gruen. pnpm conformance 4 gruen. Abgewandelte Laeufe (andere Schadennummer und Begruendung -> Brief passt sich an; gedeckt -> keine Ablehnung; fehlende Begruendung -> Fehler statt erfundenem Grund; ein Trace-Eintrag). Frueherer Blocker (erfundener Grund) ist behoben. Kleinigkeit: Brief enthaelt doppelten Punkt nach der Begruendung; Kundensprache nur soweit stage2 sie liefert.
 
 ## Offene Fragen an die Fachperson
 
