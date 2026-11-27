@@ -43,7 +43,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Kriterium 3 nicht umgesetzt: Angaben zur Schadensart (Beschreibung des Sachschadens, Verletzung bei Personenschaden) werden nirgends erfasst, im Test mit Verletzung fehlt sie im Ergebnis, und der Test prüft sie nicht. Kriterium 1: Ein Vorgang wird nirgends als vollständig markiert (nur ein Zeitstempel). Außerdem stürzt die Aufnahme bei einem Datum wie 2026-11-01 ab, und eine nur aus Leerzeichen bestehende Pflichtangabe gilt als vorhanden. Die Musterakte aus fixtures/1-2 hat keine Schadensart und wird deshalb abgebrochen.
 
 > Auslegungsentscheidungen:
 > - Versicherungsscheinnummer: Normalisierung mit Bindestrichen und Großbuchstaben (z. B. "gh 4711023" → "GH-4711023")
