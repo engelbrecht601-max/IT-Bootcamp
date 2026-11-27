@@ -41,7 +41,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Entscheidung 'Zahlung' ist fest eingetragen: Der Code prüft weder die Deckung noch ob die Bewertung vorläufig ist noch ob ein Betrag da ist. Gegenprobe: Mit Deckung 'abgelehnt' oder vorläufiger Bewertung kommt trotzdem 'Zahlung' (bei fehlendem Betrag ohne Betrag). Die Tests decken das nicht auf, weil sie nur gedeckte Fälle testen.
+- **Verifiziert:** nein, 2026-11-27: Die Freigabe zur Zahlung prüft die Deckung nicht: Bei abgelehnter oder fehlender Deckung wird trotzdem 'Zahlung' mit 2.090 € freigegeben (index.ts, run). Die Tests probieren nur gedeckte Fälle und würden das nicht bemerken.
 
 ## Offene Fragen an die Fachperson
 
