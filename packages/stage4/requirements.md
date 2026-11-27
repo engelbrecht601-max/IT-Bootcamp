@@ -41,7 +41,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Der Empfänger der Zahlung (Jonas Albers) wird im Ergebnis der Regulierung nicht festgehalten, sondern nur als Satz im Verlaufseintrag, und kein Test prüft das: der Test liest den Namen aus der Eingabe (stage1), nicht aus dem Ergebnis. Zusätzlich wird die Grenze von 10.000 € nicht geprüft (15.000 € werden ebenfalls freigegeben).
 
 ## Offene Fragen an die Fachperson
 
