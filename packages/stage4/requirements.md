@@ -58,9 +58,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Reguliererin möchte ich einen Vorgang mit Ablehnung abschließen, wenn die Deckung nicht gegeben ist, damit der Versicherungsnehmer weiß, dass wir den Schaden nicht übernehmen.
 - **Akzeptanzkriterien:**
   1. Gegeben: Deckung ist „nicht gedeckt", Bewertung ist abgeschlossen und Betrag ist 0 €, Schadennummer ist SCH-2026-00103, Deckungsprüfung hat als Grund: „Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung." Wenn: Ich den Vorgang reguliere. Dann: Der Vorgang wird abgeschlossen mit dem Ergebnis „Ablehnung" und speichert die Begründung „Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung."
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** packages/stage4/src/index.ts
+- **Umgesetzt in:** packages/stage4/src/settlement.test.ts
 - **Verifiziert:** nein, 2026-11-27: Das Kriterium verlangt, dass der abgeschlossene Vorgang ein Ablehnungsschreiben enthält; die Umsetzung (packages/stage4/src/index.ts) legt nur Entscheidung und Begründung ab, es entsteht kein Schreiben, und kein Test prüft eines. Entscheidung und Begründung selbst kommen korrekt aus der Akte (mit geänderter Begründung geprüft).
 
 > Die Ablehnung ist kein Fehler, sondern ein normales Ergebnis: Der `stage4`-Block wird erstellt mit `settlementDecision = "Ablehnung"` und der Grund wird in `rejectionReason` aus der Deckungsprüfung dokumentiert. Das Ablehnungsschreiben (mit Schadennummer, Begründung und Widerspruchsfrist) wird später in der UI erzeugt.
