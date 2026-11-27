@@ -71,10 +71,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben: Betrag nach Selbstbehalt ist 2.090 € (≤ 10.000 €). Wenn: Ich den Vorgang reguliere. Dann: Status wird „reguliert", Zahlung wird angewiesen.
   2. Gegeben: Betrag nach Selbstbehalt ist 12.500 € (> 10.000 €). Wenn: Ich den Vorgang reguliere. Dann: Status wird „in Freigabe" (nicht direkt bezahlt).
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, Tests grün (2 Tests). Mit abgewandelten Beträgen (2.090, 10.000, 10.000,01, 12.500, 50.000) an Standard- und Grenzfall geprüft: bis 10.000 Zahlung mit Betrag, darüber 'in Freigabe'; je ein Verlaufseintrag; Konformität Stufe 4 grün. Lücke: bei 'in Freigabe' wird der vorgelegte Betrag nicht eingetragen, obwohl der Contract das erlaubt; kein Test deckt die Grenze 10.000,01 ab.
 
 ## Offene Fragen an die Fachperson
 
