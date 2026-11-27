@@ -33,6 +33,10 @@ export function run(claim: Claim): Claim {
   const submittedDocuments = claim.stage1?.submittedDocuments as string[] | undefined;
   const deductible = claim.stage2?.deductible as number | undefined;
   const coverageDecision = claim.stage2?.coverageDecision as string | undefined;
+  // T3-REQ-008: Gutachterbericht erfassen und bewerten
+  const expertAssessment = claim.stage3?.expertAssessment as
+    | { repairCosts?: number; isTotalLoss?: boolean; devaluation?: number }
+    | undefined;
 
   // T3-REQ-003: Nichtdeckung – keine Bewertung
   if (coverageDecision === "nicht gedeckt") {
@@ -54,6 +58,63 @@ export function run(claim: Claim): Claim {
           at: new Date().toISOString(),
           action: "bewertet",
           note: "Schaden nicht gedeckt; Bewertung 0 €.",
+        },
+      ],
+      meta: {
+        ...claim.meta,
+        currentStage: 4,
+      },
+    };
+  }
+
+  // T3-REQ-008: Gutachterbericht erfassen und bewerten
+  if (expertAssessment?.repairCosts !== undefined || expertAssessment?.isTotalLoss) {
+    const fmt = (n: number) =>
+      new Intl.NumberFormat("de-DE").format(n);
+
+    let assessedAmount: number;
+    let calculation: string;
+    let description: string;
+
+    if (expertAssessment.isTotalLoss) {
+      // Totalschaden: Reparaturkosten = Zeitwert
+      const timeValue = expertAssessment.repairCosts ?? 0;
+      assessedAmount = timeValue - (deductible ?? 0);
+      calculation = `Totalschaden: ${fmt(timeValue)} − ${fmt(deductible ?? 0)} = ${fmt(assessedAmount)}`;
+      description = `Sachschaden als Totalschaden bewertet auf ${assessedAmount} € (Zeitwert ${timeValue} € − Selbstbehalt ${deductible ?? 0} €).`;
+    } else if (expertAssessment.devaluation !== undefined && expertAssessment.devaluation > 0) {
+      // Mit Wertminderung: Reparaturkosten + Wertminderung - Selbstbehalt
+      const repairCosts = expertAssessment.repairCosts ?? 0;
+      const totalBeforeDeductible = repairCosts + expertAssessment.devaluation;
+      assessedAmount = totalBeforeDeductible - (deductible ?? 0);
+      calculation = `mit Wertminderung: ${fmt(repairCosts)} + ${fmt(expertAssessment.devaluation)} − ${fmt(deductible ?? 0)} = ${fmt(assessedAmount)}`;
+      description = `Sachschaden mit Wertminderung bewertet auf ${assessedAmount} € (Reparaturkosten ${repairCosts} € + Wertminderung ${expertAssessment.devaluation} € − Selbstbehalt ${deductible ?? 0} €).`;
+    } else {
+      // Nur Reparaturkosten
+      const repairCosts = expertAssessment.repairCosts ?? 0;
+      assessedAmount = repairCosts - (deductible ?? 0);
+      calculation = `Gutachterbericht: ${fmt(repairCosts)} − ${fmt(deductible ?? 0)} = ${fmt(assessedAmount)}`;
+      description = `Sachschaden nach Gutachterbericht bewertet auf ${assessedAmount} € (Reparaturkosten ${repairCosts} € − Selbstbehalt ${deductible ?? 0} €).`;
+    }
+
+    return {
+      ...claim,
+      stage3: {
+        ...claim.stage3,
+        assessedAmount,
+        calculation,
+        completedAt: new Date().toISOString(),
+        provisional: false,
+        // T3-REQ-006: Beweissicherung dokumentieren
+        ...(submittedDocuments && { submittedDocuments }),
+      },
+      trace: [
+        ...claim.trace,
+        {
+          stage: 3,
+          at: new Date().toISOString(),
+          action: "bewertet",
+          note: description,
         },
       ],
       meta: {

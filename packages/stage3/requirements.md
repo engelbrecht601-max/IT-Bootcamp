@@ -107,6 +107,20 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 > Die Markierung „vorläufig" bedeutet, dass ein unabhängiger Gutachter den Schaden noch prüfen muss, bevor die Leistung ausbezahlt wird.
 
+### T3-REQ-008: Gutachterbericht erfassen und bewerten
+
+- **User Story:** Als Sachbearbeiter:in möchte ich Gutachterberichte zu großen Schäden erfassen und die Bewertung auf Basis der Gutachterfeststellungen durchführen, damit die Leistung auf Grundlage einer unabhängigen Prüfung reguliert wird.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Sachschaden mit Kostenvoranschlag 5.500 €, ein Gutachterbericht zeigt Reparaturkosten von 5.200 €, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 4.950 € (5.200 € − 250 €) und die Quelle ist „Gutachterbericht" dokumentiert.
+  2. Gegeben ein Sachschaden mit Gutachterbericht, der einen Totalschaden mit Zeitwert 18.000 € feststellt, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 17.750 € (18.000 € − 250 €) und ist dokumentiert als „Totalschaden".
+  3. Gegeben ein Sachschaden mit Gutachterbericht zeigt Reparaturkosten von 7.000 € und Wertminderung 500 €, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 7.250 € (7.000 € + 500 € − 250 €) und ist dokumentiert als „mit Wertminderung".
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage3/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-008: 10 Tests gruen, Dokumentationstests pruefen jetzt exakt die Begriffe Gutachterbericht, Totalschaden, mit Wertminderung. Gegenprobe mit abgewandelten Werten (9.100/400, Totalschaden 12.000/100, 2.000+50/10): Betraege und Dokumentation passen. pnpm conformance 3 gruen. Hinweis: Totalschaden-Zeitwert wird im Feld repairCosts erwartet.
+
+> Auslegungsentscheidungen: Wenn ein Gutachterbericht vorliegt, ersetzt er den Kostenvoranschlag. Die Dokumentation der Bewertung nennt die Kategorie (Gutachterbericht, Totalschaden oder mit Wertminderung) als Rückverfolgung zur Quelle. Die Bewertung wird nicht als vorläufig gekennzeichnet, da der Gutachter bereits die unabhängige Prüfung durchgeführt hat.
+
 ## Offene Fragen an die Fachperson
 
 - 
