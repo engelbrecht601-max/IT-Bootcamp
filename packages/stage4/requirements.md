@@ -81,9 +81,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Reguliererin möchte ich bei einer Ablehnung (Betrag 0 €) automatisch ein Schreiben erstellen, damit der Versicherungsnehmer weiß, warum sein Schaden nicht übernommen wird und innerhalb welcher Zeit er Widerspruch einlegen kann.
 - **Akzeptanzkriterien:**
   1. Gegeben: Betrag nach Selbstbehalt ist 0 €, Schadennummer ist SCH-2026-00103, Grund aus der Deckungsprüfung ist "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung." Wenn: Ich den Vorgang reguliere. Dann: Das System erstellt ein Ablehnungsschreiben, das die Schadennummer, den Grund in verständlicher Sprache und den Hinweis enthält, dass der Versicherungsnehmer innerhalb von 1 Monat Widerspruch einlegen kann.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage4/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
