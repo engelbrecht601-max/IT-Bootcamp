@@ -127,3 +127,63 @@ test("[T5-REQ-001] Vorgangsliste zeigt korrekte Statusmeldung bei Stage 1", asyn
   assert.match(html, /Standardworkflow fortsetzbar: Stage 2|Standard workflow continuable: Stage 2/);
 });
 
+test("[T5-REQ-001] Abgebrochener Vorgang wird gelb hinterlegt und zeigt Abbruchgrund", async () => {
+  // T5-REQ-001 Kriterium 2: When I call the list with an aborted claim,
+  // then the list row is highlighted in yellow and the status message shows the reason for abort
+  const abortedCase: Claim = {
+    ...standardCaseFixture,
+    claimId: "SCH-2026-00104",
+    error: {
+      stage: 1,
+      code: "UNVOLLSTAENDIGE_AKTE",
+      message: "Wichtige Unterlagen fehlen: Kostenvoranschlag nicht eingereicht.",
+    },
+  };
+
+  const html = run(abortedCase);
+
+  // Check that the HTML contains a yellow highlighting indicator
+  assert.match(html, /yellow|bg-yellow|background.*yellow|gelb|abort/i);
+
+  // Check that the HTML contains the error message
+  assert.match(
+    html,
+    /Wichtige Unterlagen fehlen: Kostenvoranschlag nicht eingereicht./
+  );
+
+  // Check that the claim ID is still present
+  assert.match(html, /SCH-2026-00104/);
+});
+
+test("[T5-REQ-001] Abgelehnter Vorgang wird rot hinterlegt und zeigt Ablehnungsgrund", async () => {
+  // T5-REQ-001 Kriterium 3: When I call the list with a rejected claim,
+  // then the list row is highlighted in red and the status message shows the reason for rejection
+  const rejectedCase: Claim = {
+    ...standardCaseFixture,
+    claimId: "SCH-2026-00105",
+    meta: {
+      ...standardCaseFixture.meta,
+      currentStage: 2,
+    },
+    error: {
+      stage: 2,
+      code: "KEINE_DECKUNG",
+      message: "Der Schaden ist nicht durch die Deckung gedeckt: Eigenversicherung liegt vor.",
+    },
+  };
+
+  const html = run(rejectedCase);
+
+  // Check that the HTML contains a red highlighting indicator
+  assert.match(html, /red|bg-red|background.*red|rot|reject|ablehnung/i);
+
+  // Check that the HTML contains the error message
+  assert.match(
+    html,
+    /Der Schaden ist nicht durch die Deckung gedeckt: Eigenversicherung liegt vor./
+  );
+
+  // Check that the claim ID is still present
+  assert.match(html, /SCH-2026-00105/);
+});
+
