@@ -45,4 +45,4 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 ## Offene Fragen an die Fachperson
 
-- 
+- An wen werden die Bestätigungen oder Absagen der Regulierungen verschickt?
