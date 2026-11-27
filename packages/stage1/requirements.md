@@ -39,7 +39,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben eine Meldung mit Versicherungsscheinnummer "gh 4711023", Schadentag "1.11.2026", Beschreibung "Dachziegel fällt auf Auto", Name "Jonas Albers" und Schadensart "Sachschaden", wenn die Meldung verarbeitet wird, dann werden alle fünf Daten im `stage1`-Block gespeichert.
   2. Gegeben die rohen Daten "gh 4711023", "1.11.2026" und "Sachschaden", wenn die Meldung verarbeitet wird, dann werden die Daten normalisiert (z. B. "GH-4711023", "2026-11-01", "Sachschaden").
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Fehlt die Schadensart in der Meldung, verletzt die Schadenaufnahme die Vorgaben der Akte (Pflichtfeld damageType fehlt): pnpm conformance 1 ist bei allen 3 Musterakten rot; die Benachrichtigung der Sachbearbeitung steht nur als Hilfsfeld im Ergebnis, nicht im Verlauf der Akte.
