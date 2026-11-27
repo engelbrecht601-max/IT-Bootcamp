@@ -71,6 +71,18 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (3/3), prüfen potentialSelfDamage direkt. Abgewandelt geprüft: Hausverwaltung und Versicherungsnehmer von GH-4712390 true, Max Müller false, andere Schreibweise der Scheinnummer true, unbekannte Nummer GH-9999999 false; Werte kommen aus dem Vertragsbestand. Conformance Stage 1 grün. Lücke: Tests prüfen weder Hinweistext noch andere Verträge.
 
+### T1-REQ-004: Verletzungen bei Personenschäden erfassen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich die Verletzung bei einem Personenschaden in Stichworten aufzeichnen, damit die Schadenbewertung die Art und das Ausmaß der Verletzung kennt.
+- **Akzeptanzkriterien:**
+  1. Gegeben eine Meldung mit Personenschaden "Besucher bricht sich den Arm", wenn die Meldung verarbeitet wird, dann wird die Verletzung "Arm gebrochen" im `stage1`-Block erfasst.
+  2. Gegeben eine Meldung mit Sachschaden "Dachziegel fällt auf Auto", wenn die Meldung verarbeitet wird, dann bleibt das Verletzungsfeld leer (null).
+  3. Gegeben eine Meldung mit "Hausbrand mit 3 Verletzten", wenn die Meldung verarbeitet wird, dann wird "3 Verletzungen" als Stichwort erfasst.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
