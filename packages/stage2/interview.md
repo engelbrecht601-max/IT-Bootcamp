@@ -19,3 +19,7 @@ Was ich dagegen prüfe: Besteht der Vertrag am Schadentag, geht es um einen Scha
 Ob ein gemeldeter Schaden gedeckt wird, entscheide ich erst nach der Prüfung. Zuerst muss der Vertrag am Schadentag bestehen. Dazu kommt, dass der Schaden einem Dritten entstanden ist und nicht am eigenen Gebäude des Versicherungsnehmers. Schäden am eigenen Gebäude gehören in eine andere Versicherung.
 
 Wollt ihr wissen, wie ich einen Dritten von einem Eigenschaden unterscheide, oder was ich zum Vertrag brauche?
+
+**Gruppe:** Wird der Schaden gedeckt?
+
+**Fachperson:** Das kann ich so pauschal nicht sagen, es kommt auf den einzelnen Fall an. Ich prüfe jede Meldung und komme dann zu einem von drei Ergebnissen: gedeckt, nicht gedeckt oder gedeckt unter Vorbehalt. Welchen Fall habt ihr gerade vor Augen? Oder wollt ihr wissen, woran ich ein Nein festmache, oder wann ich ein Ja gebe?
