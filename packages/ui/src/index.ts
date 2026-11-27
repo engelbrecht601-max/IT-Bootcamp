@@ -82,7 +82,7 @@ export function run(claim: Claim): string {
   }
 
   let detailSection = '';
-  if (claim.stage1?.incidentDate || claim.stage1?.reportedAt) {
+  if (claim.stage1?.incidentDate || claim.stage1?.reportedAt || (claim.trace && claim.trace.length > 0)) {
     const incidentDate = claim.stage1?.incidentDate ? formatDateToGermanFormat(claim.stage1.incidentDate) : 'N/A';
     const reportedDate = claim.stage1?.reportedAt ? formatDateToGermanFormat(claim.stage1.reportedAt) : 'N/A';
 
@@ -91,7 +91,8 @@ export function run(claim: Claim): string {
     if (claim.trace && claim.trace.length > 0) {
       const traceEntries = claim.trace.map(entry => {
         const { date, time } = formatDateTimeToGerman(entry.at);
-        return `<li>Stage ${entry.stage}, ${date} ${time}, ${entry.action}: ${entry.note}</li>`;
+        const note = entry.note || '';
+        return `<li>Stage ${entry.stage}, ${date} ${time}, ${entry.action}: ${note}</li>`;
       }).join('');
       traceHtml = `
       <h3>Bearbeitungshistorie</h3>
@@ -101,15 +102,22 @@ export function run(claim: Claim): string {
       `;
     }
 
-    detailSection = `
-      <h2>Details</h2>
-      ${rejectionDisplay}
+    let datesHtml = '';
+    if (claim.stage1?.incidentDate || claim.stage1?.reportedAt) {
+      datesHtml = `
       <dl>
         <dt>Schadendatum</dt>
         <dd>${incidentDate}</dd>
         <dt>Meldedatum</dt>
         <dd>${reportedDate}</dd>
       </dl>
+      `;
+    }
+
+    detailSection = `
+      <h2>Details</h2>
+      ${rejectionDisplay}
+      ${datesHtml}
       ${traceHtml}
     `;
   }

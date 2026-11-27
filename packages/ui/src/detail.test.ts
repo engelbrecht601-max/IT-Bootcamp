@@ -343,3 +343,153 @@ test("[T5-REQ-004] Bearbeitungshistorie funktioniert mit abweichenden Daten", as
   // Check that the modified claim ID is present
   assert.match(html, /SCH-2026-00105/);
 });
+
+test("[T5-REQ-004] Bearbeitungshistorie zeigt sich auch ohne Schadendatum oder Meldedatum", async () => {
+  // T5-REQ-004 Criterion 2: Given a case without incident date or report date, but with processing steps.
+  // When I open the detail view, then I see the processing history anyway.
+  const noDatesCase: Claim = {
+    claimId: "SCH-2026-00106",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-05T10:00:00Z",
+      currentStage: 1,
+      testCase: "Standardfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-05T10:30:00Z",
+        action: "erfasst",
+        note: "Schaden erfasst, aber Daten noch prüfen.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-05T10:00:00Z",
+      channel: "Telefon",
+      answers: {
+        policyNumber: "gh 4711026",
+        incidentDate: "",
+        description: "Schaden am Dach.",
+        claimantName: "Test Person",
+        claimantContact: "test@example.org",
+        claimedAmount: "3.000 €",
+        costEstimate: "3.000,00 €",
+        damagedItem: "Dach",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-05T10:30:00Z",
+      policyNumber: "GH-4711026",
+      incidentDate: undefined,
+      reportedAt: undefined,
+      damageType: "Sachschaden",
+      description: "Schaden am Dach.",
+      claimant: {
+        name: "Test Person",
+        contact: "test@example.org",
+      },
+      claimedAmount: 3000.0,
+      costEstimate: 3000.0,
+      damagedItem: {
+        kind: "Dach",
+        ageYears: 15,
+        label: "Dachfläche",
+      },
+    },
+  };
+
+  const html = run(noDatesCase);
+
+  // Check that the trace date is in the HTML (05.11.2026)
+  assert.match(html, /05\.11\.2026/);
+
+  // Check that the trace time is in the HTML (11:30 Berlin time, UTC+1)
+  assert.match(html, /11:30/);
+
+  // Check that the action is in the HTML
+  assert.match(html, /erfasst/);
+
+  // Check that the trace note is in the HTML
+  assert.match(html, /Schaden erfasst, aber Daten noch prüfen/);
+
+  // Check that the claim ID is present
+  assert.match(html, /SCH-2026-00106/);
+
+  // Check that "Bearbeitungshistorie" header appears even without dates
+  assert.match(html, /Bearbeitungshistorie/);
+});
+
+test("[T5-REQ-004] Bearbeitungshistorie zeigt sich auch ohne Notiz", async () => {
+  // T5-REQ-004 Criterion 3: Given a processing step without note.
+  // When I open the detail view, then I see the entry but no "undefined".
+  const noNoteCase: Claim = {
+    claimId: "SCH-2026-00107",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-06T09:00:00Z",
+      currentStage: 1,
+      testCase: "Standardfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-06T09:15:00Z",
+        action: "erfasst",
+        note: undefined,
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-06T09:00:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "gh 4711027",
+        incidentDate: "5.11.2026",
+        description: "Rohrbuch in Küche.",
+        claimantName: "Anna Schmidt",
+        claimantContact: "anna.schmidt@example.org",
+        claimedAmount: "1.500 €",
+        costEstimate: "1.500,00 €",
+        damagedItem: "Küche",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-06T09:15:00Z",
+      policyNumber: "GH-4711027",
+      incidentDate: "2026-11-05",
+      reportedAt: "2026-11-06T09:00:00Z",
+      damageType: "Wasserschaden",
+      description: "Rohrbuch in Küche.",
+      claimant: {
+        name: "Anna Schmidt",
+        contact: "anna.schmidt@example.org",
+      },
+      claimedAmount: 1500.0,
+      costEstimate: 1500.0,
+      damagedItem: {
+        kind: "Küche",
+        ageYears: 8,
+        label: "Küchenraum",
+      },
+    },
+  };
+
+  const html = run(noNoteCase);
+
+  // Check that the trace date is in the HTML (06.11.2026)
+  assert.match(html, /06\.11\.2026/);
+
+  // Check that the trace time is in the HTML (10:15 Berlin time, UTC+1)
+  assert.match(html, /10:15/);
+
+  // Check that the action is in the HTML
+  assert.match(html, /erfasst/);
+
+  // Check that the claim ID is present
+  assert.match(html, /SCH-2026-00107/);
+
+  // Check that "undefined" does NOT appear in the HTML
+  assert.doesNotMatch(html, /undefined/i);
+
+  // Check that the trace entry exists (can be identified by the stage and date)
+  assert.match(html, /Stage 1/i);
+});

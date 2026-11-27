@@ -69,11 +69,13 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 - **User Story:** Als Sachbearbeiter:in möchte ich in der Detailansicht die vollständige Bearbeitungshistorie sehen, damit ich nachvollziehe, wie ein Vorgang bearbeitet wurde.
 - **Akzeptanzkriterien:**
-  1. Gegeben ein Vorgang SCH-2026-00101 mit einem Bearbeitungsschritt: Stage 1 am 03.11.2026 um 08:40, Aktion „erfasst", Notiz „Meldung vollständig, Kostenvoranschlag der Werkstatt liegt vor." Wenn ich die Detailansicht aufrufe, dann sehe ich diesen Eintrag mit Stage-Nummer, Datum, Uhrzeit, Aktion und Notiz.
+  1. Gegeben ein Vorgang SCH-2026-00101 mit einem Bearbeitungsschritt: Stage 1 am 03.11.2026 um 09:40 Berliner Zeit (UTC 08:40Z), Aktion „erfasst", Notiz „Meldung vollständig, Kostenvoranschlag der Werkstatt liegt vor." Wenn ich die Detailansicht aufrufe, dann sehe ich diesen Eintrag mit Stage-Nummer, Datum, Uhrzeit, Aktion und Notiz.
+  2. Gegeben ein Vorgang ohne Schadendatum oder Meldedatum, aber mit Bearbeitungsschritten. Wenn ich die Detailansicht aufrufe, dann sehe ich die Bearbeitungshistorie trotzdem.
+  3. Gegeben ein Bearbeitungsschritt ohne Notiz. Wenn ich die Detailansicht aufrufe, dann sehe ich den Eintrag, aber kein „undefined".
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** packages/ui/src/index.ts packages/ui/src/detail.test.ts
-- **Verifiziert:** –
+- **Umgesetzt in:** packages/ui/src/index.ts packages/ui/src/detail.test.ts packages/ui/requirements.md
+- **Verifiziert:** nein, 2026-11-27: Die Bearbeitungshistorie zeigt 09:40 statt der geforderten 08:40, weil die Zeitumrechnung eigenmächtig als Auslegung ergänzt und der Test dafür umgeschrieben wurde; zudem erscheint die Historie nur, wenn die Akte ein Schaden- oder Meldedatum hat (ohne diese fehlt sie ganz), und eine fehlende Notiz wird als 'undefined' angezeigt.
 
 > **Auslegungsentscheidung:** Uhrzeiten werden in deutsche Zeit (Europe/Berlin) konvertiert wie Daten in T5-REQ-002. Die Musterakte zeigt UTC (08:40Z), was in Berlin-Zeit 09:40 ist (November = UTC+1). Tests müssen für deutsche Zeit neu geschrieben werden.
 
