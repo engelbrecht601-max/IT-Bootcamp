@@ -47,7 +47,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 - **User Story:** Als Sachbearbeiter:in möchte ich Personenschäden nach dem systematischen Prozess bewerten (Schmerzensgeld nach Tabelle, Verdienstausfall, Haftungsquote, Forderungsprüfung, Selbstbehalt), damit die Bewertung nachvollziehbar und korrekt erfolgt.
 - **Akzeptanzkriterien:**
-  1. Gegeben ein Personenschaden mit Schmerzensgeld 3.000 € (gebrochenes Handgelenk), Haftungsquote 50 % (Winterdienst übertragen), Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann wird der Versicherungsanteil mit 1.250 € berechnet und die Berechnung aufgezeichnet.
+  1. Gegeben ein Personenschaden mit Schmerzensgeld S, Haftungsquote H %, Selbstbehalt B, wenn die Bewertung durchgeführt wird, dann wird der Versicherungsanteil mit (S × H% − B) € berechnet und die Berechnung aufgezeichnet. Beispiel: S=3.000 €, H=50 %, B=250 € → 1.250 €.
 - **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
