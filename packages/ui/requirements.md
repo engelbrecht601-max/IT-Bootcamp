@@ -91,7 +91,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Bearbeiternamen stehen fest im Programm, passend zur Stufe (Stufe 2 immer Dr. Thomas Weber, Stufe 4 immer Klaus Brenner, dazu zwei weitere erfundene Namen); in den Musterakten steht kein Bearbeiter, und eine Akte mit anderem Bearbeiter zeigt trotzdem denselben Namen (packages/ui/src/index.ts, handlers-Liste). Zudem weicht die Statuszeile vom Wortlaut ab: sie lautet 'Stage 2: In Bearbeitung: Deckungsprüfung – Bearbeiter: ...' statt 'Stage 2: Deckungsprüfung – Bearbeiter: ...'; die Tests prüfen nur Teilstücke und würden das nicht bemerken.
+- **Verifiziert:** nein, 2026-11-27: Die Bearbeiternamen stehen fest im Programm je Stufe (Stufe 1 bis 4: Sabine Krüger, Dr. Thomas Weber, Ayşe Demir, Klaus Brenner), nicht in der Akte; eine Akte mit anderem Bearbeiter zeigt weiterhin Dr. Thomas Weber (packages/ui/src/index.ts, Liste handlers). Der Wortlaut der Statuszeile stimmt inzwischen; die Tests würden den Fehler nicht bemerken.
 
 ## Offene Fragen an die Fachperson
 
