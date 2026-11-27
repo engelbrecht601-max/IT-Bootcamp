@@ -80,11 +80,12 @@ export function run(claim: Claim): string {
   let statusMessage = `Standardworkflow fortsetzbar: Stage ${claim.meta.currentStage + 1}`;
   let rowStyle = '';
   let isCompleted = claim.meta.currentStage === 4 && claim.stage4?.settlementDecision;
+  let isRejected = false;
 
   // Check if claim is rejected (coverage not approved)
   if (claim.error?.code === 'KEINE_DECKUNG' || claim.stage2?.coverageDecision === 'nicht gedeckt') {
     statusMessage = claim.error?.message || `abgelehnt: ${claim.stage2?.reasoning || 'Keine Deckung'}`;
-    rowStyle = 'background-color: red; color: white;';
+    isRejected = true;
     isCompleted = false;
   }
   // Check if claim has an error (aborted)
@@ -224,9 +225,8 @@ export function run(claim: Claim): string {
             <td>${escapeHtml(claim.stage1?.claimant?.name || 'N/A')}</td>
             <td>${escapeHtml(claim.stage1?.damageType || 'N/A')}</td>
             <td>${isCompleted ? 'Abgeschlossen' : claim.meta.currentStage}</td>
-            <td>Stage ${claim.meta.currentStage}: ${escapeHtml(stageLabel)}</td>
             <td>${escapeHtml(statusMessage)}</td>
-            <td><button onclick="document.getElementById('detail-section').classList.toggle('visible')">Details</button></td>
+            <td style="text-align: center; color: red; font-weight: bold;">${isRejected ? '●' : ''}</td>
           </tr>
         </table>
 
