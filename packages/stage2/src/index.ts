@@ -59,11 +59,11 @@ function isWinterServiceCase(description: string): boolean {
   // T2-REQ-002: Check if this is a winter service obligation case
   const desc_lower = description.toLowerCase();
 
-  // Winter damage indicators – match word prefixes to handle variations
+  // Winter damage indicators – strict word boundaries to avoid false matches like "Preis" matching "eis"
   const hasWinterDamage = /\b(schnee|eis|glätt|glatt|frost|vereist|winterdienst)/.test(desc_lower);
 
-  // Context – property or damage event – match word prefixes
-  const hasContext = /\b(gehweg|eingang|trepp|auffahrt|parkplatz|dach|rinne|gutter|haus|hof|balkon|weg|sturz|stürz|rutsch|fall|gefallen|verletz|schaden)/.test(desc_lower);
+  // Context – lenient to handle word forms like "gestürzt", "verletzter"
+  const hasContext = /(gehweg|eingang|trepp|auffahrt|parkplatz|dach|rinne|gutter|haus|hof|balkon|weg|sturz|stürz|rutsch|fall|gefallen|verletz|schaden)/.test(desc_lower);
 
   // Must have winter damage AND context (property or damage event)
   return hasWinterDamage && hasContext;

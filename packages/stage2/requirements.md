@@ -53,7 +53,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts packages/stage2/src/coverage.test.ts
-- **Verifiziert:** nein, 2026-11-27: Der Winterdienst-Hinweis fehlt bei Spätmeldungen, die klar winterbezogen sind, etwa bei Glatteis mit Sturz oder wenn der Winterdienst selbst genannt wird, weil die Erkennung nur an wenigen starren Wortkombinationen hängt (packages/stage2/src/index.ts, isWinterServiceCase).
+- **Verifiziert:** nein, 2026-11-27: Bei einer Spätmeldung mit Glatteis (Passant bei Glatteis gestürzt) fehlt der Winterdienst-Hinweis, weil die Erkennung nur an starren Wortanfängen hängt (isWinterServiceCase in packages/stage2/src/index.ts); gestürzt wird nicht erkannt.
 
 ## Offene Fragen an die Fachperson
 
