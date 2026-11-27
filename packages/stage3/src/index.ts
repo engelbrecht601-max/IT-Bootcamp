@@ -2,6 +2,21 @@ import type { Claim } from "./claim.js";
 
 export type { Claim } from "./claim.js";
 
+// T3-REQ-002: Tabelle für Personenschäden nach Verletzungsart (in EUR)
+const injuryAmounts: Record<string, number> = {
+  "Handgelenk gebrochen": 3000,
+  "gebrochener Arm": 3000,
+  "gebrochenes Handgelenk": 3000,
+  "Prellung": 500,
+  "Prellungen": 500,
+  "Schädigung durch Sturz": 3000,
+};
+
+function getInjuryAmount(injury: string | undefined): number | null {
+  if (!injury) return null;
+  return injuryAmounts[injury] ?? null;
+}
+
 /**
  * Stage 3: Schadenbewertung.
  * Ermittelt die Höhe des ersatzfähigen Schadens.
@@ -10,57 +25,95 @@ export type { Claim } from "./claim.js";
  * Übergabe an: Regulierung (Task 4).
  */
 export function run(claim: Claim): Claim {
-  // T3-REQ-001: Sachschaden bewerten – Kostenvoranschlag minus Selbstbehalt
   const costEstimate = claim.stage1?.costEstimate as number | undefined;
+  const injury = claim.stage1?.injury as string | undefined;
   const deductible = claim.stage2?.deductible as number | undefined;
+  const coverageDecision = claim.stage2?.coverageDecision as string | undefined;
 
-  if (!costEstimate) {
+  // T3-REQ-001: Sachschaden bewerten – Kostenvoranschlag minus Selbstbehalt
+  if (costEstimate) {
+    const assessedAmount = costEstimate - (deductible ?? 0);
+    const fmt = (n: number) =>
+      new Intl.NumberFormat("de-DE").format(n);
+    const calculation = `${fmt(costEstimate)} − ${fmt(deductible ?? 0)} = ${fmt(assessedAmount)}`;
+
     return {
       ...claim,
-      error: {
-        stage: 3,
-        code: "UNSUPPORTED_DAMAGE_TYPE",
-        message:
-          "Personenschaden oder Schaden ohne Kostenvoranschlag; nicht behandelt durch T3-REQ-001.",
+      stage3: {
+        ...claim.stage3,
+        assessedAmount,
+        calculation,
+        completedAt: new Date().toISOString(),
+        provisional: false,
       },
       trace: [
         ...claim.trace,
         {
           stage: 3,
           at: new Date().toISOString(),
-          action: "abgebrochen",
-          note: "Personenschaden; nicht im Scope dieser Anforderung.",
+          action: "bewertet",
+          note: `Sachschaden bewertet auf ${assessedAmount} € (Kostenvoranschlag ${costEstimate} € − Selbstbehalt ${deductible ?? 0} €).`,
         },
       ],
+      meta: {
+        ...claim.meta,
+        currentStage: 4,
+      },
     };
   }
 
-  const assessedAmount = costEstimate - (deductible ?? 0);
-  const fmt = (n: number) =>
-    new Intl.NumberFormat("de-DE").format(n);
-  const calculation = `${fmt(costEstimate)} − ${fmt(deductible ?? 0)} = ${fmt(assessedAmount)}`;
+  // T3-REQ-002: Personenschaden unter Vorbehalt – vorläufig bewerten
+  if (injury && coverageDecision === "unter Vorbehalt") {
+    const baseAmount = getInjuryAmount(injury);
+
+    if (baseAmount !== null) {
+      const assessedAmount = baseAmount - (deductible ?? 0);
+      const fmt = (n: number) =>
+        new Intl.NumberFormat("de-DE").format(n);
+      const calculation = `${fmt(baseAmount)} − ${fmt(deductible ?? 0)} = ${fmt(assessedAmount)}`;
+
+      return {
+        ...claim,
+        stage3: {
+          ...claim.stage3,
+          assessedAmount,
+          calculation,
+          completedAt: new Date().toISOString(),
+          provisional: true,
+        },
+        trace: [
+          ...claim.trace,
+          {
+            stage: 3,
+            at: new Date().toISOString(),
+            action: "bewertet",
+            note: `Personenschaden vorläufig bewertet auf ${assessedAmount} € (Tabellenbetrag ${baseAmount} € − Selbstbehalt ${deductible ?? 0} €). Bewertung unter Vorbehalt.`,
+          },
+        ],
+        meta: {
+          ...claim.meta,
+          currentStage: 4,
+        },
+      };
+    }
+  }
 
   return {
     ...claim,
-    stage3: {
-      ...claim.stage3,
-      assessedAmount,
-      calculation,
-      completedAt: new Date().toISOString(),
-      provisional: false,
+    error: {
+      stage: 3,
+      code: "UNSUPPORTED_DAMAGE_TYPE",
+      message:
+        "Personenschaden oder Schaden ohne Kostenvoranschlag; nicht behandelt.",
     },
     trace: [
       ...claim.trace,
       {
         stage: 3,
         at: new Date().toISOString(),
-        action: "bewertet",
-        note: `Sachschaden bewertet auf ${assessedAmount} € (Kostenvoranschlag ${costEstimate} € − Selbstbehalt ${deductible ?? 0} €).`,
+        action: "abgebrochen",
+        note: "Schaden nicht im Scope dieser Anforderungen.",
       },
     ],
-    meta: {
-      ...claim.meta,
-      currentStage: 4,
-    },
   };
 }
