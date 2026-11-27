@@ -105,6 +105,8 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** –
 - **Verifiziert:** –
 
+> Die Markierung „vorläufig" bedeutet, dass ein unabhängiger Gutachter den Schaden noch prüfen muss, bevor die Leistung ausbezahlt wird.
+
 ## Offene Fragen an die Fachperson
 
 - 
