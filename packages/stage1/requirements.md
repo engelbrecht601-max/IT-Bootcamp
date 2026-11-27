@@ -42,7 +42,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Fehlt die Schadensart in der Meldung, verletzt die Schadenaufnahme die Vorgaben der Akte (Pflichtfeld damageType fehlt): pnpm conformance 1 ist bei allen 3 Musterakten rot; die Benachrichtigung der Sachbearbeitung steht nur als Hilfsfeld im Ergebnis, nicht im Verlauf der Akte.
+- **Verifiziert:** nein, 2026-11-27: Die Schadenaufnahme erfasst die Daten korrekt, aber alle 3 Musterakten enthalten keine Schadensart, und die Stage lässt das Pflichtfeld damageType dann weg: pnpm conformance 1 ist rot (damageType fehlt). Das Pflichtfeld wurde nicht zu optional gemacht (pnpm contracts:add) und die Stage setzt auch keinen Ersatzwert.
 
 > Die Schadensart ist optional: Der Meldende gibt sie an, wenn er es weiß; ansonsten wird sie später klassifiziert. Das Feld `requiresClassification` markiert Fälle, die noch eingeteilt werden müssen.
 
