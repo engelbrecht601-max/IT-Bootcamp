@@ -13,9 +13,16 @@ export interface TraceEntry {
 /** Die Meldung, wie sie eingegangen ist. Gehört keiner Stage, niemand ändert sie (siehe contracts/claim.schema.json). */
 export interface Report {
   receivedAt: string;
-  channel: "Formular" | "Telefon" | "Brief" | "E-Mail";
+  channel?: "Formular" | "Telefon" | "Brief" | "E-Mail";
   /** Angaben in den Worten der meldenden Person, ungeprüft: z. B. policyNumber "gh 4711023". */
-  answers: Record<string, string>;
+  answers?: Record<string, string>;
+}
+
+export interface Stage2 {
+  coverageDecision?: string;
+  deductible?: number;
+  hints?: string[];
+  completedAt?: string;
 }
 
 export interface Claim {
@@ -30,7 +37,7 @@ export interface Claim {
   error?: { stage: StageNumber; code: string; message: string };
   report?: Report;
   stage1?: Record<string, unknown>;
-  stage2?: Record<string, unknown>;
+  stage2?: Stage2;
   stage3?: Record<string, unknown>;
   stage4?: Record<string, unknown>;
 }
