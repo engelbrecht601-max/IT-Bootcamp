@@ -68,6 +68,8 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** –
 - **Verifiziert:** –
 
+> Die Begründung im Ablehnungsschreiben muss für den Kunden verständlich formuliert sein, nicht in Juristendeutsch.
+
 ## Offene Fragen an die Fachperson
 
 - 
