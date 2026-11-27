@@ -78,10 +78,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   3. Gegeben eine Meldung ohne Schadentag-Angabe, wenn ich sie verarbeite, dann wird die Meldung nicht angelegt und erhält den Fehlercode UNVOLLSTAENDIGE_MELDUNG.
   4. Gegeben eine Meldung mit einem Tag, der nicht existiert (z. B. "31.11.2026"), wenn ich sie verarbeite, dann wird die Meldung nicht angelegt und erhält den Fehlercode UNVOLLSTAENDIGE_MELDUNG.
   5. Gegeben eine Meldung mit einem Schadentag in zweistelligem Jahresformat (z. B. "01.11.26"), wenn ich sie verarbeite, dann wird die Meldung akzeptiert und das Jahr als 2026 interpretiert.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Ein Schadentag mit vierstelligem Jahr 0026 (z. B. 01.11.0026) wird angenommen und stillschweigend als 2026 angelegt, statt als mehrdeutig mit UNVOLLSTAENDIGE_MELDUNG abgelehnt zu werden; die Prüfung auf Zusatztext (1.11.2026x) ist inzwischen behoben.
+- **Verifiziert:** 2026-11-27, pnpm test:req T1-REQ-004 grün (7 Tests, prüfen Fehlercode, kein Vorgang angelegt, Jahr 2026 bzw. 2025). Abgewandelt geprüft: 1.11, 11.2026, leer, 31.11.2026, 29.02.2026, 01.11.0026, 1.11.2026x, 01.11.226, 01.13.26 werden mit UNVOLLSTAENDIGE_MELDUNG abgelehnt; 01.11.26 wird 2026-11-01, 29.02.24 wird 2024-02-29. Der frühere Blocker (0026) ist behoben. pnpm conformance 1 grün. Lücke: Leerzeichen am Rand werden abgelehnt statt bereinigt.
 
 ## Offene Fragen an die Fachperson
 
