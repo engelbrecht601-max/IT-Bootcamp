@@ -70,7 +70,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 - **User Story:** Als Sachbearbeiter:in möchte ich die Oberfläche mit einem Pfefferminzgrünen Hintergrund sehen.
 - **Akzeptanzkriterien:**
-  1. Gegeben der Standardfall (SCH-2026-00101), wenn ich die Oberfläche im Browser öffne, dann ist der Hintergrund Pfefferminzgrün.
+  1. Gegeben der Standardfall (SCH-2026-00101), wenn ich die Oberfläche im Browser öffne, dann ist der Hintergrund ein helles Pfefferminzgrün mit RGB-Werten Rot: 100–200, Grün: >200, Blau: 100–200. Beispiel: RGB(152, 223, 148).
 - **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
