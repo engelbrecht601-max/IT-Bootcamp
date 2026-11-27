@@ -10,6 +10,24 @@ export interface TraceEntry {
   note?: string;
 }
 
+export interface Stage1Claimant {
+  name: string;
+  contact?: string;
+}
+
+export interface Stage1Block {
+  claimant?: Stage1Claimant;
+  [key: string]: unknown;
+}
+
+export interface Stage4Block {
+  payee?: string;
+  settlementDecision?: string;
+  payoutAmount?: number;
+  completedAt?: string;
+  [key: string]: unknown;
+}
+
 /** Die Meldung, wie sie eingegangen ist. Gehört keiner Stage, niemand ändert sie (siehe contracts/claim.schema.json). */
 export interface Report {
   receivedAt: string;
@@ -29,8 +47,8 @@ export interface Claim {
   trace: TraceEntry[];
   error?: { stage: StageNumber; code: string; message: string };
   report?: Report;
-  stage1?: Record<string, unknown>;
+  stage1?: Stage1Block;
   stage2?: Record<string, unknown>;
   stage3?: Record<string, unknown>;
-  stage4?: Record<string, unknown>;
+  stage4?: Stage4Block;
 }
