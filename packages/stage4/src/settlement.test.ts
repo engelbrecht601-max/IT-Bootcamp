@@ -41,6 +41,13 @@ test("[T4-REQ-001] Gegeben gedeckter Fall mit abgeschlossener Bewertung, dann wi
     "Jonas Albers",
     "claimant name should be Jonas Albers"
   );
+
+  // Verify recipient is documented in stage4 result
+  assert.equal(
+    result.stage4.recipient,
+    "Jonas Albers",
+    "recipient in stage4 result should be Jonas Albers"
+  );
 });
 
 // Test with modified amount to verify implementation doesn't hardcode values
@@ -65,5 +72,12 @@ test("[T4-REQ-001] Gegeben anderer bewerteter Betrag, dann wird dieser Betrag fr
     result.stage4.settlementDecision,
     "Zahlung",
     "settlementDecision should still be 'Zahlung'"
+  );
+
+  // Verify recipient is documented in stage4 result
+  assert.equal(
+    result.stage4.recipient,
+    "Jonas Albers",
+    "recipient should be documented from stage1"
   );
 });
