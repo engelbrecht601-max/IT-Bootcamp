@@ -267,42 +267,48 @@ test("[T2-REQ-001] Meldung nach 180 Tagen, dann nicht gedeckt", () => {
     claimId: "SCH-2026-00205",
     meta: {
       contractVersion: "1.1.0",
-      createdAt: "2026-11-04T14:05:00Z",
+      createdAt: "2026-11-05T10:30:00Z",
       currentStage: 2,
-      testCase: "Grenzfall",
+      testCase: "Ablehnungskandidat",
     },
     trace: [
       {
         stage: 1,
-        at: "2026-11-04T14:30:00Z",
+        at: "2026-11-05T11:00:00Z",
         action: "erfasst",
         note: "Spätmeldung über 6 Monate.",
       },
     ],
     report: {
-      receivedAt: "2026-11-04T14:05:00Z",
+      receivedAt: "2026-11-05T10:30:00Z",
       channel: "Brief",
       answers: {
-        policyNumber: "GH-4711587",
-        incidentDate: "19.12.2025",
-        description: "Gehweg ist nicht geräumt, Zusteller gestürzt.",
-        claimantName: "Kanzlei Vogt",
-        claimantContact: "kanzlei.vogt@example.org",
-        injury: "Handgelenk gebrochen",
+        policyNumber: "GH-4711023",
+        incidentDate: "07.05.2026",
+        description: "Auto des Nachbarn beschädigt durch Dachziegel.",
+        claimantName: "Max Müller",
+        claimantContact: "max.mueller@example.org",
+        claimedAmount: "3500 €",
+        damagedItem: "Auto, Baujahr 2020",
       },
     },
     stage1: {
-      completedAt: "2026-11-04T14:30:00Z",
-      policyNumber: "GH-4711587",
-      incidentDate: "2025-12-19",
-      reportedAt: "2026-11-04T14:05:00Z",
-      damageType: "Personenschaden",
-      description: "Gehweg ist nicht geräumt, Zusteller gestürzt.",
+      completedAt: "2026-11-05T11:00:00Z",
+      policyNumber: "GH-4711023",
+      incidentDate: "2026-05-07",
+      reportedAt: "2026-11-05T08:12:00Z",
+      damageType: "Sachschaden",
+      description: "Auto des Nachbarn beschädigt durch Dachziegel.",
       claimant: {
-        name: "Kanzlei Vogt",
-        contact: "kanzlei.vogt@example.org",
+        name: "Max Müller",
+        contact: "max.mueller@example.org",
       },
-      injury: "Handgelenk gebrochen",
+      claimedAmount: 3500.0,
+      damagedItem: {
+        kind: "Fahrzeug",
+        ageYears: 6,
+        label: "Auto",
+      },
     },
   };
 
@@ -311,7 +317,7 @@ test("[T2-REQ-001] Meldung nach 180 Tagen, dann nicht gedeckt", () => {
   assert.strictEqual(
     result.stage2?.coverageDecision,
     "nicht gedeckt",
-    "coverageDecision muss 'nicht gedeckt' sein für Meldung nach 180 Tagen (von 2025-12-19 bis 2026-11-04 sind 320+ Tage)"
+    "coverageDecision muss 'nicht gedeckt' sein für Meldung nach 180 Tagen (von 2026-05-07 bis 2026-11-05 sind über 180 Tage)"
   );
 });
 
