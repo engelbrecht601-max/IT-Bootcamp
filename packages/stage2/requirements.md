@@ -60,7 +60,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich überprüfen, ob der Schaden am eigenen Gebäude des Versicherungsnehmers entstanden ist, damit ich die korrekte Entscheidung treffe.
 - **Akzeptanzkriterien:**
   1. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-28 (Rohrbruch in der Einliegerwohnung: Wasserschaden an Parkett und Küche, vom Versicherungsnehmer selbst genutzt), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt".
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –

@@ -14,6 +14,8 @@ const standardfallRaw = readFileSync(join(fixtureDir, "standardfall.json"), "utf
 const standardfall = JSON.parse(standardfallRaw) as Claim;
 const grenZfallRaw = readFileSync(join(fixtureDir, "grenzfall.json"), "utf8");
 const grenzfall = JSON.parse(grenZfallRaw) as Claim;
+const ablehnungskandidatRaw = readFileSync(join(fixtureDir, "ablehnungskandidat.json"), "utf8");
+const ablehnungskandidat = JSON.parse(ablehnungskandidatRaw) as Claim;
 
 test("[T2-REQ-001] Gegeben Vertrag GH-4711023 mit Schadentag 2026-11-01, dann gedeckt mit Selbstbehalt 250 EUR", () => {
   const claim = standardfall;
@@ -193,5 +195,74 @@ test("[T2-REQ-002] Gegeben Meldung innerhalb von 6 Monaten, dann gedeckt ohne Vo
   );
 
   // Current stage should be advanced
+  assert.strictEqual(result.meta.currentStage, 3, "Current stage should advance to 3");
+});
+
+test("[T2-REQ-003] Gegeben Eigentumsschaden in eigener Einliegerwohnung (GH-4712390, Rohrbruch), dann nicht gedeckt", () => {
+  // Use ablehnungskandidat fixture which contains property damage to owner's own apartment
+  const claim = ablehnungskandidat;
+  const result = run(claim);
+
+  // Check that coverage decision is "nicht gedeckt" for property damage
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "nicht gedeckt",
+    "Coverage decision should be 'nicht gedeckt' for damage to insured's own property"
+  );
+
+  // Should not have deductible for denied coverage
+  assert.strictEqual(
+    result.stage2?.deductible,
+    undefined,
+    "Deductible should not be provided for property damage claim"
+  );
+
+  // Should have trace entry for stage 2
+  assert(result.trace.some((t) => t.stage === 2 && t.action === "geprüft"), "Should have trace entry for stage 2 with action 'geprüft'");
+
+  // Current stage should be advanced to stage 3
+  assert.strictEqual(result.meta.currentStage, 3, "Current stage should advance to 3 after coverage check");
+});
+
+test("[T2-REQ-003] Gegeben Eigentumsschaden mit modifizierter Akte (anderes Datum, eigentumsgemarkter Schaden), dann nicht gedeckt", () => {
+  // Create a modified claim with damage to owner's property but different details
+  // Using same contract GH-4712390 but with different incident date and description
+  const modifiedClaim: Claim = {
+    ...ablehnungskandidat,
+    claimId: "SCH-2026-00107",
+    report: {
+      ...ablehnungskandidat.report,
+      receivedAt: "2026-11-20T11:00:00Z",
+      answers: {
+        ...ablehnungskandidat.report?.answers,
+        incidentDate: "15.10.2026",
+        description: "Leitungsschaden im Erdgeschoss. Wasser hat die Einbauküche des Eigentümers beschädigt.",
+      },
+    },
+    stage1: {
+      ...ablehnungskandidat.stage1,
+      reportedAt: "2026-11-20T11:00:00Z",
+      incidentDate: "2026-10-15",
+      description: "Leitungsschaden im Erdgeschoss. Wasser hat die Einbauküche des Eigentümers beschädigt.",
+    },
+  };
+
+  const result = run(modifiedClaim);
+
+  // For property damage to owner's own property, should not be covered
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "nicht gedeckt",
+    "Coverage decision should be 'nicht gedeckt' for property damage with 'Eigentümer' in description"
+  );
+
+  // Should not have deductible
+  assert.strictEqual(
+    result.stage2?.deductible,
+    undefined,
+    "Deductible should not be provided for property damage"
+  );
+
+  // Current stage should be advanced to stage 3
   assert.strictEqual(result.meta.currentStage, 3, "Current stage should advance to 3");
 });
