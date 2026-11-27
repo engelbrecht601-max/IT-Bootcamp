@@ -91,7 +91,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Bearbeiternamen stehen fest im Programm je Stufe (Stufe 1 bis 4: Sabine Krüger, Dr. Thomas Weber, Ayşe Demir, Klaus Brenner), nicht in der Akte; eine Akte mit anderem Bearbeiter zeigt weiterhin Dr. Thomas Weber (packages/ui/src/index.ts, Liste handlers). Der Wortlaut der Statuszeile stimmt inzwischen; die Tests würden den Fehler nicht bemerken.
+- **Verifiziert:** nein, 2026-11-27: Die Bearbeiternamen sind fest im Programm je Stufe hinterlegt (packages/ui/src/index.ts, Liste handlers) und kommen nicht aus der Akte; eine Akte mit anderem Bearbeiter zeigt weiterhin Dr. Thomas Weber. Die Tests prüfen nur die Musterakten bzw. ändern nur die Schadennummer und würden das nicht bemerken.
 
 ## Offene Fragen an die Fachperson
 
