@@ -57,7 +57,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts packages/stage3/src/claim.ts
-- **Verifiziert:** nein, 2026-11-27: Die 50 % Haftungsquote sind als Standardwert fest im Programm eingetragen: Ohne Quote in der Akte wird immer mit 50 % gerechnet, auch wenn kein Winterdienst-Hinweis vorliegt oder die Akte 'gedeckt' ist (Abwandlung: 1000 € ohne Hinweis, SB 100 € ergibt weiterhin 400 €, packages/stage3/src/index.ts, 'liabilityQuota ?? 0.5'). Die Tests setzen nie eine Quote und prüfen nur den 50-%-Fall, sodass der feste Wert unentdeckt bleibt. Außerdem schlägt pnpm conformance 3 bei 2-3/grenzfall fehl (kein stage3-Block, kein Trace-Eintrag).
+- **Verifiziert:** nein, 2026-11-27: Die 50 % Haftungsquote stehen weiterhin fest im Programm: Ohne Quote in der Akte und ohne Winterdienst-Hinweis wird trotzdem mit 50 % gerechnet (1000 € Schmerzensgeld, SB 100 € ergibt immer 400 €; Code: liabilityQuota ?? 0.5 in packages/stage3/src/index.ts). Die Tests setzen nie eine Quote oder prüfen das Fehlen des Hinweises. Zusätzlich fällt pnpm conformance 3 beim Grenzfall 2-3 durch (kein stage3-Block, kein Trace-Eintrag, currentStage bleibt 3).
 
 ## Offene Fragen an die Fachperson
 
