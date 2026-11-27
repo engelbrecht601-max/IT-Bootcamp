@@ -69,10 +69,12 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich einen Fall mit vorläufiger Bewertung nicht freigeben, sondern an die Schadenbewertung zurückgeben, damit die Daten vollständig erfasst werden, bevor wir zahlen.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Fall (SCH-2026-00102) mit Deckung "unter Vorbehalt", bewerteter Betrag 1.250€, aber Bewertung noch vorläufig; Wenn die Regulierung den Fall prüft; Dann wird der Fall nicht freigegeben, sondern an die Schadenbewertung zurückgegeben.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage4/src/index.ts
 - **Verifiziert:** –
+
+> Bei vorläufiger Bewertung wird kein `stage4` Block erstellt, sondern nur ein `error` Block mit Code `RUECKGABA_BEWERTUNG` und ein Trace-Eintrag mit Action `abgebrochen`. `meta.currentStage` wird nicht aktualisiert.
 
 ## Offene Fragen an die Fachperson
 
