@@ -42,7 +42,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Musterakten in fixtures/1-2/ haben damageType nicht in report.answers. Anforderung verlangt das Feld, aber Hook blockiert Änderungen außerhalb von packages/stage1/.
 
 ## Offene Fragen an die Fachperson
 
