@@ -10,39 +10,96 @@ export type { Claim } from "./claim.js";
  * Übergabe an: Regulierung (Task 4).
  */
 export function run(claim: Claim): Claim {
-  // T3-REQ-001: Selbstbehalt von Kostenvoranschlag abziehen
   const { stage1, stage2 } = claim;
-
-  if (!stage1?.costEstimate || stage2?.coverageDecision !== "gedeckt") {
-    return claim;
-  }
-
-  const costEstimate = stage1.costEstimate;
-  const deductible = stage2.deductible || 0;
-  const assessedAmount = Math.max(0, costEstimate - deductible);
-
   const now = new Date().toISOString();
 
-  return {
-    ...claim,
-    stage3: {
-      completedAt: now,
-      assessedAmount,
-      calculation: `${costEstimate.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € KVA − ${deductible.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € SB = ${assessedAmount.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`,
-      provisional: false,
-    },
-    trace: [
-      ...claim.trace,
-      {
-        stage: 3,
-        at: now,
-        action: "bewertet",
-        note: "Selbstbehalt abgezogen.",
+  // T3-REQ-001: Selbstbehalt von Kostenvoranschlag abziehen
+  if (stage1?.costEstimate && stage2?.coverageDecision === "gedeckt") {
+    const costEstimate = stage1.costEstimate;
+    const deductible = stage2.deductible || 0;
+    const assessedAmount = Math.max(0, costEstimate - deductible);
+
+    return {
+      ...claim,
+      stage3: {
+        completedAt: now,
+        assessedAmount,
+        calculation: `${costEstimate.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € KVA − ${deductible.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € SB = ${assessedAmount.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`,
+        provisional: false,
       },
-    ],
-    meta: {
-      ...claim.meta,
-      currentStage: 4,
-    },
-  };
+      trace: [
+        ...claim.trace,
+        {
+          stage: 3,
+          at: now,
+          action: "bewertet",
+          note: "Selbstbehalt abgezogen.",
+        },
+      ],
+      meta: {
+        ...claim.meta,
+        currentStage: 4,
+      },
+    };
+  }
+
+  // T3-REQ-002: Schmerzensgeld mit Quote und Selbstbehalt abrechnen
+  if (stage1?.painAndSuffering && stage2?.coverageDecision) {
+    const painAndSuffering = stage1.painAndSuffering;
+    const liabilityQuota = 0.5; // 50% liability for pain and suffering cases
+    const deductible = stage2.deductible || 0;
+    const afterQuota = painAndSuffering * liabilityQuota;
+    const assessedAmount = Math.max(0, afterQuota - deductible);
+
+    return {
+      ...claim,
+      stage3: {
+        completedAt: now,
+        assessedAmount,
+        calculation: `${painAndSuffering.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € × 50 % = ${afterQuota.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € − ${deductible.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} € SB = ${assessedAmount.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`,
+        provisional: false,
+      },
+      trace: [
+        ...claim.trace,
+        {
+          stage: 3,
+          at: now,
+          action: "bewertet",
+          note: "Schmerzensgeld mit Quote und Selbstbehalt abgerechnet.",
+        },
+      ],
+      meta: {
+        ...claim.meta,
+        currentStage: 4,
+      },
+    };
+  }
+
+  // Handle cases without coverage
+  if (stage2?.coverageDecision === "nicht gedeckt") {
+    return {
+      ...claim,
+      stage3: {
+        completedAt: now,
+        assessedAmount: 0,
+        calculation: "Keine Bewertung mangels Deckung.",
+        provisional: false,
+      },
+      trace: [
+        ...claim.trace,
+        {
+          stage: 3,
+          at: now,
+          action: "bewertet",
+          note: "Schaden nicht gedeckt.",
+        },
+      ],
+      meta: {
+        ...claim.meta,
+        currentStage: 4,
+      },
+    };
+  }
+
+  return claim;
 }

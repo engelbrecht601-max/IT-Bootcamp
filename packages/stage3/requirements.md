@@ -54,9 +54,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   2. Wenn: das Programm die Akte bewertet
   3. Dann: zeigt es die Rechnung 500 € × 50 % = 250 € – 250 € SB = 0 € an
   4. Und: der Betrag darf nicht unter 0 € fallen
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage3/src/index.ts packages/stage3/src/claim.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
