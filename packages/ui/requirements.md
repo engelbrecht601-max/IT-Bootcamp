@@ -91,7 +91,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich zwischen abgelehnten Vorgängen navigieren können, damit ich alle Ablehnungen schnell durchsehen kann.
 - **Akzeptanzkriterien:**
   1. Gegeben ein abgelehnter Fall (SCH-2026-00103, Hausverwaltung Kramer & Söhne GbR, Stage 4, Ablehnung), wenn die Detailansicht angezeigt wird, dann sieht man einen Button "Nächster abgelehnter Fall" oder ähnlich.
-  2. Gegeben ich bin auf einem abgelehnten Fall und klicke den "Nächster abgelehnter Fall"-Button, wenn es noch weitere abgelehnte Fälle gibt, dann springe ich zum nächsten abgelehnten Fall und sehe dort ebenfalls den Ablehnungsgrund.
+  2. Gegeben die `run()`-Funktion erhält die aktuelle Akte (abgelehnter Fall 1) und die Liste aller abgelehnten Fälle, wenn der Button der nächsten Akte auf den nächsten abgelehnten Fall in der Liste verweist, dann zeigt ein Klick auf den Button die nächste Akte mit ihrem Ablehnungsgrund.
   3. Gegeben ich bin auf dem letzten abgelehnten Fall, wenn ich die Ansicht öffne, dann ist der "Nächster"-Button deaktiviert. Gegeben es gibt noch einen weiteren abgelehnten Fall, wenn ich die Ansicht öffne, dann ist der Button aktiv und clickbar.
 - **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
