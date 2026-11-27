@@ -194,9 +194,10 @@ test("[T4-REQ-003] Gegeben nicht gedeckte Deckung mit Betrag 0, dann Ablehnung s
     "SCH-2026-00103",
     "Claim ID should be SCH-2026-00103"
   );
-  assert.ok(
-    rejectionClaim.stage2.reasoning.includes("Gebäudehaftpflicht"),
-    "Reasoning should contain explanation"
+  assert.equal(
+    rejectionClaim.stage2.reasoning,
+    "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung.",
+    "Reasoning should match the exact criterion text"
   );
 
   // Run the regulation
@@ -224,9 +225,10 @@ test("[T4-REQ-003] Gegeben nicht gedeckte Deckung mit Betrag 0, dann Ablehnung s
     result.stage4.rejectionReason,
     "Should include rejectionReason field with explanation"
   );
-  assert.ok(
-    result.stage4.rejectionReason.includes("Gebäudehaftpflicht"),
-    "Rejection reason should contain the original reasoning from coverage check"
+  assert.equal(
+    result.stage4.rejectionReason,
+    rejectionClaim.stage2.reasoning,
+    "Rejection reason should exactly match the original reasoning from coverage check"
   );
 });
 
@@ -264,9 +266,10 @@ test("[T4-REQ-003] Mit verschiedenem Schaden auch Ablehnung schreiben", () => {
     result.stage4.rejectionReason,
     "Should include rejectionReason field"
   );
-  assert.ok(
-    result.stage4.rejectionReason.includes("Vollkasko"),
-    "Rejection reason should contain the specific reasoning from stage2 (Vollkasko)"
+  assert.equal(
+    result.stage4.rejectionReason,
+    differentReasoning,
+    "Rejection reason should exactly match the modified reasoning from stage2"
   );
 
   // Check trace
