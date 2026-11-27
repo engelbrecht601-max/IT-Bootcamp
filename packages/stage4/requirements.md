@@ -38,9 +38,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Reguliererin möchte ich einen Vorgang freigeben zur Zahlung, wenn Deckung, Bewertung und Betrag passen, damit der Versicherungsnehmer weiß, dass wir zahlen.
 - **Akzeptanzkriterien:**
   1. Gegeben: Deckung ist „gedeckt", Bewertung ist abgeschlossen und nicht vorläufig, berechneter Betrag nach Selbstbehalt ist 2.090 €. Wenn: Ich den Vorgang reguliere. Dann: Der Vorgang wird freigegeben zur Zahlung (Status „reguliert").
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage4/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
