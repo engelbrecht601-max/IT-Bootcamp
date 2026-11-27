@@ -81,10 +81,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Reguliererin möchte ich bei einer Ablehnung (Betrag 0 €) automatisch ein Schreiben erstellen, damit der Versicherungsnehmer weiß, warum sein Schaden nicht übernommen wird und innerhalb welcher Zeit er Widerspruch einlegen kann.
 - **Akzeptanzkriterien:**
   1. Gegeben: Betrag nach Selbstbehalt ist 0 €, Schadennummer ist SCH-2026-00103, Grund aus der Deckungsprüfung ist "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung." Wenn: Ich den Vorgang reguliere. Dann: Das System erstellt ein Ablehnungsschreiben, das die Schadennummer, den Grund in verständlicher Sprache und den Hinweis enthält, dass der Versicherungsnehmer innerhalb von 1 Monat Widerspruch einlegen kann.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** index.ts
-- **Verifiziert:** nein, 2026-11-27: Der Test prüft die Widerspruchsfrist von 1 Monat nicht verbindlich: Die Prüfung wird schon grün, wenn nur das Wort Widerspruch im Schreiben steht (ODER-Verknüpfung in settlement.test.ts, Zeilen 420-427), eine falsche Frist wie 2 Wochen bliebe unbemerkt.
+- **Verifiziert:** 2026-11-27, pnpm test:req T4-REQ-005: 3 Tests grün; Frist-Prüfung jetzt verbindlich (1 Monat Pflicht, 2 Wochen/14 Tage/3 Monate ausgeschlossen). Mit geänderter Schadennummer und anderem Grund an Ablehnungskandidat geprüft: Schreiben übernimmt beides, Frist 1 Monat, ein Verlaufseintrag. Standardfall erzeugt kein Schreiben. pnpm conformance 4 grün. Lücke: Regex-Prüfung der Frist würde z. B. '21 Monat' akzeptieren; Anrede und Absender fest, vom Kriterium nicht verlangt.
 
 ## Offene Fragen an die Fachperson
 
