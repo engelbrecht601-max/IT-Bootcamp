@@ -1,14 +1,23 @@
 import type { Claim, TraceEntry } from "./claim.js";
+import { readFileSync } from "fs";
+import { dirname } from "path";
+import { fileURLToPath } from "url";
 
 export type { Claim } from "./claim.js";
 
-// T2-REQ-001: Mock contract data for testing
-const contracts: Record<string, { start: string; end: string | null; deductible: number }> = {
-  "GH-4711023": { start: "2019-03-01", end: null, deductible: 250 },
-  "GH-4711587": { start: "2021-01-15", end: null, deductible: 250 },
-  "GH-4712390": { start: "2020-07-01", end: null, deductible: 250 },
-  "GH-4700001": { start: "2015-01-01", end: "2023-12-31", deductible: 250 }
-};
+// T2-REQ-001: Load contract data from stammdaten/vertragsbestand.json
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const contractData = JSON.parse(
+  readFileSync(`${__dirname}/../../../stammdaten/vertragsbestand.json`, "utf-8")
+);
+const contracts: Record<string, { start: string; end: string | null; deductible: number }> = {};
+for (const contract of contractData) {
+  contracts[contract.policyNumber] = {
+    start: contract.start,
+    end: contract.end,
+    deductible: contract.deductible
+  };
+}
 
 function isContractValidOnDate(contract: { start: string; end: string | null }, date: string): boolean {
   // T2-REQ-001: Prüfe, ob Vertrag am Schadentag bestand (erster und letzter Tag sind gedeckt)
@@ -82,7 +91,7 @@ export function run(claim: Claim): Claim {
     stage2: {
       ...claim.stage2,
       coverageDecision,
-      deductible: contract?.deductible ?? 250,
+      deductible: coverageDecision !== "nicht gedeckt" ? contract?.deductible : undefined,
       reasoning,
       completedAt: now
     },

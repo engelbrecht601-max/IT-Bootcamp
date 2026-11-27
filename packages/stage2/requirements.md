@@ -41,7 +41,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Vertragsdaten (Laufzeit, Selbstbehalt 250 EUR) stehen fest im Code statt aus dem Vertragsbestand; bei unbekanntem Vertrag wird trotzdem 250 EUR ausgegeben. Zudem erkennt die Drittschaden-Prüfung nur Stichwörter: Ein eigenes Auto des Versicherungsnehmers wird als gedeckt entschieden (Beleg: packages/stage2/src/index.ts Zeilen 5-10, 25-29, 90).
+- **Verifiziert:** nein, 2026-11-27: Die Vertragsdaten (Laufzeit, Selbstbehalt) stehen fest im Code statt im Vertragsbestand; bei unbekanntem Vertrag wird trotzdem 250 EUR Selbstbehalt ausgegeben, und ein Schaden am eigenen Auto des Versicherungsnehmers wird als Drittschaden gedeckt (Beleg: packages/stage2/src/index.ts Zeilen 5-10, 25-29; abgewandelte Eingabe lieferte deductible 250 bzw. gedeckt)
 
 ## Offene Fragen an die Fachperson
 
