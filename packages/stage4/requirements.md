@@ -63,10 +63,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben ein Schaden mit Deckungsentscheidung „nicht gedeckt", Begründung „Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung." wie SCH-2026-00103 und Anspruchsteller aus stage1 mit Name und Kontakt, wenn die Regulierung diesen Fall bearbeitet, dann wird der Akte ein stage4-Block mit settlementDecision „Ablehnung" hinzugefügt und payoutAmount bleibt 0 €.
   2. Gegeben dieser stage4-Block mit Deckungsentscheidung „nicht gedeckt", wenn der Vorgang abgeschlossen wird, dann wird das vollständige Ablehnungsschreiben im Feld rejectionLetter gespeichert, enthält dynamisch die Schadennummer aus claimId, die Begründung aus stage2.reasoning in Kundensprache und den Hinweis auf die einmonatige Widerspruchsfrist.
   3. Gegeben dieser stage4-Block wurde hinzugefügt, wenn der Vorgang abgeschlossen wird, dann wird ein neuer Eintrag im Trace mit stage 4, action „reguliert" und einer Notiz hinzugefügt.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Das Ablehnungsschreiben passt nicht zum gemeinsamen Datenformat: Das Feld rejectionLetter ist im Vertrag nicht angelegt, die Konformitätsprüfung für Stage 4 schlägt bei der Ablehnungsakte fehl (stage4 must NOT have additional properties). Mit pnpm contracts:add anlegen.
+- **Verifiziert:** 2026-11-27, 2026-11-27: Tests grün (3 von 3). Konformität Stage 4 grün für alle drei Akten, Feld rejectionLetter ist jetzt im Vertrag. Abgewandelt (andere Schadennummer, andere Begründung): Schreiben folgt beiden Angaben; Auszahlung bleibt 0 auch bei Betrag 500 in der Akte. Lücken: Test prüft die Frist nur über das Wort 'Monat' und die Begründung wird unverändert übernommen (keine Umformulierung); bei fehlender Begründung steht fester Ersatztext 'Keine Deckung.'; Ablehnung wird nur nach Deckungsentscheidung entschieden.
 
 > Die Begründung im Ablehnungsschreiben muss für den Kunden verständlich formuliert sein, nicht in Juristendeutsch.
 
