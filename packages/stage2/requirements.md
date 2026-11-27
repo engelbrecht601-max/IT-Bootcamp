@@ -65,7 +65,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Entscheidung hängt nur davon ab, wer den Schaden meldet, nicht davon, wo er entstanden ist: Meldet die Hausverwaltung einen Wasserschaden in der Nachbarwohnung, wird er fälschlich als Eigentumsschaden abgelehnt (Kriterium 3 verlangt gedeckt); meldet ein Dritter den Rohrbruch in der selbst genutzten Einliegerwohnung, wird er fälschlich als gedeckt mit kein Eigentumsschaden eingestuft (Kriterium 1). Der Text der Meldung wird nie gelesen, und die Tests nutzen für den Nachbarfall nur einen anderen Namen.
+- **Verifiziert:** nein, 2026-11-27: Die Entscheidung hängt an einzelnen Stichwörtern im Meldetext: Ein Wasserschaden in der Nachbarwohnung wird fälschlich als Eigentumsschaden abgelehnt, sobald im Text das Wort Eigentümer oder Einliegerwohnung vorkommt (z. B. Wohnung nebenan, der Eigentümer dort meldet, oder Wasser aus der Nachbarwohnung, Einliegerwohnung trocken), obwohl Kriterium 3 gedeckt verlangt; die Tests treffen nur das Wort Nachbarwohnung.
 
 ## Offene Fragen an die Fachperson
 
