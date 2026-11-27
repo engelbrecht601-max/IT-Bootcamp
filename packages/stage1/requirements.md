@@ -43,7 +43,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Kriterium 2 fehlt: Ohne Schadensart bleibt das Feld zwar leer, aber die Sachbearbeitung wird nicht benachrichtigt (kein Hinweis auf Klassifizierung), und kein Test prüft das. Zudem verletzen alle drei Musterakten den Vertrag (conformance 1 rot: damageType fehlt), und das Trace enthält keinen Hinweis.
+- **Verifiziert:** nein, 2026-11-27: Kriterium 2 fehlt: Ohne Schadensart gibt es keinen Hinweis an die Sachbearbeitung (Trace ohne Vermerk, kein Test dafür); zudem verletzen alle drei Musterakten den Vertrag (conformance 1 rot: damageType fehlt).
 
 ## Offene Fragen an die Fachperson
 
