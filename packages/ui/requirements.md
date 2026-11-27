@@ -96,7 +96,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Der Button 'Nächster abgelehnter Fall' ist nur ein Bild ohne Funktion: Er springt nicht zum nächsten abgelehnten Fall (Kriterium 2) und wird beim letzten abgelehnten Fall nicht deaktiviert oder ausgeblendet (Kriterium 3), weil die Oberfläche immer nur eine einzelne Akte kennt und keine Liste. Die drei Tests prüfen nur, dass der Button-Text vorkommt; zu Kriterium 2 und 3 gibt es keinen Test.
+- **Verifiziert:** nein, 2026-11-27: Der Button 'Nächster abgelehnter Fall' ist nur ein Bild ohne Funktion: Die Oberfläche kennt nur eine einzelne Akte, springt daher nie zum nächsten abgelehnten Fall (Kriterium 2) und wird beim letzten abgelehnten Fall nie deaktiviert oder ausgeblendet (Kriterium 3). Die drei Tests prüfen nur, ob der Button-Text vorkommt.
 
 ## Offene Fragen an die Fachperson
 
