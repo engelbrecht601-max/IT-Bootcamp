@@ -69,6 +69,19 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 > Das HTML zeigt „Abgelehnt" statt „Ablehnung", um die Handlung (das Ablehnen) deutlich zu machen.
 
+### T5-REQ-004: Bearbeitungsschritt anzeigen (wenn nicht fertig)
+
+- **User Story:** Als Sachbearbeiterin möchte ich für jeden Vorgang sehen, in welchem Bearbeitungsschritt (Schadenaufnahme, Deckungsprüfung, Schadenbewertung, Regulierung) er sich gerade befindet, wenn er noch nicht fertig ist, damit ich auf einen Blick weiß, was als nächstes zu tun ist.
+- **Akzeptanzkriterien:**
+  1. Gegeben die Standardfallakte nach Schadenaufnahme (fixtures/1-2/standardfall), wenn die Detailansicht geladen wird, dann zeigt sie an: „In Bearbeitung: Deckungsprüfung"
+  2. Gegeben die Standardfallakte nach Deckungsprüfung (fixtures/2-3/standardfall), wenn die Detailansicht geladen wird, dann zeigt sie an: „In Bearbeitung: Schadenbewertung"
+  3. Gegeben die Standardfallakte nach Schadenbewertung (fixtures/3-4/standardfall), wenn die Detailansicht geladen wird, dann zeigt sie an: „In Bearbeitung: Regulierung"
+  4. Gegeben die Standardfallakte nach Regulierung (fixtures/4-ende/standardfall), wenn die Detailansicht geladen wird, dann zeigt sie nicht „In Bearbeitung"
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/ui/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-004: 5 Tests grün. Alle zwölf Musterakten und abgewandelte Stufen (1 bis 4) durch run() geschickt: Anzeige folgt der Stufe (Schadenaufnahme, Deckungsprüfung, Schadenbewertung, Regulierung), bei Zahlung/Ablehnung in Stufe 4 keine Anzeige 'In Bearbeitung'. Keine festen Werte. Der frühere Hinweis auf 'Schadensmeldung' trifft nicht zu. Lücke: Stufe 1 und Stufe-4-in-Arbeit haben keinen eigenen Test; der Test mit geänderter Akte ändert nur die Schadennummer.
+
 ## Offene Fragen an die Fachperson
 
 - 
