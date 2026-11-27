@@ -30,6 +30,11 @@ export function run(claim: Claim): string {
     }
   }
 
+  // T5-REQ-002: Grenzfall verdeutlichen (unter Vorbehalt)
+  if (stage2?.coverageDecision === "unter Vorbehalt") {
+    statusHTML += ` – unter Vorbehalt`;
+  }
+
   statusHTML += `</div>`;
 
   return statusHTML;
