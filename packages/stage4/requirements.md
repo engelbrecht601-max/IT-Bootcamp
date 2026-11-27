@@ -86,6 +86,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T4-REQ-005: 3 Tests grün; Frist-Prüfung jetzt verbindlich (1 Monat Pflicht, 2 Wochen/14 Tage/3 Monate ausgeschlossen). Mit geänderter Schadennummer und anderem Grund an Ablehnungskandidat geprüft: Schreiben übernimmt beides, Frist 1 Monat, ein Verlaufseintrag. Standardfall erzeugt kein Schreiben. pnpm conformance 4 grün. Lücke: Regex-Prüfung der Frist würde z. B. '21 Monat' akzeptieren; Anrede und Absender fest, vom Kriterium nicht verlangt.
 
+### T4-REQ-006: Zurück zur Bewertung, wenn sie vorläufig ist
+
+- **User Story:** Als Reguliererin möchte ich einen Vorgang an die Bewertung zurückgeben, wenn diese noch vorläufig ist, damit sie nachbessern kann und wir dann zu einer endgültigen Entscheidung kommen.
+- **Akzeptanzkriterien:**
+  1. Gegeben: Bewertung ist noch vorläufig (provisional ist true), Betrag ist 1.500 € vor Selbstbehalt. Wenn: Ich den Vorgang reguliere. Dann: Der Vorgang wird nicht bezahlt und nicht abgelehnt, sondern mit Fehlercode „RUECKGABE_BEWERTUNG" zurückgegeben.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage4/src/index.ts packages/stage4/src/provisional.test.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T4-REQ-006 grün (2 Tests). Quellcode gelesen: Rückgabe hängt am Feld 'vorläufig' der Eingabe, Fehlercode wie gefordert. Mit allen drei Musterakten 3-4 jeweils vorläufig ja/nein durchgespielt: ja ergibt RUECKGABE_BEWERTUNG ohne Entscheidung, nein ergibt wie bisher Zahlung bzw. Ablehnung. pnpm conformance 4 grün, ein Trace-Eintrag. Lücke: Test prüft 'vorläufig fehlt' nicht, vom Kriterium nicht verlangt.
+
 ## Offene Fragen an die Fachperson
 
 - An wen werden die Bestätigungen oder Absagen der Regulierungen verschickt?
