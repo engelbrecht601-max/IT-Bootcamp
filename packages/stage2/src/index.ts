@@ -28,10 +28,10 @@ function isPolicyValid(policy: PolicyRecord, incidentDate: string): boolean {
 }
 
 function isThirdPartyDamage(claim: Claim): boolean {
-  // T2-REQ-001: Drittschaden ist fremdes Eigentum (Fahrzeug, Fenster, Einrichtung), nicht Gebäude oder Personenschäden
+  // T2-REQ-001: Drittschaden ist fremdes Eigentum (Fahrzeug, Einrichtung). Gebäudeteile sind nicht gedeckt.
   const damagedItem = claim.stage1?.damagedItem;
   if (!damagedItem) return false;
-  const thirdPartyKinds = ["Fahrzeug", "Fenster", "Einrichtungsgegenstand"];
+  const thirdPartyKinds = ["Fahrzeug", "Einrichtungsgegenstand"];
   return thirdPartyKinds.includes(damagedItem.kind);
 }
 
