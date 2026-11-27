@@ -128,6 +128,59 @@ export function run(claim: Claim): Claim {
   const inferredType = inferDamageType(description);
   const damageType = providedDamageType || inferredType;
 
+  // T1-REQ-002: Check if report is late (more than 6 months after incident date)
+  const incidentDateStr = normalizeDate(answers.incidentDate);
+  const [incYear, incMonth, incDay] = incidentDateStr.split("-").map(Number);
+
+  let deadlineMonth = incMonth + 6;
+  let deadlineYear = incYear;
+  if (deadlineMonth > 12) {
+    deadlineYear++;
+    deadlineMonth -= 12;
+  }
+
+  const daysInMonth = (year: number, month: number) => {
+    return new Date(year, month, 0).getDate();
+  };
+
+  const deadlineDay = Math.min(incDay, daysInMonth(deadlineYear, deadlineMonth));
+
+  // Calculate 23:59:59 in Europe/Berlin timezone
+  const deadlineStr = `${deadlineYear}-${String(deadlineMonth).padStart(2, "0")}-${String(deadlineDay).padStart(2, "0")}T23:59:59Z`;
+  const guessDate = new Date(deadlineStr);
+
+  const formatter = new Intl.DateTimeFormat("de-DE", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+
+  const berlinDisplay = formatter.formatToParts(guessDate);
+  const berlinValues: Record<string, number> = {};
+  berlinDisplay.forEach(({ type, value }) => {
+    if (type !== "literal") berlinValues[type] = parseInt(value);
+  });
+
+  // Calculate the difference between what we guessed (UTC) and what we want (Berlin time)
+  const targetBerlinTime = new Date(deadlineYear, deadlineMonth - 1, deadlineDay, 23, 59, 59);
+  const berlinDateFromDisplay = new Date(
+    berlinValues.year,
+    berlinValues.month - 1,
+    berlinValues.day,
+    berlinValues.hour,
+    berlinValues.minute,
+    berlinValues.second
+  );
+  const diffMs = targetBerlinTime.getTime() - berlinDateFromDisplay.getTime();
+
+  const deadlineDate = new Date(guessDate.getTime() + diffMs);
+  const reportedAtDate = new Date(claim.report.receivedAt);
+  const late = reportedAtDate > deadlineDate;
+
   const stage1 = {
     policyNumber: normalizePolicy(answers.policyNumber),
     incidentDate: normalizeDate(answers.incidentDate),
@@ -139,6 +192,7 @@ export function run(claim: Claim): Claim {
     reportedAt: claim.report.receivedAt,
     completedAt: now,
     requiresClassification: !providedDamageType,
+    late,
   };
 
   const trace = [
