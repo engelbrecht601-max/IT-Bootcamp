@@ -19,3 +19,15 @@ Zweitens prüfe ich, ob es ein Drittschaden ist. Die Gebäudehaftpflicht zahlt n
 Drittens schaue ich, ob die Meldung rechtzeitig kam. Dabei geht es nicht um das Ob, sondern um das Wie: Es gibt nicht nur "gedeckt" und "nicht gedeckt", sondern auch "gedeckt unter Vorbehalt".
 
 Sagt mir, an welchem dieser Punkte ihr tiefer einsteigen wollt, dann gebe ich euch ein Beispiel.
+
+**Gruppe:** erkläre mir die drei schritte mit beispiel
+
+**Fachperson:** Gern, hier jeweils ein Beispiel.
+
+**1. Vertrag am Schadentag.** Frau Albrechts Vertrag GH-4711023 läuft seit dem 01.03.2019 ohne Ende. Ein Schaden vom 10.02.2019 liegt davor, also besteht kein Schutz. Bei Frau Hoffmann (GH-4700001) lief der Vertrag vom 01.01.2015 bis 31.12.2023. Ein Schaden am 31.12.2023 ist noch gedeckt, weil der letzte Vertragstag zählt. Ein Schaden am 01.01.2024 ist es nicht mehr. Meldet jemand eine Nummer, die ich nicht kenne, kann ich die Prüfung gar nicht abschließen.
+
+**2. Drittschaden.** Ein Rohrbruch setzt die Einliegerwohnung unter Wasser, und der Eigentümer bewohnt sie selbst. Das ist ein Eigenschaden und nicht gedeckt. Dafür gibt es die Wohngebäudeversicherung. Steht im Hergang dagegen, dass die Wohnung vermietet ist, ist der Mieter ein Dritter, und es ist ein Drittschaden. Einen Eigenschaden erkenne ich auch daran, dass der Versicherungsnehmer selbst oder seine Hausverwaltung den Anspruch stellt.
+
+**3. Rechtzeitige Meldung.** Es gilt die Frist von sechs Monaten, gerechnet in Kalendertagen. Bei einem Schaden am 15.03. ist die Meldung am 15.09. noch rechtzeitig. Am 16.09. ist sie verspätet. Das ist kein Ablehnungsgrund. Ich gebe Deckung "unter Vorbehalt" und notiere die Obliegenheitsverletzung. Dazu schreibe ich eine Begründung, die der Kunde versteht.
+
+Zu welchem Punkt wollt ihr Grenzfälle durchgehen?
