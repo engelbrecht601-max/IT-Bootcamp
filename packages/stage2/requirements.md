@@ -65,7 +65,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Meldet ein Nachbar einen Wasserschaden, wird er nur bei Verträgen mit Hausverwaltung als Dritter erkannt; bei GH-4711023 (ohne Hausverwaltung) wird dieselbe Meldung fälschlich als Eigentumsschaden abgelehnt (index.ts Z. 94-98). Tests decken das nicht ab, 'gedeckt' bekommt zudem keine Begründung.
+- **Verifiziert:** nein, 2026-11-27: Die Kriterien 2 und 3 verlangen eine Begründung (Eigentumsschaden bzw. kein Eigentumsschaden). Bei gedeckt wird gar keine Begründung geschrieben, und kein Test prüft eine Begründung. Die Entscheidung hängt nur am Namen der meldenden Person; der Text der Meldung wird nicht gelesen (Beleg: Meldung der Hausverwaltung über Nachbarwohnung wird als Eigentumsschaden abgelehnt).
 
 ## Offene Fragen an die Fachperson
 
