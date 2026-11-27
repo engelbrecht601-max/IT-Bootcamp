@@ -84,7 +84,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Der Test prüft die Widerspruchsfrist von 1 Monat nicht verbindlich: Er wird auch grün, wenn im Schreiben nur das Wort Widerspruch steht, etwa mit 2 Wochen (settlement.test.ts Zeilen 420-427, ODER-Verknüpfung).
 
 ## Offene Fragen an die Fachperson
 
