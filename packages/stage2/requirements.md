@@ -38,7 +38,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich einen Schaden in drei Schritten prüfen (Vertrag, Drittschaden, Meldung) und schnell zu einer klaren Entscheidung kommen.
 - **Akzeptanzkriterien:**
   1. Gegeben ist ein Schaden mit Vertrag GH-4711023, Schadentag 01.11.2026, gemeldet am 03.11.2026, Auto des Nachbarn. Wenn die Deckungsprüfung läuft, dann prüft sie (1) dass der Vertrag am Schadentag bestand, (2) dass es ein Drittschaden ist, (3) dass die Meldung innerhalb von 6 Monaten kam, und gibt aus: coverageDecision „gedeckt".
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
