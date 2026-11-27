@@ -46,6 +46,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 > Betrag immer mit zwei Dezimalstellen formatiert (z. B. "2.090,00 €"), Euro-Symbol manuell angehängt für konsistente Ausgabe.
 
+### T5-REQ-002: Grenzfall verdeutlichen (unter Vorbehalt)
+
+- **User Story:** Als Sachbearbeiterin möchte ich in der Detailansicht sofort erkennen, dass eine Deckungsentscheidung „unter Vorbehalt" ist, damit ich das mit besonderem Augenmerk verfolge.
+- **Akzeptanzkriterien:**
+  1. Gegeben der Grenzfall (SCH-2026-00102), wenn die Detailansicht geladen wird, dann zeigt sie deutlich an, dass die Deckungsentscheidung „unter Vorbehalt" ist.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
