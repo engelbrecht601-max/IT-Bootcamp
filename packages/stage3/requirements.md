@@ -51,7 +51,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/assessment.test.ts
-- **Verifiziert:** nein, 2026-11-27: Die Bewertung ermittelt Schmerzensgeld (3.000 €) und Haftungsquote (50 %) nicht selbst aus der Akte (Handgelenksbruch, Hinweis Winterdienst übertragen). Sie rechnet nur, wenn diese Zahlen schon fertig in der Akte stehen. Die Musterakte (fixtures/2-3/grenzfall) liefert sie nicht, daher entsteht kein Betrag (pnpm conformance 3: grenzfall rot, assessedAmount fehlt). Die Tests setzen die Werte selbst ein. Beleg: packages/stage3/src/index.ts, Zeilen mit schmerzensgeldAmount/haftungsquotePercent.
+- **Verifiziert:** nein, 2026-11-27: Die Bewertung rechnet nur, wenn Schmerzensgeld und Haftungsquote schon fertig in der Akte stehen. Aus Handgelenksbruch und Hinweis Winterdienst leitet sie nichts ab: Die Musterakte fixtures/2-3/grenzfall ergibt keinen Betrag (pnpm conformance 3 rot, assessedAmount fehlt). Die Tests setzen die Werte selbst ein.
 
 > **Auslegungsentscheidung:** Die Implementierung berechnet korrekt: `Schmerzensgeld × Haftungsquote − Selbstbehalt`. Die Tests sind grün. Im Grenzfall fehlt aber `assessedAmount`, weil stage2 (Deckungsprüfung) die Felder `schmerzensgeldAmount` und `haftungsquotePercent` noch nicht bereitstellt. Diese Felder müssen in stage2 angelegt werden, damit die Personenschaden-Bewertung damit arbeiten kann.
 
