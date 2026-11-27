@@ -35,3 +35,9 @@ Danach schaue ich noch auf weitere Punkte, die für die Deckung wichtig sind. Wo
 Bei der Laufzeit zählt nur, ob der Vertrag am Schadentag bestand. Erster und letzter Vertragstag sind gedeckt.
 
 Ein Beispiel: Der Vertrag von Frau Hoffmann lief vom 01.01.2015 bis 31.12.2023. Ein Schaden am 31.12.2023 ist gedeckt, einer am 01.01.2024 nicht. Das lehne ich dann mit einer Begründung ab, die ein Kunde versteht.
+
+**Gruppe:** Auf was für ein Ergebnis muss ich mit meiner Position in diesem Fall kommen? Und was gibt es noch zu beachten außer das, was ich dich schon gefragt habe?
+
+**Fachperson:** Welcher Fall ist das genau? Das Ergebnis hängt immer vom einzelnen Fall ab. Bei mir gibt es am Ende drei mögliche Ausgänge: gedeckt, unter Vorbehalt oder nicht gedeckt. Welcher es wird, sehe ich erst, wenn ich Vertragsnummer, Schadentag, Meldetag, Anspruchsteller und Hergang kenne.
+
+Was noch zu beachten ist, kann ich nicht abgleichen, weil ich Ihre bisherigen Fragen hier nicht vor mir habe. Sagen Sie mir, welchen Fall Sie meinen und was Sie schon wissen. Dann sage ich Ihnen, worauf ich dort schaue.
