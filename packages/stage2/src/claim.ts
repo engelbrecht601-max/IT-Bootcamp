@@ -22,6 +22,7 @@ export interface Stage2 {
   coverageDecision?: string;
   deductible?: number;
   hints?: string[];
+  reasoning?: string;
   completedAt?: string;
 }
 
