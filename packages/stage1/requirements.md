@@ -40,7 +40,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben: Ein Melder mit Versicherungsscheinnummer, Namen des Anspruchstellers, Schadentag, Hergang und Schadensart. Wenn: Alle fünf Angaben vorhanden sind. Dann: Der Vorgang wird angelegt und als vollständig markiert.
   2. Gegeben: Ein Melder ohne eine der fünf Pflichtangaben. Wenn: Die Meldung eingegeben wird. Dann: Der Vorgang wird nicht angelegt, sondern die fehlende Angabe wird angefordert.
   3. Gegeben: Ein Melder mit Pflichtangaben und zusätzlich Betrag, Kostenvoranschlag, Schadensart-Details (Sachschaden mit Beschreibung oder Personenschaden mit Verletzung). Wenn: Diese optionalen Angaben eingegeben werden. Dann: Der Vorgang wird angelegt und alle optionalen Angaben werden erfasst.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
