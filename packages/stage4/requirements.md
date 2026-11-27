@@ -33,7 +33,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 ## Anforderungen
 
-<!-- Hier die Anforderungen nach der Vorlage eintragen. -->
+### T4-REQ-001: Zahlung im Standardfall freigeben
+
+- **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich einen Schaden mit vollständiger Deckung, abgeschlossener Bewertung und positivem Betrag vermerken und freigeben, damit der Versicherungsnehmer die bewertete Summe erhält und der Fall abgeschlossen ist.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Schaden mit Deckungsentscheidung „gedeckt", abgeschlossener (nicht vorläufiger) Bewertung, bewerteter Betrag 2.090 € wie SCH-2026-00101 und der Anspruchsteller (claimant) aus stage1 mit Name und Kontakt, wenn die Regulierung diesen Fall bearbeitet, dann wird der Akte ein stage4-Block mit settlementDecision „Zahlung" und payoutAmount 2.090 € hinzugefügt.
+  2. Gegeben dieser stage4-Block wurde hinzugefügt, wenn der Vorgang abgeschlossen wird, dann wird ein neuer Eintrag im Trace mit stage 4, action „reguliert" und einer Notiz hinzugefügt.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage4/src/index.ts
+- **Verifiziert:** 2026-11-27, Tests grün (2 von 2). Betrag abgewandelt (777,50 statt 2.090): Auszahlung und Notiz folgen dem Betrag. Konformität Stage 4 grün (ein Trace-Eintrag, nur stage4-Block). Lücken: Entscheidung 'Zahlung' ist fest, auch bei nicht gedeckt oder vorläufig, und fehlender Betrag ergibt still 0 – das regeln Grenz- und Ablehnungsfall später. Test prüft Betrag nur mit abgewandeltem Wert, nicht den Fixture-Wert 2.090.
 
 ## Offene Fragen an die Fachperson
 
