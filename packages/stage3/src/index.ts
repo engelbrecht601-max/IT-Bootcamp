@@ -30,6 +30,33 @@ export function run(claim: Claim): Claim {
   const deductible = claim.stage2?.deductible as number | undefined;
   const coverageDecision = claim.stage2?.coverageDecision as string | undefined;
 
+  // T3-REQ-003: Nichtdeckung – keine Bewertung
+  if (coverageDecision === "nicht gedeckt") {
+    return {
+      ...claim,
+      stage3: {
+        ...claim.stage3,
+        assessedAmount: 0,
+        calculation: "Keine Bewertung mangels Deckung.",
+        completedAt: new Date().toISOString(),
+        provisional: false,
+      },
+      trace: [
+        ...claim.trace,
+        {
+          stage: 3,
+          at: new Date().toISOString(),
+          action: "bewertet",
+          note: "Schaden nicht gedeckt; Bewertung 0 €.",
+        },
+      ],
+      meta: {
+        ...claim.meta,
+        currentStage: 4,
+      },
+    };
+  }
+
   // T3-REQ-001: Sachschaden bewerten – Kostenvoranschlag minus Selbstbehalt
   if (costEstimate) {
     const assessedAmount = costEstimate - (deductible ?? 0);
