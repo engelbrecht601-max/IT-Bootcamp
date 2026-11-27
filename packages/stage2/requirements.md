@@ -66,7 +66,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Prüfung entscheidet nur nach Stichwörtern im Beschreibungstext: Kriterium 3 (Nachbarwohnung, gemeldet vom dortigen Eigentümer) ergibt fälschlich nicht gedeckt, weil das Wort Eigentümer als Eigenschaden gilt; Mieterwohnung gemeldet von der Hausverwaltung ergibt ebenfalls nicht gedeckt, und ein Wort wie Nachbarwohnung neben Einliegerwohnung wird nicht anders behandelt als nötig. Wer meldet und wer die Wohnung nutzt, wird nie geprüft.
+- **Verifiziert:** nein, 2026-11-27: Die Prüfung erkennt Eigentumsschäden nur an wenigen Stichwörtern im Freitext (Einliegerwohnung, Nachbarwohnung, Einbauküche des Eigentümers). Jeder andere Sachschaden wird ohne Beleg als Eigentumsschaden am Gebäude des Versicherungsnehmers abgelehnt, z. B. Wasserschaden im Treppenhaus bei Mieter Schmidt oder Wasser aus der Wohnung darüber. Auch Einliegerwohnung des Nachbarn wird abgelehnt. Wer die Wohnung nutzt, wird nie geprüft.
 
 ## Offene Fragen an die Fachperson
 
