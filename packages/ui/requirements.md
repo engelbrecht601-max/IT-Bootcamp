@@ -96,7 +96,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Kriterium 2 ist nicht abgesichert: Entfernt man den Ablehnungsgrund der nächsten Akte aus der Anzeige, bleiben alle 6 Tests grün (Beleg: Änderung in index.ts testweise gemacht, danach zurückgesetzt). Zudem verschwindet der Button nach dem ersten Klick, weil der ganze Akteninhalt samt Button ersetzt wird; Weiterblättern ist nicht möglich.
+- **Verifiziert:** nein, 2026-11-27: Der Klick auf den Button, der die nächste Akte mit Ablehnungsgrund zeigen soll (Kriterium 2), wird von keinem Test geprüft: Wird die Klick-Funktion testweise abgeschaltet, bleiben alle 7 Tests grün. Die Tests prüfen nur, dass die Daten im Text stehen. Zusätzlich ist der Button ohne Liste aktiv, tut aber nichts.
 
 > **Auslegungsentscheidung 2026-11-27:** `run()`-Signatur wird zu `run(claim, rejectedClaims)`. Die Funktion erhält die komplette Liste aller abgelehnten Fälle, damit sie für den Button das nächste Element ermitteln und den Button am Ende deaktivieren kann.
 
