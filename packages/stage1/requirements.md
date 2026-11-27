@@ -64,10 +64,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben eine Meldung von der Hausverwaltung „Hausverwaltung Kramer & Söhne GbR" zur Police GH-4712390 (der Versicherungsnehmer ist Heinrich Kramer); wenn ich sie verarbeite, dann wird das als möglicher Eigenschaden markiert.
   2. Gegeben eine Meldung vom Versicherungsnehmer selbst zur selben Police; wenn ich sie verarbeite, dann wird das als möglicher Eigenschaden markiert.
   3. Gegeben eine Meldung von einem Dritten wie einem Anwalt zur selben Police; wenn ich sie verarbeite, dann wird das nicht als Eigenschaden markiert.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts (bereits in T1-REQ-001 implementiert)
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, pnpm test:req T1-REQ-003 grün (3 Tests, prüfen das Ergebnis, den Namen und den Hinweis Eigenschaden). Abgewandelt geprüft über alle vier Übungsverträge: Versicherungsnehmer und Hausverwaltung werden je Police markiert, Anwalt Emre Yıldız nicht, Heinrich Kramer auf fremder Police nicht, Hausverwaltung ohne Eintrag nie. Nichts fest eingetragen, Entscheidung kommt aus den Stammdaten. pnpm conformance 1 grün. Lücke: Namen werden nur ohne Rücksicht auf Groß-/Kleinschreibung verglichen, nicht bei anderer Schreibweise (z. B. Kramer, Heinrich).
 
 ## Offene Fragen an die Fachperson
 
