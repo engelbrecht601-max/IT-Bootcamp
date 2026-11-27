@@ -7,3 +7,9 @@ Ein Beispiel: Der Vertrag von Frau Hoffmann lief bis 31.12.2023. Ein Schaden am 
 Laufzeit und Schadentag sind aber nur der erste Punkt. Ich prüfe noch mehr, und was das ist, könnt ihr gern konkret nachfragen.
 
 Der Selbstbehalt ist bei allen Verträgen gleich: 250 € je Schadenfall, auch wenn mehrere Geschädigte betroffen sind. Ich gebe ihn immer an die Bewertung weiter, auch bei einer Ablehnung.
+
+**Gruppe:** Wieso gibst du den Selbstbehalt auch weiter bei einer Ablehnung? Du weißt doch noch gar nicht, ob das abgelehnt wird? Und was prüfst du noch – du meintest, ich soll dich fragen?
+
+**Fachperson:** Der Selbstbehalt hängt am Vertrag und nicht am Ergebnis meiner Prüfung. Er beträgt 250 € je Schadenfall, egal wie ich entscheide. Ich gebe ihn deshalb immer mit, auch bei „nicht gedeckt". Was ich daraus mache, entscheide ich erst am Ende der Prüfung. Abziehen tun ihn andere.
+
+Zu Ihrer zweiten Frage: Ja, Sie sollen mich fragen, und ich zähle nicht von mir aus alles auf. Ich prüfe, ob für einen gemeldeten Schaden überhaupt Versicherungsschutz besteht. Fangen Sie am besten damit an, was bei mir ankommt und woran ich das festmache. Welchen Teil meiner Arbeit möchten Sie genauer verstehen?
