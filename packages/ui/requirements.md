@@ -90,6 +90,19 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-005: 7 Tests grün. Gegenprobe: rote Hinterlegung in der Detailansicht entfernt, dann schlägt der Test 'Detailansicht rot für abgelehnten Vorgang' fehl. Mit den echten Musterakten (SCH-2026-00103 in 2-3, 3-4, 4-ende) erscheint rot und Ablehnungsgrund aus der Akte; Nummer, Schritte und Grund kommen aus der Eingabe, nichts fest eingetragen. Lücken: Der Klick (Umschalten der Ansicht) wird nur am Quelltext geprüft, nicht im Browser. In der Akte 1-2 (noch ohne Deckungsentscheidung) ist die Detailansicht nicht rot, das regelt diese Anforderung nicht. Ein älterer, schwacher Test (Prüfung auf das Wort 'ablehnung') bleibt, wird aber vom stärkeren Test abgedeckt.
 
+### T5-REQ-006: Verbesserung der Vorgangsanzeige
+
+- **User Story:** Als Sachbearbeiter:in möchte ich, dass die Vorgangsanzeige vollständig und fehlerresistent ist, damit ich alle wichtigen Informationen zuverlässig sehe.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein abgelehnter Vorgang SCH-2026-00103 ohne Schaden- oder Meldedatum. Wenn ich die Detailansicht aufrufe, dann sehe ich die rote Ablehnungsanzeige mit dem Grund „Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung."
+  2. Gegeben ein Vorgang SCH-2026-00101 in Stage 2. Wenn ich die Vorgangsliste aufrufe, dann sehe ich die Stage mit Bezeichnung, z. B. „Stage 2: Deckungsprüfung".
+  3. Gegeben ein Bearbeitungsschritt ohne Notiz. Wenn ich die Detailansicht aufrufe, dann sehe ich keinen Text „undefined", sondern ein Leerzeichen oder „–".
+  4. Gegeben ein Ablehnungsgrund mit Sonderzeichen wie „<", „>" oder „&". Wenn ich die Detailansicht aufrufe, dann werden diese Zeichen korrekt angezeigt und beeinträchtigen nicht die Darstellung der Seite.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
