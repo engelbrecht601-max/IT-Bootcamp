@@ -88,7 +88,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben der Standardfall nach Schadenaufnahme (fixtures/1-2/standardfall), wenn die Detailansicht geladen wird, dann zeigt die Statuszeile: „Stage 2: Deckungsprüfung – Bearbeiter: Dr. Thomas Weber"
   2. Gegeben der Standardfall nach Schadenbewertung (fixtures/3-4/standardfall), wenn die Detailansicht geladen wird, dann zeigt die Statuszeile: „Stage 4: Regulierung – Bearbeiter: Klaus Brenner"
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
