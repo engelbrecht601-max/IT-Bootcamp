@@ -25,10 +25,7 @@ export function run(claim: Claim): string {
     statusHTML += `Zahlung durchgeführt, ${amount} €`;
   } else if (stage4?.settlementDecision === "Ablehnung") {
     // T5-REQ-003: Ablehnung in der Vorgangsübersicht anzeigen
-    statusHTML += `Abgelehnt`;
-    if (stage2?.coverageDecision === "nicht gedeckt") {
-      statusHTML += ` – Keine Deckung`;
-    }
+    // TODO: Implementierung erforderlich
   }
 
   // T5-REQ-002: Grenzfall verdeutlichen (unter Vorbehalt)
