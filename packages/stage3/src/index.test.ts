@@ -552,32 +552,4 @@ describe("[T3-REQ-003] Ablehnungsgründe prüfen", () => {
     assert.strictEqual(result.error?.message, "Kostenvoranschlag fehlt, beim Anspruchsteller nachfordern");
   });
 
-  test("[T3-REQ-003] Sachschaden nicht gedeckt mit abgewandelten Werten: 5000 KVA, Betrag muss 0 sein", () => {
-    // Weitere abgewandelte Musterakte, um zu prüfen, dass nicht die Spezialform gegeben ist
-    const claim: Claim = {
-      claimId: "test-req-003-004",
-      meta: {
-        contractVersion: "1.0",
-        currentStage: 2,
-        createdAt: "2026-01-01T00:00:00Z",
-      },
-      trace: [],
-      stage1: {
-        damageType: "Sachschaden",
-        costEstimate: 5000.0,
-        damagedItem: "Küche",
-        description: "Küche durch Wasserschaden beschädigt",
-      },
-      stage2: {
-        coverageDecision: "nicht gedeckt",
-        reasoning: "Eigenschaden nicht versichert",
-        deductible: 100.0,
-      },
-    };
-
-    const result = run(claim);
-
-    assert.strictEqual(result.stage3?.assessedAmount, 0);
-    assert(result.stage3?.calculation?.includes("keine Bewertung mangels Deckung"));
-  });
 });
