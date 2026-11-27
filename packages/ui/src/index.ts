@@ -44,6 +44,12 @@ export function run(claim: Claim): string {
     detailsSection += `<div class="rejection-reason" style="font-size: 24px; font-weight: bold; padding: 12px; background-color: #fff3cd; border-left: 4px solid #d39e00; margin: 12px 0;"><p style="margin: 0; color: #333;">${rejectionReason}</p></div>`;
   }
 
+  // T5-REQ-006: Navigation zwischen abgelehnten Fällen
+  let navigationSection = "";
+  if (isRejected) {
+    navigationSection = `<div class="navigation" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #ccc;"><button class="next-rejected-button" style="padding: 10px 20px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px;">Nächster abgelehnter Fall</button></div>`;
+  }
+
   // T5-REQ-004: Pfefferminzgrüner Hintergrund für die Oberfläche
   // T5-REQ-005: Logo der Pfefferminzia AG
   return `<main style="background-color: #98DF94; padding: 20px; min-height: 100vh;">
@@ -54,6 +60,7 @@ export function run(claim: Claim): string {
       ${statusSection}
       ${criticalStatus}
       ${detailsSection}
+      ${navigationSection}
     </div>
   </main>`;
 }

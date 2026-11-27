@@ -93,9 +93,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben ein abgelehnter Fall (SCH-2026-00103, Hausverwaltung Kramer & Söhne GbR, Stage 4, Ablehnung), wenn die Detailansicht angezeigt wird, dann sieht man einen Button "Nächster abgelehnter Fall" oder ähnlich.
   2. Gegeben ich bin auf einem abgelehnten Fall und klicke den "Nächster abgelehnter Fall"-Button, wenn es noch weitere abgelehnte Fälle gibt, dann springe ich zum nächsten abgelehnten Fall und sehe dort ebenfalls den Ablehnungsgrund.
   3. Gegeben ich bin auf dem letzten abgelehnten Fall, wenn ich die Ansicht öffne, dann ist der "Nächster"-Button deaktiviert oder nicht sichtbar.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
