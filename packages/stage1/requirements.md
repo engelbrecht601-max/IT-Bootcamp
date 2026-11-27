@@ -97,7 +97,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben: Eine Meldung mit Telefonnummer. Wenn: Die Aufnahme läuft. Dann: Die Telefonnummer wird in `stage1.claimant.contact` erfasst.
   2. Gegeben: Eine Meldung mit E-Mail-Adresse. Wenn: Die Aufnahme läuft. Dann: Die E-Mail wird in `stage1.claimant.contact` erfasst.
   3. Gegeben: Eine Meldung ohne Telefonnummer und ohne E-Mail. Wenn: Die Aufnahme läuft. Dann: Der Vorgang wird trotzdem angelegt und es gibt einen Vermerk „Rückruf nicht möglich" im Trace-Eintrag.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
