@@ -39,10 +39,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ein Standardfall (SCH-2026-00101, Anspruchsteller Jonas Albers, Auto-Schaden), wenn die Listenansicht angezeigt wird, dann sieht man Schadennummer, Anspruchsteller und aktuelle Stage auf einen Blick.
   2. Gegeben der Fall ist nach allen vier Phasen abgeschlossen (reguliert), wenn man die Listenansicht öffnet, dann sieht man einen grünen Haken und den Text „Abgeschlossen".
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Der Test zur Stage-Anzeige ist zu schwach: Er prüft nur, dass irgendwo das Wort 'Stage' steht, nicht dass die richtige Phase (z. B. Deckungsprüfung für den Standardfall) angezeigt wird. Eine Anzeige mit fest eingetragener falscher Phase bliebe grün (packages/ui/src/list.test.ts, Test 1). Die Umsetzung selbst zeigt bei abgewandelten Akten korrekt andere Namen, Nummern und Phasen.
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-001: 3 Tests grün. Test 1 prüft jetzt die richtige Phase (Deckungsprüfung), Test 3 prüft abgewandelte Akte (anderer Name, Nummer, Phase Bewertung; alte Werte dürfen nicht erscheinen). Alle 12 Musterakten durch run() geschickt: Nummer, Name und Phase stimmen, Abgeschlossen mit Haken nur bei abgeschlossener Regulierung. Lücke: Ablehnung am Ende zeigt ebenfalls grünen Haken (regelt erst spätere Anforderung); Namen werden nicht HTML-maskiert.
 
 ## Offene Fragen an die Fachperson
 
