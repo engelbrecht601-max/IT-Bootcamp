@@ -101,3 +101,45 @@ test("[T5-REQ-003] Abgewandelte Kopie mit Ablehnung zeigt Abgelehnt rot an", () 
     `Expected HTML to contain <span style="color: red;">Abgelehnt, but got: ${html}`
   );
 });
+
+test("[T5-REQ-006] Ablehnungsfall zeigt deutliche Warnung neben Statuszeile an", () => {
+  const html = run(ablehnungskandidat);
+  // Check that there's a warning element (should be visually distinct/prominent)
+  // The HTML should contain some form of warning alert besides the status line
+  assert(
+    html.includes('warning') || html.includes('alert') || html.includes('Warnung') || html.match(/<div[^>]*style="[^"]*background[^"]*red/i),
+    `Expected HTML to contain a visual warning element for rejection case, but got: ${html}`
+  );
+});
+
+test("[T5-REQ-006] Standardfall zeigt keine Warnung an", () => {
+  const html = run(standardfall);
+  // The standard case should not show a rejection warning
+  // (It's OK to have "color: red;" for other elements, but not a separate warning box)
+  const hasWarningAlert = html.includes('warning') ||
+                         html.includes('alert') ||
+                         (html.includes('Warnung') && !html.includes('Statuszeile'));
+  assert(
+    !hasWarningAlert,
+    `Expected HTML to NOT contain a warning element for standard case, but got: ${html}`
+  );
+});
+
+test("[T5-REQ-006] Abgewandelte Kopie mit anderer Schadennummer und Ablehnung zeigt Warnung an", () => {
+  // Create a modified claim with same rejection status but different claim ID and amount
+  const modifiedClaim: Claim = {
+    ...ablehnungskandidat,
+    claimId: "SCH-2026-99999",
+    stage1: {
+      ...ablehnungskandidat.stage1,
+      claimedAmount: 5500,
+      costEstimate: 5500
+    }
+  };
+  const html = run(modifiedClaim);
+  // Should still show the warning even with modified data
+  assert(
+    html.includes('warning') || html.includes('alert') || html.includes('Warnung') || html.match(/<div[^>]*style="[^"]*background[^"]*red/i),
+    `Expected modified rejection case to show warning element, but got: ${html}`
+  );
+});

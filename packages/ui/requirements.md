@@ -99,7 +99,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben der Ablehnungsfall (fixtures/4-ende/ablehnungskandidat), wenn die Detailansicht geladen wird, dann zeigt die Seite außer der Statuszeile oben noch eine zweite, deutlich erkennbare Warnung an, dass der Vorgang abgelehnt ist.
   2. Gegeben der Standardfall (fixtures/4-ende/standardfall), wenn die Detailansicht geladen wird, dann zeigt die Seite diese Warnung nicht.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
