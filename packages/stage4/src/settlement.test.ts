@@ -153,3 +153,28 @@ test("[T4-REQ-003] Gegeben Ablehnungsfall abgeschlossen, Trace-Eintrag mit regul
   assert.ok(lastEntry.at, "Trace entry must have 'at' timestamp");
   assert.ok(lastEntry.note, "Trace entry must have a note");
 });
+
+test("[T4-REQ-003] Wenn Ablehnungsfall, rejectionLetter enthält Schadennummer, Begründung und Frist", () => {
+  const claim = structuredClone(ablehnungskandidatInput) as unknown as Claim;
+
+  // Verify input conditions
+  assert.equal(claim.stage2?.coverageDecision, "nicht gedeckt", "Case must have coverage 'nicht gedeckt'");
+  assert.ok(claim.stage2?.reasoning, "Case must have reasoning from stage2");
+  assert.ok(claim.claimId, "Case must have claimId");
+
+  const result = run(claim);
+
+  // Check that rejectionLetter exists and contains required content
+  assert.ok(result.stage4?.rejectionLetter, "stage4 must have rejectionLetter");
+
+  const letter = result.stage4.rejectionLetter;
+
+  // Verify claim ID is included
+  assert.ok(letter.includes(claim.claimId), "Letter must contain claim ID");
+
+  // Verify reasoning is included
+  assert.ok(letter.includes(claim.stage2!.reasoning), "Letter must contain the reasoning from stage2");
+
+  // Verify dispute deadline is included
+  assert.ok(letter.includes("Monat") || letter.includes("monat"), "Letter must mention the dispute period");
+});
