@@ -42,9 +42,10 @@ export function run(claim: Claim): Claim {
     claimant: {
       name: answers.claimantName,
     },
-    damageType: answers.damageType,
+    damageType: answers.damageType || undefined,
     reportedAt: claim.report.receivedAt,
     completedAt: now,
+    requiresClassification: !answers.damageType,
   };
 
   const trace = [

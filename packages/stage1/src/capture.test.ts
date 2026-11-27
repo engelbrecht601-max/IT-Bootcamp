@@ -207,3 +207,32 @@ test("[T1-REQ-001] reportedAt is set from report.receivedAt", async () => {
   );
 });
 
+test("[T1-REQ-001] Report without damage type leaves damageType empty and sets requiresClassification", async () => {
+  const input = createInputClaim({
+    report: {
+      receivedAt: "2026-11-27T10:00:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "gh 4711023",
+        incidentDate: "1.11.2026",
+        description: "Dachziegel fällt auf Auto",
+        claimantName: "Jonas Albers",
+        damageType: undefined,
+      },
+    },
+  });
+
+  const result = run(input);
+
+  assert.equal(
+    result.stage1?.damageType,
+    undefined,
+    "damageType should be undefined when not provided"
+  );
+  assert.equal(
+    result.stage1?.requiresClassification,
+    true,
+    "requiresClassification should be true when damageType is missing"
+  );
+});
+
