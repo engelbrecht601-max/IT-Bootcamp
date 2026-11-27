@@ -229,6 +229,7 @@ export function run(claimInput: Claim | Claim[]): string {
       <body>
         <h1>Vorgangsliste</h1>
 
+        <!-- T5-REQ-009: Table overview with claim columns and rejection indicator -->
         <table>
           ${claimRows.map(({ claim: c, statusMessage: msg, isRejected: rejected, isCompleted: completed, rowStyle: style }) => `
             <tr style="${style}">
