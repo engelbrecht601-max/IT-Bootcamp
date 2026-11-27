@@ -70,9 +70,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich in der Detailansicht die vollständige Bearbeitungshistorie sehen, damit ich nachvollziehe, wie ein Vorgang bearbeitet wurde.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Vorgang SCH-2026-00101 mit einem Bearbeitungsschritt: Stage 1 am 03.11.2026 um 08:40, Aktion „erfasst", Notiz „Meldung vollständig, Kostenvoranschlag der Werkstatt liegt vor." Wenn ich die Detailansicht aufrufe, dann sehe ich diesen Eintrag mit Stage-Nummer, Datum, Uhrzeit, Aktion und Notiz.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/ui/src/index.ts packages/ui/src/detail.test.ts
 - **Verifiziert:** –
 
 > **Auslegungsentscheidung:** Uhrzeiten werden in deutsche Zeit (Europe/Berlin) konvertiert wie Daten in T5-REQ-002. Die Musterakte zeigt UTC (08:40Z), was in Berlin-Zeit 09:40 ist (November = UTC+1). Tests müssen für deutsche Zeit neu geschrieben werden.

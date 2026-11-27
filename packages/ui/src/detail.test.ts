@@ -243,8 +243,8 @@ test("[T5-REQ-004] Detailansicht zeigt Bearbeitungshistorie mit allen Feldern", 
   // Check that the trace date is in the HTML (03.11.2026)
   assert.match(html, /03\.11\.2026/);
 
-  // Check that the trace time is in the HTML (08:40)
-  assert.match(html, /08:40/);
+  // Check that the trace time is in the HTML (09:40 Berlin time, UTC+1 in November)
+  assert.match(html, /09:40/);
 
   // Check that the action "erfasst" is in the HTML
   assert.match(html, /erfasst/);
@@ -331,8 +331,8 @@ test("[T5-REQ-004] Bearbeitungshistorie funktioniert mit abweichenden Daten", as
   // Check that the trace date for stage 2 is in the HTML (02.12.2026)
   assert.match(html, /02\.12\.2026/);
 
-  // Check that the trace time for stage 2 is in the HTML (14:30)
-  assert.match(html, /14:30/);
+  // Check that the trace time for stage 2 is in the HTML (15:30 Berlin time, UTC+1 in December)
+  assert.match(html, /15:30/);
 
   // Check that the action "geprüft" is in the HTML
   assert.match(html, /geprüft/);
