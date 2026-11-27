@@ -18,9 +18,19 @@ export function run(claim: Claim): Claim {
     return {
       ...claim,
       error: {
+        stage: 3,
+        code: "missing_cost_estimate",
         message: "Kostenvoranschlag fehlt, beim Anspruchsteller nachfordern",
-        at: now,
       },
+      trace: [
+        ...claim.trace,
+        {
+          stage: 3,
+          at: now,
+          action: "abgebrochen",
+          note: "Kostenvoranschlag fehlt.",
+        },
+      ],
     };
   }
 

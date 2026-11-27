@@ -71,7 +71,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Die Rückweisung bei fehlendem Kostenvoranschlag ist laut Akten-Vorlage ungültig: Der Fehlerblock hat keine Stufe und keinen Fehlercode, dafür ein unzulässiges Zeitfeld (packages/stage3/src/index.ts, Zeile ca. 18-24; Vorlage verlangt stage, code, message), und es wird kein Verlaufseintrag angehängt. Die Tests prüfen nur den Meldungstext und merken das nicht.
 
 ## Offene Fragen an die Fachperson
 
