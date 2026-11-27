@@ -127,7 +127,7 @@ test("[T4-REQ-002] Gegeben unter Vorbehalt mit abgeschlossener Bewertung und Bet
     "Payee should be documented in stage4"
   );
   assert.ok(
-    result.stage4.payee.includes("Kanzlei Vogt"),
+    (result.stage4.payee as string).includes("Kanzlei Vogt"),
     "Payee should contain 'Kanzlei Vogt'"
   );
 });
