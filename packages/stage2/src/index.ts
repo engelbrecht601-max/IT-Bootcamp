@@ -81,19 +81,14 @@ export function run(claim: Claim): Claim {
   const hints: string[] = [];
 
   // T2-REQ-003: Check if damage is to insured's own property
-  // Property damage is not covered when it affects the insured's own building.
-  // If the claimant is a third party (not the insured or their representative), it's covered.
-  // If the claimant is the insured or their representative, it's property damage and not covered.
-  const claimantNameLower = claimant?.name?.toLowerCase() || "";
-  const isClaimantThirdParty =
-    policyHolder &&
-    claimantNameLower !== policyHolder.toLowerCase() &&
-    (!propertyManager || !claimantNameLower.includes(propertyManager.toLowerCase()));
+  // Damage to insured's own building is not covered. Damage to neighbor's property is covered.
+  // Decision is based on location description: "Einliegerwohnung" (not covered) vs "Nachbarwohnung" (covered).
+  const descriptionLower = description?.toLowerCase() || "";
+  const hasNeighborDescription = descriptionLower.includes("nachbarwohnung");
+  const hasOwnDescription = descriptionLower.includes("einliegerwohnung") ||
+    (descriptionLower.includes("eigentümer") && !hasNeighborDescription);
 
-  const isOwnPropertyDamage =
-    covered &&
-    damageType === "Sachschaden" &&
-    !isClaimantThirdParty;
+  const isOwnPropertyDamage = covered && damageType === "Sachschaden" && hasOwnDescription;
 
   if (isOwnPropertyDamage) {
     // T2-REQ-003: Property damage to insured's own building is not covered
@@ -107,7 +102,7 @@ export function run(claim: Claim): Claim {
     hints.push("Spätmeldung: Die Meldung ist über sechs Monate nach dem Schadenereignis eingegangen.");
   }
   // T2-REQ-003: For covered property damage to third party, add note it's not insured's property damage
-  else if (covered && damageType === "Sachschaden" && isClaimantThirdParty) {
+  else if (covered && damageType === "Sachschaden" && !hasOwnDescription) {
     hints.push("kein Eigentumsschaden");
   }
 

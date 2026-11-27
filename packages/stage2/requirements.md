@@ -65,7 +65,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Kriterien 2 und 3 verlangen eine Begründung (Eigentumsschaden bzw. kein Eigentumsschaden). Bei gedeckt wird gar keine Begründung geschrieben, und kein Test prüft eine Begründung. Die Entscheidung hängt nur am Namen der meldenden Person; der Text der Meldung wird nicht gelesen (Beleg: Meldung der Hausverwaltung über Nachbarwohnung wird als Eigentumsschaden abgelehnt).
+- **Verifiziert:** nein, 2026-11-27: Die Entscheidung hängt nur davon ab, wer den Schaden meldet, nicht davon, wo er entstanden ist: Meldet die Hausverwaltung einen Wasserschaden in der Nachbarwohnung, wird er fälschlich als Eigentumsschaden abgelehnt (Kriterium 3 verlangt gedeckt); meldet ein Dritter den Rohrbruch in der selbst genutzten Einliegerwohnung, wird er fälschlich als gedeckt mit kein Eigentumsschaden eingestuft (Kriterium 1). Der Text der Meldung wird nie gelesen, und die Tests nutzen für den Nachbarfall nur einen anderen Namen.
 
 ## Offene Fragen an die Fachperson
 
