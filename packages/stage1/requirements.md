@@ -43,7 +43,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Stage verstößt gegen den Contract: Bei Meldungen ohne Schadensart fehlt das Pflichtfeld damageType, die Musterakten fallen im Conformance-Test durch (3 von 3 rot). Zudem erscheint die Benachrichtigung der Sachbearbeitung nur als Hilfsfeld, nicht im Verlauf.
+- **Verifiziert:** nein, 2026-11-27: Ohne Schadensart verletzt die Stage den Contract (damageType ist Pflichtfeld, Conformance 3 von 3 rot, z. B. Musterakte Standardfall ohne Schadensart in der Meldung); die Benachrichtigung der Sachbearbeitung steht nur als Hilfsfeld requiresClassification da, nicht im Verlauf, und kein Test prüft sie.
 
 ## Offene Fragen an die Fachperson
 
