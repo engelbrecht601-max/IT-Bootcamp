@@ -1,0 +1,23 @@
+{
+  "id": "T1-CR-002",
+  "task": 1,
+  "requirementId": "T1-REQ-001",
+  "rationale": "Markiert einen Schaden als potenziellen Eigenschaden, wenn die Meldung vom Versicherungsnehmer oder seiner Hausverwaltung selbst kommt.",
+  "fragment": {
+    "properties": {
+      "stage1": {
+        "properties": {
+          "isPossibleOwnDamage": {
+            "description": "Meldung kommt vom Versicherungsnehmer oder seiner Hausverwaltung selbst, was auf einen möglichen Eigenschaden hindeuten könnte.",
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T11:15:53.268Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T11:15:53.268Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
