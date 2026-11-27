@@ -63,9 +63,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben ein Schaden mit Deckungsentscheidung „nicht gedeckt", Begründung „Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung." wie SCH-2026-00103 und Anspruchsteller aus stage1 mit Name und Kontakt, wenn die Regulierung diesen Fall bearbeitet, dann wird der Akte ein stage4-Block mit settlementDecision „Ablehnung" hinzugefügt und payoutAmount bleibt 0 €.
   2. Gegeben dieser stage4-Block mit Deckungsentscheidung „nicht gedeckt", wenn der Vorgang abgeschlossen wird, dann wird das vollständige Ablehnungsschreiben im Feld rejectionLetter gespeichert, enthält dynamisch die Schadennummer aus claimId, die Begründung aus stage2.reasoning in Kundensprache und den Hinweis auf die einmonatige Widerspruchsfrist.
   3. Gegeben dieser stage4-Block wurde hinzugefügt, wenn der Vorgang abgeschlossen wird, dann wird ein neuer Eintrag im Trace mit stage 4, action „reguliert" und einer Notiz hinzugefügt.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage4/src/index.ts
 - **Verifiziert:** –
 
 > Die Begründung im Ablehnungsschreiben muss für den Kunden verständlich formuliert sein, nicht in Juristendeutsch.
