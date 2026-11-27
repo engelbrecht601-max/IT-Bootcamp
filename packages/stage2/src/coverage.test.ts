@@ -203,7 +203,7 @@ test("[T2-REQ-001] Vertrag beendet am Schadentag, dann nicht gedeckt", () => {
   );
 });
 
-test("[T2-REQ-001] Kein Drittschaden, dann nicht gedeckt", () => {
+test("[T2-REQ-001] Gebäude beschädigt, kein Drittschaden, dann nicht gedeckt", () => {
   const claim: Claim = {
     claimId: "SCH-2026-00204",
     meta: {
@@ -217,7 +217,7 @@ test("[T2-REQ-001] Kein Drittschaden, dann nicht gedeckt", () => {
         stage: 1,
         at: "2026-11-05T11:00:00Z",
         action: "erfasst",
-        note: "Eigenschaft, kein Drittschaden.",
+        note: "Schaden am versicherten Gebäude selbst.",
       },
     ],
     report: {
@@ -226,11 +226,11 @@ test("[T2-REQ-001] Kein Drittschaden, dann nicht gedeckt", () => {
       answers: {
         policyNumber: "GH-4712390",
         incidentDate: "28.10.2026",
-        description: "Rohrbruch in der Wohnung.",
+        description: "Dachschaden durch Sturm.",
         claimantName: "Hausverwaltung",
         claimantContact: "info@example.org",
-        claimedAmount: "8900 €",
-        damagedItem: "Küche",
+        claimedAmount: "15000 €",
+        damagedItem: "Dach",
       },
     },
     stage1: {
@@ -239,16 +239,16 @@ test("[T2-REQ-001] Kein Drittschaden, dann nicht gedeckt", () => {
       incidentDate: "2026-10-28",
       reportedAt: "2026-11-05T09:47:00Z",
       damageType: "Sachschaden",
-      description: "Rohrbruch in der Wohnung.",
+      description: "Dachschaden durch Sturm.",
       claimant: {
         name: "Hausverwaltung",
         contact: "info@example.org",
       },
-      claimedAmount: 8900.0,
+      claimedAmount: 15000.0,
       damagedItem: {
-        kind: "Einrichtungsgegenstand",
-        ageYears: 7,
-        label: "Einbauküche und Parkett",
+        kind: "Gebäude",
+        ageYears: 25,
+        label: "Dach",
       },
     },
   };
@@ -258,7 +258,7 @@ test("[T2-REQ-001] Kein Drittschaden, dann nicht gedeckt", () => {
   assert.strictEqual(
     result.stage2?.coverageDecision,
     "nicht gedeckt",
-    "coverageDecision muss 'nicht gedeckt' sein für Sachschaden, der kein Fahrzeug betrifft"
+    "coverageDecision muss 'nicht gedeckt' sein für Schaden am versicherten Gebäude selbst (kein Drittschaden)"
   );
 });
 
