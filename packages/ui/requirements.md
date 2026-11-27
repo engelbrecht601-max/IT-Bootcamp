@@ -71,10 +71,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich die Oberfläche mit einem Pfefferminzgrünen Hintergrund sehen.
 - **Akzeptanzkriterien:**
   1. Gegeben der Standardfall (SCH-2026-00101), wenn ich die Oberfläche im Browser öffne, dann ist der Hintergrund Pfefferminzgrün.
-- **Status:** umgesetzt
+- **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Der Farbtest ist zu lasch: Er lässt auch Dunkelrot (#900000) und Violett (#9000FF) als Pfefferminzgrün durch, würde also bei falscher Farbe grün bleiben. Die Umsetzung (#98FF98) selbst ist plausibel.
+- **Verifiziert:** nein, 2026-11-27: Der Farbtest ist noch zu locker: Ersetzt man das Pfefferminzgrün durch knalliges Neongrün (#00FF00), bleiben alle drei Tests grün, obwohl das kein Pfefferminzgrün ist. Der Test sollte ein helles, blasses Grün verlangen (Rot und Blau hoch, Grün am höchsten).
 
 ## Offene Fragen an die Fachperson
 
