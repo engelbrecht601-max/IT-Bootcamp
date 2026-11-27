@@ -1,6 +1,25 @@
 import type { Claim } from "./claim.js";
+import { readFileSync } from "fs";
+import { fileURLToPath } from "url";
+import { dirname, join } from "path";
 
 export type { Claim } from "./claim.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+// Stammdaten laden
+const contractData = JSON.parse(
+  readFileSync(join(__dirname, "../../../stammdaten/vertragsbestand.json"), "utf-8")
+);
+type ContractRecord = {
+  policyNumber: string;
+  policyHolder: string;
+  propertyManager: string | null;
+};
+const contracts = new Map<string, ContractRecord>(
+  contractData.map((c: ContractRecord) => [c.policyNumber, c])
+);
 
 /**
  * Stage 1: Schadenaufnahme.
@@ -125,6 +144,15 @@ export function run(claim: Claim): Claim {
     return undefined;
   };
 
+  // T1-REQ-003: Prüfe auf möglichen Eigenschaden (Hausverwaltung meldet statt VN)
+  const checkPropertyManagerClaim = (policyNumber: string, claimantName: string): string | undefined => {
+    const contract = contracts.get(policyNumber);
+    if (contract?.propertyManager && claimantName === contract.propertyManager) {
+      return "Möglicher Eigenschaden: Die Hausverwaltung des Versicherungsnehmers meldet.";
+    }
+    return undefined;
+  };
+
   // T1-REQ-002: Verspätete Meldung markieren
   const calculateIsOverdue = (incidentDateStr: string, receivedAtUTC: string): boolean => {
     // Parse incident date (ISO format: YYYY-MM-DD)
@@ -182,12 +210,16 @@ export function run(claim: Claim): Claim {
 
   const reportedAt = claim.report?.receivedAt ?? now;
   const isOverdue = calculateIsOverdue(incidentDate, reportedAt);
+  const normalizedPolicyNumber = normalizePolicyNumber(answers.policyNumber);
+
+  // T1-REQ-003: Prüfe auf möglichen Eigenschaden
+  const propertyManagerNote = checkPropertyManagerClaim(normalizedPolicyNumber, answers.claimantName);
 
   return {
     ...claim,
     stage1: {
       completedAt: now,
-      policyNumber: normalizePolicyNumber(answers.policyNumber),
+      policyNumber: normalizedPolicyNumber,
       incidentDate,
       reportedAt,
       damageType,
@@ -211,6 +243,7 @@ export function run(claim: Claim): Claim {
         stage: 1,
         at: now,
         action: "erfasst",
+        ...(propertyManagerNote && { note: propertyManagerNote }),
       },
     ],
     meta: {

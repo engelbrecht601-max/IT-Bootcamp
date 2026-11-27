@@ -79,6 +79,17 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 > Auslegungsentscheidung:
 > - Sechs-Monats-Frist: Genau sechs Monate nach dem Schadentag. Wenn der Schadentag der 31. eines Monats ist und es sechs Monate später keinen 31. gibt, gilt der Monatsletzte (z.B. 31.08. → 28.02.). Die Berechnung erfolgt immer nach deutscher Zeit (Europe/Berlin), nicht nach UTC. Ist die Meldung älter als diese Frist, wird `isOverdue` auf `true` gesetzt.
 
+### T1-REQ-003: Möglicher Eigenschaden markieren
+
+- **User Story:** Als Sachbearbeiter:in möchte ich erkennen, wenn die Meldung von der Hausverwaltung kommt statt vom Versicherungsnehmer selbst, damit der Kollege in der Deckungsprüfung sofort sieht, dass es ein Eigenschaden-Risiko gibt.
+- **Akzeptanzkriterien:**
+  1. Gegeben: Die Meldung SCH-2026-00103 mit Versicherungsscheinnummer „GH-4712390" (Versicherungsnehmer: Heinrich Kramer, Hausverwaltung: Hausverwaltung Kramer & Söhne GbR), Anspruchsteller „Hausverwaltung Kramer & Söhne GbR". Wenn: Die Aufnahme läuft. Dann: Im Trace-Eintrag steht eine Note „Möglicher Eigenschaden: Die Hausverwaltung des Versicherungsnehmers meldet."
+  2. Gegeben: Die Meldung SCH-2026-00101 mit Versicherungsscheinnummer „GH-4711023" (Versicherungsnehmer: Marta Albrecht, keine Hausverwaltung eingetragen), Anspruchsteller „Marta Albrecht". Wenn: Die Aufnahme läuft. Dann: Im Trace-Eintrag steht keine solche Note.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage1/src/index.ts
+- **Verifiziert:** 2026-11-27, Tests grün (3 von 3), Konformität Stufe 1 grün. Gegenprobe mit abgewandelten Eingaben: Note kommt nur, wenn der Melder die im Vertragsbestand eingetragene Hausverwaltung ist (auch bei anderer Hausverwaltung GH-4711587); Versicherungsnehmer selbst, Hausverwaltung unter fremdem Vertrag oder Vertrag ohne Hausverwaltung ergeben keine Note. Lücke (nicht im Kriterium): Name wird exakt verglichen, ein Leerzeichen am Ende oder andere Groß-/Kleinschreibung löst die Note nicht aus.
+
 ## Offene Fragen an die Fachperson
 
 - Wie geht die Schadenaufnahme damit um, wenn die Angabe des Melders und der Hergang nicht zusammenpassen? (Die Fachperson hat darum gebeten, einen Fall durchzuspielen.)
