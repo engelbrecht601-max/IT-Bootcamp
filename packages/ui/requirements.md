@@ -50,9 +50,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich in der Detailansicht das Schadendatum und das Meldedatum sehen, damit ich weiß, wie lange ein Fall schon liegt.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Vorgang SCH-2026-00102, Schadendatum 19.12.2025, Meldedatum 04.11.2026. Wenn ich die Detailansicht aufrufe, dann sehe ich beide Daten in deutschem Format (19.12.2025 und 04.11.2026).
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
