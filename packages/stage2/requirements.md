@@ -66,7 +66,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Prüfung lehnt jeden Sachschaden als Eigentumsschaden ab, sobald im Freitext nicht zufällig Nachbarwohnung, Mieterwohnung oder Nachbarhaus steht. Wasserschaden im Treppenhaus bei Mieter Schmidt, Wasser aus der Wohnung darüber und Einliegerwohnung des Nachbarn werden fälschlich als nicht gedeckt mit Hinweis Eigentumsschaden abgelehnt. Die Begründung wird nicht geprüft, und wer die Wohnung nutzt, wird nie ausgewertet.
+- **Verifiziert:** nein, 2026-11-27: Die Prüfung lehnt jeden Sachschaden als Eigentumsschaden ab, sobald im Freitext zufällig kein Wort wie Nachbar oder Mieter steht (z. B. Wasser aus der Wohnung darüber, Mauerschaden durch Brand: nicht gedeckt mit Hinweis Eigentumsschaden). Wer die Wohnung nutzt, wird nie ausgewertet; die Begründung behauptet mehr, als der Code prüft.
 
 ## Offene Fragen an die Fachperson
 
