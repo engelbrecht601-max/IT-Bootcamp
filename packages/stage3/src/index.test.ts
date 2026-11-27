@@ -553,3 +553,171 @@ describe("[T3-REQ-003] Ablehnungsgründe prüfen", () => {
   });
 
 });
+
+describe("[T3-REQ-004] Hohe Kostenvoranschläge als vorläufig bewerten", () => {
+  test("[T3-REQ-004] Sachschaden über 5.000 € wird als vorläufig bewertet", () => {
+    // T3-REQ-004 Kriterium 1-3: KVA 8.900 € über 5.000 €, SB 250 €
+    const claim: Claim = {
+      claimId: "test-req-004-001",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        damageType: "Sachschaden",
+        costEstimate: 8900,
+        damagedItem: "Fassade",
+      },
+      stage2: {
+        coverageDecision: "gedeckt",
+        deductible: 250,
+      },
+    };
+
+    const result = run(claim);
+
+    // Muss als provisional markiert sein
+    assert.strictEqual(result.stage3?.provisional, true, "Should mark as provisional when cost estimate > 5000");
+    // Betrag muss korrekt berechnet sein: 8900 - 250 = 8650
+    assert.strictEqual(result.stage3?.assessedAmount, 8650);
+  });
+
+  test("[T3-REQ-004] Sachschaden über 5.000 € enthält Hinweis 'Gutachter beauftragt'", () => {
+    // T3-REQ-004 Kriterium 3: Hinweis muss vermerkt sein
+    const claim: Claim = {
+      claimId: "test-req-004-002",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        damageType: "Sachschaden",
+        costEstimate: 8900,
+        damagedItem: "Dachschaden",
+      },
+      stage2: {
+        coverageDecision: "gedeckt",
+        deductible: 250,
+      },
+    };
+
+    const result = run(claim);
+
+    // Der Hinweis muss irgendwo im Ergebnis auftauchen (Berechnung oder Trace)
+    const hasNote =
+      result.stage3?.calculation?.includes("Gutachter beauftragt") ||
+      result.trace.some(t => t.note?.includes("Gutachter beauftragt"));
+
+    assert(hasNote, "Should include 'Gutachter beauftragt' in calculation or trace");
+  });
+
+  test("[T3-REQ-004] mit modifizierter Musterakte: 7.500 € KVA, 300 € SB ergibt 7.200 € vorläufig", () => {
+    // Abgewandelte Werte der Standardakte, um zu prüfen, dass nicht nur die exact gemeldeten Werte gehandhabt werden
+    const claim: Claim = {
+      claimId: "test-req-004-003",
+      meta: {
+        contractVersion: "1.1.0",
+        createdAt: "2026-11-03T08:12:00Z",
+        currentStage: 2,
+        testCase: "Standardfall",
+      },
+      trace: [
+        {
+          stage: 1,
+          at: "2026-11-03T08:40:00Z",
+          action: "erfasst",
+          note: "Meldung vollständig, Kostenvoranschlag vorliegen.",
+        },
+        {
+          stage: 2,
+          at: "2026-11-04T10:15:00Z",
+          action: "geprüft",
+          note: "Deckung bestätigt.",
+        },
+      ],
+      report: {
+        receivedAt: "2026-11-03T08:12:00Z",
+        channel: "Formular",
+        answers: {
+          costEstimate: "7.500 € KVA",
+        },
+      },
+      stage1: {
+        completedAt: "2026-11-03T08:40:00Z",
+        damageType: "Sachschaden",
+        costEstimate: 7500,
+        damagedItem: "Fassade",
+      },
+      stage2: {
+        completedAt: "2026-11-04T10:15:00Z",
+        coverageDecision: "gedeckt",
+        deductible: 300,
+      },
+    };
+
+    const result = run(claim);
+
+    // Betrag: 7500 - 300 = 7200
+    assert.strictEqual(result.stage3?.assessedAmount, 7200, "Should calculate 7500 - 300 = 7200");
+    assert.strictEqual(result.stage3?.provisional, true, "Should be marked provisional");
+  });
+
+  test("[T3-REQ-004] Sachschaden unter 5.000 € wird nicht als vorläufig bewertet", () => {
+    // Grenzfall: exakt unter 5.000 €
+    const claim: Claim = {
+      claimId: "test-req-004-004",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        damageType: "Sachschaden",
+        costEstimate: 4999,
+        damagedItem: "Fenster",
+      },
+      stage2: {
+        coverageDecision: "gedeckt",
+        deductible: 250,
+      },
+    };
+
+    const result = run(claim);
+
+    // Sollte NICHT als provisional markiert sein
+    assert.strictEqual(result.stage3?.provisional, false, "Should NOT be provisional when cost estimate <= 5000");
+  });
+
+  test("[T3-REQ-004] Sachschaden genau 5.000 € ist Grenzfall", () => {
+    // Grenzfall: exakt 5.000 € - muss geklärt werden, ob dies provisional ist
+    const claim: Claim = {
+      claimId: "test-req-004-005",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        damageType: "Sachschaden",
+        costEstimate: 5000,
+        damagedItem: "Dach",
+      },
+      stage2: {
+        coverageDecision: "gedeckt",
+        deductible: 250,
+      },
+    };
+
+    const result = run(claim);
+
+    // Die Anforderung sagt "über 5.000 €", also exakt 5.000 sollte NICHT provisional sein
+    assert.strictEqual(result.stage3?.provisional, false, "Cost estimate of exactly 5000 should NOT be provisional");
+  });
+
+});
