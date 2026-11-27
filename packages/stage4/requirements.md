@@ -61,7 +61,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Das Kriterium verlangt, dass der abgeschlossene Vorgang ein Ablehnungsschreiben enthält; die Umsetzung (packages/stage4/src/index.ts) legt nur Entscheidung und Begründung ab, es entsteht kein Schreiben, und kein Test prüft eines. Entscheidung und Begründung selbst kommen korrekt aus der Akte (mit geänderter Begründung geprüft).
 
 > Die Ablehnung ist kein Fehler, sondern ein normales Ergebnis: Der `stage4`-Block wird erstellt mit `settlementDecision = "Ablehnung"` und der Grund wird in `rejectionReason` aus der Deckungsprüfung dokumentiert. Das Ablehnungsschreiben ist Aufgabe der UI/Integration.
 
