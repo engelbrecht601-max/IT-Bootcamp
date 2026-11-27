@@ -211,6 +211,60 @@ export function run(claim: Claim): Claim {
     }
   }
 
+  // T1-REQ-004: Extract injury description for personal injury claims
+  const extractInjury = (desc: string, type: string | undefined): string | undefined => {
+    if (type !== "Personenschaden") {
+      return undefined;
+    }
+
+    // Pattern 1: "X bricht sich ... Y" → "Y gebrochen"
+    const breakMatch = desc.match(/bricht\s+sich\s+(?:den\s+)?(.+?)(?:\s+gegen|\s+auf|,|\.|$)/i);
+    if (breakMatch) {
+      const bodyPart = breakMatch[1].trim();
+      return `${bodyPart} gebrochen`;
+    }
+
+    // Pattern 2: "... N Verletzten"
+    const numberMatch = desc.match(/(\d+)\s+Verletzten/i);
+    if (numberMatch) {
+      return `${numberMatch[1]} Verletzungen`;
+    }
+
+    // Pattern 3: "erleidet ... X" - extract up to "beim", "durch", etc.
+    const sufferMatch = desc.match(/erleidet\s+([A-Za-zäöüß]+(?:\s+[A-Za-zäöüß]+)?)(?:\s+beim|\s+durch|,|\.|$)/i);
+    if (sufferMatch) {
+      return sufferMatch[1].trim();
+    }
+
+    // Generic keywords
+    const keywords: Record<string, string> = {
+      brandwunden: "Brandwunden",
+      verletzung: "Verletzung",
+      bruch: "Bruch",
+      prellungen: "Prellungen",
+    };
+
+    for (const [keyword, label] of Object.entries(keywords)) {
+      if (desc.toLowerCase().includes(keyword)) {
+        return label;
+      }
+    }
+
+    return undefined;
+  };
+
+  // T1-REQ-005: Extract and normalize cost estimate and claimed amount if present
+  const normalizeAmount = (input: string | undefined): number | undefined => {
+    if (!input) return undefined;
+    const match = input.match(/(\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\d+(?:,\d{2})?)\s*€/);
+    if (match) {
+      let numStr = match[1];
+      numStr = numStr.replace(/\./g, "").replace(",", ".");
+      return parseFloat(numStr);
+    }
+    return undefined;
+  };
+
   const stage1 = {
     policyNumber: normalizedPolicyNum,
     incidentDate: normalizeDate(answers.incidentDate),
@@ -219,6 +273,9 @@ export function run(claim: Claim): Claim {
       name: answers.claimantName,
     },
     damageType,
+    injury: extractInjury(description, damageType),
+    claimedAmount: normalizeAmount(answers.claimedAmount),
+    costEstimate: normalizeAmount(answers.costEstimate),
     reportedAt: claim.report.receivedAt,
     completedAt: now,
     requiresClassification: !providedDamageType,

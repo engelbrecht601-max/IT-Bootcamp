@@ -71,6 +71,32 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (3/3), prüfen potentialSelfDamage direkt. Abgewandelt geprüft: Hausverwaltung und Versicherungsnehmer von GH-4712390 true, Max Müller false, andere Schreibweise der Scheinnummer true, unbekannte Nummer GH-9999999 false; Werte kommen aus dem Vertragsbestand. Conformance Stage 1 grün. Lücke: Tests prüfen weder Hinweistext noch andere Verträge.
 
+### T1-REQ-004: Verletzungen bei Personenschäden erfassen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich die Verletzung bei einem Personenschaden in Stichworten aufzeichnen, damit die Schadenbewertung die Art und das Ausmaß der Verletzung kennt.
+- **Akzeptanzkriterien:**
+  1. Gegeben eine Meldung mit Personenschaden "Besucher bricht sich den Arm", wenn die Meldung verarbeitet wird, dann wird die Verletzung "Arm gebrochen" im `stage1`-Block erfasst.
+  2. Gegeben eine Meldung mit Sachschaden "Dachziegel fällt auf Auto", wenn die Meldung verarbeitet wird, dann bleibt das Verletzungsfeld leer (null).
+  3. Gegeben eine Meldung mit "Hausbrand mit 3 Verletzten", wenn die Meldung verarbeitet wird, dann wird "3 Verletzungen" als Stichwort erfasst.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage1/src/index.ts
+- **Verifiziert:** 2026-11-27, Tests grün (4/4). Abgewandelt geprüft: Fuß, 5 Verletzte, ohne angegebene Schadenart (wird als Personenschaden erkannt), Sachschaden bleibt leer, Brandwunden/Prellungen kommen aus dem Text; Conformance Stage 1 grün. Lücken: bei 'das Bein'/'die Hand' entsteht 'das Bein gebrochen' (Artikel bleibt stehen); andere Verletzungen (z. B. verstaucht) bleiben leer; leeres Feld ist undefined statt null, Test akzeptiert beides.
+
+### T1-REQ-005: Kostenvoranschlag erfassen
+
+- **User Story:** Als Sachbearbeiterin möchte ich einen Kostenvoranschlag (falls vorhanden) separat von der Forderung erfassen, damit die Schadenbewertung beide Beträge vergleichen kann.
+- **Akzeptanzkriterien:**
+  1. Gegeben eine Meldung mit claimedAmount "2.340 €" und costEstimate "2.340,00 € (Kostenvoranschlag Autohaus Brandt)", wenn die Meldung verarbeitet wird, dann werden der normalisierte Kostenvoranschlag-Betrag "2340.00" im `stage1`-Block erfasst.
+  2. Gegeben eine Meldung ohne costEstimate (wie beim Personenschaden mit Handgelenksbruch), wenn die Meldung verarbeitet wird, dann bleibt das Kostenvoranschlag-Feld leer (null).
+  3. Gegeben eine Meldung mit costEstimate "5.000 €" aber claimedAmount "4.500 €", wenn die Meldung verarbeitet wird, dann werden beide unterschiedlichen Beträge erfasst (Kostenvoranschlag "5000.00", Forderung "4500.00").
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage1/src/index.ts packages/stage1/src/cost.test.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T1-REQ-005: 3 Tests grün (Standardfall 2340, ohne Kostenvoranschlag leer, 5000 gegen 4500). Abgewandelte Eingabe (1.250,50 € und 1234,50 €) ergibt 1250.5 und 1234.5, die Beträge kommen also aus der Eingabe, nichts ist fest eingetragen. pnpm conformance 1 grün. Lücken: Betrag wird als Zahl (Vertrag verlangt Zahl), nicht als Text '2340.00' gespeichert. Fehlender Kostenvoranschlag ist undefined statt null, der Test erlaubt beides. Schreibweisen mit 'EUR' oder 'Euro' statt € werden nicht erkannt, Feld bleibt dann leer. Beides liegt außerhalb der Kriterien.
+
+> Der Kostenvoranschlag ist der schriftliche Betrag einer Werkstatt oder eines Handwerksbetriebs. Die Forderung dagegen nennt der Anspruchsteller selbst. Beide werden separat erfasst; oft sind sie gleich, aber nicht immer.
+
 ## Offene Fragen an die Fachperson
 
 - 

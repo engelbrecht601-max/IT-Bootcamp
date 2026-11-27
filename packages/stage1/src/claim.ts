@@ -41,6 +41,9 @@ export interface Stage1 {
   requiresClassification?: boolean;
   late: boolean;
   potentialSelfDamage: boolean;
+  injury?: string | null;
+  claimedAmount?: number;
+  costEstimate?: number;
 }
 
 export interface Claim {
