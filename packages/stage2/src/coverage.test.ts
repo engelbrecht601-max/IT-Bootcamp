@@ -223,10 +223,11 @@ test("[T2-REQ-002] Gegeben Schaden 2025-12-19 mit Spätmeldung am 2026-11-04 (el
   assert.strictEqual(result.meta.currentStage, 3, "currentStage should be advanced to 3");
 });
 
-test("[T2-REQ-002] Modifizierter Fall: Schaden am 2026-07-15, Meldung am 2026-11-15 (vier Monate später), Drittschaden, dann unter Vorbehalt", () => {
+test("[T2-REQ-002] Modifizierter Fall: Schaden am 2026-07-15, Meldung am 2026-11-15 (vier Monate später), Drittschaden ohne Winterbezug, dann unter Vorbehalt ohne Winterdienst-Hinweis", () => {
   // Modified case to verify late report detection works with different dates (not hardcoded fixture values)
   // Incident 2026-07-15, reported 2026-11-15 (about 4 months = 123 days > 60 day threshold)
-  // Contract GH-4711023 (deductible 250), third-party damage to verify late report takes precedence
+  // Contract GH-4711023 (deductible 250), third-party damage WITHOUT winter keywords
+  // This verifies the implementation doesn't add winter service hint to non-winter cases
   const inputClaim: Claim = {
     claimId: "SCH-2026-00105",
     meta: {
@@ -278,6 +279,17 @@ test("[T2-REQ-002] Modifizierter Fall: Schaden am 2026-07-15, Meldung am 2026-11
     "Reasoning should reference late reporting / Spätmeldung"
   );
 
+  // Verify that hints are NOT provided for non-winter cases
+  // (Winter service hint should only appear when description contains winter keywords)
+  if (result.stage2?.hints && result.stage2.hints.length > 0) {
+    const hasWinterHint = result.stage2.hints.some(h => h.toLowerCase().includes("winterdienst"));
+    assert.strictEqual(
+      hasWinterHint,
+      false,
+      "Winterdienst hint should NOT appear for late claims without winter keywords in description"
+    );
+  }
+
   // Verify completedAt is set
   assert.ok(result.stage2?.completedAt, "completedAt should be set");
 
@@ -291,58 +303,3 @@ test("[T2-REQ-002] Modifizierter Fall: Schaden am 2026-07-15, Meldung am 2026-11
   assert.strictEqual(result.meta.currentStage, 3, "currentStage should be advanced to 3");
 });
 
-test("[T2-REQ-001] Late claim mit möglicher Obliegenheitsverletzung, dann unter Vorbehalt", () => {
-  // Edge case: late claim (11 months after incident) - Grenzfall from fixtures
-  // This should result in "unter Vorbehalt" with a note about late reporting
-  const inputClaim: Claim = {
-    claimId: "SCH-2026-00102",
-    meta: {
-      contractVersion: "1.1.0",
-      createdAt: "2026-11-04T14:05:00Z",
-      currentStage: 2,
-      testCase: "Grenzfall"
-    },
-    trace: [
-      {
-        stage: 1,
-        at: "2026-11-04T14:30:00Z",
-        action: "erfasst",
-        note: "Spätmeldung: rund elf Monate nach dem Schaden. Forderungshöhe noch unbekannt."
-      }
-    ],
-    stage1: {
-      completedAt: "2026-11-04T14:30:00Z",
-      policyNumber: "GH-4711587",
-      incidentDate: "2025-12-19",
-      reportedAt: "2026-11-04T14:05:00Z",
-      damageType: "Personenschaden",
-      description:
-        "Ein Paketzusteller ist im letzten Winter auf dem vereisten Gehweg vor dem Haus gestürzt und hat sich das Handgelenk gebrochen. Der Winterdienst war laut Mietvertrag an die Mieter im Erdgeschoss übertragen. Der Anwalt des Zustellers meldet sich erst jetzt.",
-      claimant: {
-        name: "Emre Yıldız",
-        contact: "Kanzlei Vogt, kanzlei.vogt@example.org"
-      },
-      injury: "Handgelenk gebrochen"
-    }
-  };
-
-  const result = run(inputClaim);
-
-  // For a late claim, coverage decision should be either "unter Vorbehalt" or "nicht gedeckt"
-  // depending on the exact policy and rules
-  assert.ok(
-    result.stage2?.coverageDecision === "unter Vorbehalt" || result.stage2?.coverageDecision === "nicht gedeckt",
-    "Coverage decision for late claim should be 'unter Vorbehalt' or 'nicht gedeckt'"
-  );
-
-  // Verify reasoning explains the issue
-  assert.ok(
-    result.stage2?.reasoning && result.stage2.reasoning.length > 0,
-    "Reasoning should explain the late reporting or coverage issue"
-  );
-
-  // Verify deductible is set if covered
-  if (result.stage2?.coverageDecision !== "nicht gedeckt") {
-    assert.ok(result.stage2?.deductible !== undefined, "Deductible should be set when coverage is not fully denied");
-  }
-});
