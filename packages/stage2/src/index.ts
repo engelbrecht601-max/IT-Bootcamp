@@ -1,4 +1,4 @@
-import type { Claim } from "./claim.js";
+import type { Claim, Stage2Block } from "./claim.js";
 import { readFileSync } from "fs";
 import { join, resolve } from "path";
 import { fileURLToPath } from "url";
@@ -28,8 +28,8 @@ function isPolicyValid(policy: PolicyRecord, incidentDate: string): boolean {
 }
 
 function isThirdPartyDamage(claim: Claim): boolean {
-  // T2-REQ-001: Drittschaden ist fremdes Eigentum (Fahrzeug, Fenster, Einrichtung), aber nicht Personenschäden.
-  if (claim.stage1?.damageType === "Personenschaden") return false;
+  // T2-REQ-001: Drittschaden ist fremdes Eigentum (Fahrzeug, Fenster, Einrichtung).
+  // Ob Mensch oder Sache betroffen ist, spielt laut Fachperson keine Rolle (Eigenschaden und Spätmeldung: T2-REQ-002/003).
   const damagedItem = claim.stage1?.damagedItem;
   if (!damagedItem) return false;
   const thirdPartyKinds = ["Fahrzeug", "Fenster", "Einrichtungsgegenstand"];
@@ -70,7 +70,7 @@ export function run(claim: Claim): Claim {
   const policyNumber = claim.stage1?.policyNumber;
   const policy = policies.find((p) => p.policyNumber === policyNumber);
 
-  let coverageDecision: string = "nicht gedeckt";
+  let coverageDecision: Stage2Block["coverageDecision"] = "nicht gedeckt";
   let reasoning: string = "";
 
   if (!claim.stage1?.incidentDate || !claim.stage1?.reportedAt) {

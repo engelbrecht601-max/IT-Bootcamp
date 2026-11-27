@@ -31,3 +31,21 @@ Sagt mir, an welchem dieser Punkte ihr tiefer einsteigen wollt, dann gebe ich eu
 **3. Rechtzeitige Meldung.** Es gilt die Frist von sechs Monaten, gerechnet in Kalendertagen. Bei einem Schaden am 15.03. ist die Meldung am 15.09. noch rechtzeitig. Am 16.09. ist sie verspätet. Das ist kein Ablehnungsgrund. Ich gebe Deckung "unter Vorbehalt" und notiere die Obliegenheitsverletzung. Dazu schreibe ich eine Begründung, die der Kunde versteht.
 
 Zu welchem Punkt wollt ihr Grenzfälle durchgehen?
+
+**Gruppe:** Ist ein verletzter Mensch, zum Beispiel ein Paketzusteller, auch ein Drittschaden?
+
+**Fachperson:** Ja, ein Paketzusteller ist ein klassischer Dritter. Er hat mit dem Gebäude nichts zu tun, er gehört nicht zum Eigentümer und nutzt keine Räume des Eigentümers. Stürzt er zum Beispiel auf dem Weg zur Haustür, weil eine Stufe defekt ist, ist das ein Drittschaden. Für die Deckung spielt es bei mir keine Rolle, ob ein Mensch oder eine Sache betroffen ist. Ich schaue nur, ob der Geschädigte ein Dritter ist und nicht der Eigentümer selbst oder sein eigener Bereich. Wie hoch der Schaden ist, beurteile ich nicht, das macht die Bewertung.
+
+**Gruppe:** Woran erkennen Sie, dass es ein Eigenschaden ist?
+
+**Fachperson:** Ich erkenne einen Eigenschaden an zwei Dingen.
+
+Erstens daran, wer den Anspruch stellt. Das ist der Versicherungsnehmer selbst oder seine Hausverwaltung. Dann geht es um das eigene Gebäude, und das ist ein Eigenschaden.
+
+Zweitens daran, was im Hergang steht. Nennt er Räume, die der Eigentümer selbst nutzt, etwa "selbst genutzt" oder "selbst bewohnt", ist es ein Eigenschaden. Ein Beispiel: Ein Rohrbruch setzt die Einliegerwohnung unter Wasser, die der Eigentümer selbst bewohnt. Das ist nicht gedeckt. Steht dagegen "vermietet" dabei, ist der Mieter ein Dritter, und es ist ein Drittschaden.
+
+Ein Eigenschaden gehört in die Wohngebäudeversicherung, nicht in die Gebäudehaftpflicht.
+
+**Gruppe:** Was geben Sie im ganz normalen Fall, wenn alles passt, an die Schadenbewertung weiter?
+
+**Fachperson:** Im Normalfall, wenn alles passt, gebe ich die Entscheidung "gedeckt" weiter. Dazu kommt der Selbstbehalt von 250 € je Schadenfall, den gebe ich immer mit, egal wie viele Geschädigte es gibt. Abziehen tun ihn dann andere, nicht ich. Eine Begründung brauche ich bei "gedeckt" nicht, die schreibe ich nur bei "nicht gedeckt" oder "unter Vorbehalt".
