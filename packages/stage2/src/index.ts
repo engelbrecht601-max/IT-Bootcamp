@@ -28,10 +28,10 @@ function isPolicyValid(policy: PolicyRecord, incidentDate: string): boolean {
 }
 
 function isThirdPartyDamage(claim: Claim): boolean {
-  // T2-REQ-001: Drittschaden ist fremdes Eigentum (Fahrzeug, Fenster, Einrichtung). Versicherte Gebäudeteile ohne Benennnung sind nicht gedeckt.
+  // T2-REQ-001: Drittschaden ist fremdes Eigentum (Fahrzeug, Einrichtung). Gebäudeteile sind nicht gedeckt.
   const damagedItem = claim.stage1?.damagedItem;
   if (!damagedItem) return false;
-  const thirdPartyKinds = ["Fahrzeug", "Fenster", "Einrichtungsgegenstand"];
+  const thirdPartyKinds = ["Fahrzeug", "Einrichtungsgegenstand"];
   return thirdPartyKinds.includes(damagedItem.kind);
 }
 
@@ -72,7 +72,9 @@ export function run(claim: Claim): Claim {
   let coverageDecision: string = "nicht gedeckt";
   let reasoning: string = "";
 
-  if (!policy) {
+  if (!claim.stage1?.incidentDate || !claim.stage1?.reportedAt) {
+    reasoning = "Schadentag oder Meldezeitpunkt fehlen.";
+  } else if (!policy) {
     reasoning = "Versicherungsnehmer unbekannt.";
   } else if (!isPolicyValid(policy, claim.stage1?.incidentDate)) {
     reasoning = "Versicherungsvertrag war am Schadentag nicht aktiv.";
