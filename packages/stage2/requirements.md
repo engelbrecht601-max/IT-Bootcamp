@@ -53,7 +53,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts packages/stage2/src/coverage.test.ts
-- **Verifiziert:** nein, 2026-11-27: Der Winterdienst-Hinweis kommt nur bei wenigen exakten Stichwörtern: Ein Zusteller auf dem vereisten Gehweg gestürzt, Sturz bei Glatteis auf der Treppe oder Schneelast vom Dach ergeben bei elf Monaten Verspätung keinen Hinweis (abgewandelte Akten per run(), Hinweise leer; isWinterServiceCase in packages/stage2/src/index.ts). Nur die Musterakte mit dem Wort Winterdienst im Text klappt.
+- **Verifiziert:** nein, 2026-11-27: Der Winterdienst-Hinweis erscheint nur bei wenigen exakten Stichwörtern: Bei vereistem Gehweg, Glatteis auf der Treppe oder Schneelast vom Dach bleibt er bei elf Monaten Verspätung aus (Prüfung mit abgewandelten Akten per run(), Hinweise leer; isWinterServiceCase in packages/stage2/src/index.ts, Wortgrenzen-Regex).
 
 ## Offene Fragen an die Fachperson
 
