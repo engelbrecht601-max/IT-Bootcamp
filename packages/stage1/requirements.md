@@ -64,7 +64,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben eine Meldung von der Hausverwaltung „Hausverwaltung Kramer & Söhne GbR" zur Police GH-4712390 (der Versicherungsnehmer ist Heinrich Kramer); wenn ich sie verarbeite, dann wird das als möglicher Eigenschaden markiert.
   2. Gegeben eine Meldung vom Versicherungsnehmer selbst zur selben Police; wenn ich sie verarbeite, dann wird das als möglicher Eigenschaden markiert.
   3. Gegeben eine Meldung von einem Dritten wie einem Anwalt zur selben Police; wenn ich sie verarbeite, dann wird das nicht als Eigenschaden markiert.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
