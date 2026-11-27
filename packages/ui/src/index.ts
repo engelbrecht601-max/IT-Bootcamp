@@ -47,28 +47,45 @@ export function run(claim: Claim, rejectedClaims?: Claim[]): string {
   // T5-REQ-006: Navigation zwischen abgelehnten Fällen
   let navigationSection = "";
   if (isRejected) {
-    let buttonAttributes = `class="next-rejected-button" style="padding: 10px 20px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px;"`;
+    let buttonAttributes = `class="next-rejected-button" style="padding: 10px 20px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px;" id="next-rejected-btn"`;
+    let nextClaimHtml = "";
+    let isButtonActive = false;
 
     if (rejectedClaims && rejectedClaims.length > 0) {
       const currentIndex = rejectedClaims.findIndex((c) => c.claimId === claim.claimId);
-      const isLastCase = currentIndex === rejectedClaims.length - 1;
 
-      if (isLastCase) {
+      // If current claim is not in the list or is the last case, disable the button
+      if (currentIndex === -1 || currentIndex === rejectedClaims.length - 1) {
         buttonAttributes += ` disabled`;
       } else if (currentIndex >= 0 && currentIndex < rejectedClaims.length - 1) {
         const nextClaim = rejectedClaims[currentIndex + 1];
-        buttonAttributes += ` data-next-claim="${nextClaim.claimId}" href="#claim-${nextClaim.claimId}"`;
+        const nextStage4 = nextClaim.stage4 as any;
+        const nextRejectionReason = nextClaim.stage2?.reasoning || "";
+
+        buttonAttributes += ` data-next-claim="${nextClaim.claimId}"`;
+        isButtonActive = true;
+
+        // Generate hidden HTML for the next claim that will be shown on button click
+        nextClaimHtml = `<div id="next-claim-content" style="display: none;">
+          <div class="claim-id">${nextClaim.claimId}</div>
+          <div class="claimant-name">${(nextClaim.stage1 as any)?.claimant?.name || "Unbekannt"}</div>
+          ${nextClaim.meta.currentStage === 4 && nextStage4 ? `<div class="status completed">${getStageLabel(nextClaim.meta.currentStage)} · ✓ Abgeschlossen</div>` : `<div class="status">Stage: ${getStageLabel(nextClaim.meta.currentStage)}</div>`}
+          <div class="critical-status rejection">Abgelehnt!</div>
+          ${nextClaim.stage1?.damageType ? `<div class="damage-type">${nextClaim.stage1.damageType}</div>` : ""}
+          ${nextRejectionReason ? `<div class="rejection-reason" style="font-size: 24px; font-weight: bold; padding: 12px; background-color: #fff3cd; border-left: 4px solid #d39e00; margin: 12px 0;"><p style="margin: 0; color: #333;">${nextRejectionReason}</p></div>` : ""}
+        </div>`;
       }
     }
 
-    navigationSection = `<div class="navigation" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #ccc;"><button ${buttonAttributes}>Nächster abgelehnter Fall</button></div>`;
+    navigationSection = `<div class="navigation" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #ccc;"><button ${buttonAttributes}>Nächster abgelehnter Fall</button></div>
+    ${nextClaimHtml}`;
   }
 
   // T5-REQ-004: Pfefferminzgrüner Hintergrund für die Oberfläche
   // T5-REQ-005: Logo der Pfefferminzia AG
   return `<main style="background-color: #98DF94; padding: 20px; min-height: 100vh;">
     <div class="logo" style="font-weight: bold; font-size: 24px; margin-bottom: 20px;">Pfefferminzia AG</div>
-    <div class="claim-row">
+    <div class="claim-row" id="current-claim">
       <div class="claim-id">${claim.claimId}</div>
       <div class="claimant-name">${claimantName}</div>
       ${statusSection}
@@ -76,7 +93,21 @@ export function run(claim: Claim, rejectedClaims?: Claim[]): string {
       ${detailsSection}
       ${navigationSection}
     </div>
-  </main>`;
+  </main>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const nextBtn = document.getElementById('next-rejected-btn');
+      if (nextBtn && !nextBtn.disabled) {
+        nextBtn.addEventListener('click', function() {
+          const currentClaim = document.getElementById('current-claim');
+          const nextClaimContent = document.getElementById('next-claim-content');
+          if (currentClaim && nextClaimContent) {
+            currentClaim.innerHTML = nextClaimContent.innerHTML;
+          }
+        });
+      }
+    });
+  </script>`;
 }
 
 function getStageLabel(stage: number): string {
