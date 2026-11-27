@@ -14,3 +14,11 @@ Die Auszahlungshöhe berechne ich nicht selbst. Ich zahle genau den Betrag, den 
 
 Ob ein Schaden voll oder nur teilweise anerkannt wird, entscheidet die Bewertung. Dazu fragt ihr am besten die Kollegin oder den Kollegen dort.
 
+**Gruppe:** Welche Informationen muss der abschließende Bescheid enthalten und welche formalen Anforderungen müssen dabei berücksichtigt werden?
+
+**Fachperson:** Ich gehe davon aus, dass ihr das Ablehnungsschreiben meint. Das ist bei mir der einzige Bescheid. Es enthält drei Dinge: die Schadennummer, die Begründung aus der Deckungsprüfung in Kundensprache und den Hinweis, dass der Versicherungsnehmer innerhalb eines Monats widersprechen kann. Ohne dieses Schreiben gibt es keine Ablehnung.
+
+Ist der Schaden gedeckt, aber nach dem Selbstbehalt bleiben 0 €, steht im Schreiben: „Nach Abzug des Selbstbehalts bleibt kein ersatzfähiger Betrag".
+
+Weitere formale Vorgaben für das Schreiben gibt es in unseren Fällen nicht. Dafür braucht ihr keine Regel.
+
