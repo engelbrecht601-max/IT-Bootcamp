@@ -22,7 +22,7 @@ export function run(claim: Claim): Claim {
   const isGedeckt = coverageDecision === "gedeckt";
   const isAssessmentComplete = !isProvisional;
   const hasAmount = assessedAmount && assessedAmount > 0;
-  const withinLimit = assessedAmount <= 10000;
+  const withinLimit = assessedAmount ? assessedAmount <= 10000 : false;
   const hasRecipient = !!claim.stage1?.claimant?.name;
 
   if (isGedeckt && isAssessmentComplete && hasAmount && withinLimit && hasRecipient) {

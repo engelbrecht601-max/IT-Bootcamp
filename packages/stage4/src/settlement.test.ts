@@ -57,8 +57,11 @@ test("[T4-REQ-001] Gegeben anderer bewerteter Betrag, dann wird dieser Betrag fr
   const claim = JSON.parse(JSON.stringify(standardfallFixture)) as Claim;
 
   // Modify the assessed amount to verify the implementation uses the actual value
-  if (!claim.stage3) claim.stage3 = {};
-  claim.stage3.assessedAmount = 5500.0;
+  if (!claim.stage3) claim.stage3 = { assessedAmount: 5500.0, provisional: false };
+  else {
+    claim.stage3.assessedAmount = 5500.0;
+    claim.stage3.provisional = false;
+  }
   claim.stage3.calculation = "7.000,00 € KVA − 1.500,00 € SB = 5.500,00 €";
 
   const result = run(claim);
