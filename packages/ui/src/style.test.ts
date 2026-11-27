@@ -10,55 +10,56 @@ function loadFixture(path: string): Claim {
   return JSON.parse(content) as Claim;
 }
 
-test("[T5-REQ-004] Standardfall zeigt Pfefferminzgrünen Hintergrund", () => {
+test("[T5-REQ-004] Standardfall zeigt helles Pfefferminzgrün mit korrekten RGB-Bereichen", () => {
   const claim = loadFixture("fixtures/4-ende/standardfall.json");
   const html = run(claim);
 
-  // T5-REQ-004: Check for peppermint green background specifically
-  // Peppermint green is typically #98FF98 or similar light green colors
-  // Must be strict to avoid false positives like #900000 (dark red) or #9000FF (violet)
+  // T5-REQ-004: Hintergrund muss helles Pfefferminzgrün sein
+  // RGB-Werte: Rot: 100–200, Grün: >200, Blau: 100–200
+  // Beispiel: RGB(152, 223, 148)
 
-  // Extract the background-color value from the HTML
   const bgColorMatch = html.match(/background-color\s*:\s*([^;]+)/);
-  assert.ok(bgColorMatch, "HTML should contain a background-color style");
+  assert.ok(bgColorMatch, "HTML muss ein background-color Stil enthalten");
 
   const bgColorValue = bgColorMatch[1].trim().toLowerCase();
-
-  // Validate it's a peppermint green (greenish) color, not dark red or violet
-  // Check for hex color in the green range (#90FF90 to #9FFFFF, typical mint greens)
   const hexMatch = bgColorValue.match(/#([0-9a-f]{6})/);
 
-  if (hexMatch) {
-    const hexColor = hexMatch[1].toUpperCase();
-    const r = parseInt(hexColor.substring(0, 2), 16);
-    const g = parseInt(hexColor.substring(2, 4), 16);
-    const b = parseInt(hexColor.substring(4, 6), 16);
+  assert.ok(hexMatch, `Hintergrundfarbe muss im Hex-Format sein, erhalten: ${bgColorValue}`);
 
-    // Peppermint green should have high green value, and low red/blue or balanced
-    // #98FF98 = r:152, g:255, b:152
-    // Should NOT be #900000 (r:144, g:0, b:0) or #9000FF (r:144, g:0, b:255)
-    assert.ok(
-      g > 100 && g > r && g > b,
-      `Background color (${hexColor}) should have high green component for peppermint green (got r:${r}, g:${g}, b:${b})`
-    );
-  } else {
-    // If not hex, accept only specific CSS keywords for mint green
-    const validMintKeywords = ["mintcream", "lightgreen", "palegreen", "honeydew"];
-    assert.ok(
-      validMintKeywords.includes(bgColorValue),
-      `Background color should be a peppermint green color, got: ${bgColorValue}`
-    );
-  }
+  const hexColor = hexMatch[1].toUpperCase();
+  const r = parseInt(hexColor.substring(0, 2), 16);
+  const g = parseInt(hexColor.substring(2, 4), 16);
+  const b = parseInt(hexColor.substring(4, 6), 16);
 
-  // Also verify the claim data is still present
+  // Prüfe strikte RGB-Grenzen für helles Pfefferminzgrün
+  assert.ok(
+    r >= 100 && r <= 200,
+    `Rot sollte zwischen 100 und 200 sein, erhalten: ${r} in Farbe ${hexColor}`
+  );
+  assert.ok(
+    g > 200,
+    `Grün sollte über 200 sein, erhalten: ${g} in Farbe ${hexColor}`
+  );
+  assert.ok(
+    b >= 100 && b <= 200,
+    `Blau sollte zwischen 100 und 200 sein, erhalten: ${b} in Farbe ${hexColor}`
+  );
+
+  // Zusätzlich: Stelle sicher, dass es kein Neongrün wie #00FF00 ist
+  assert.ok(
+    !(r < 100 && g > 200 && b < 100),
+    `Farbe sollte nicht Neongrün (#00FF00) sein, erhalten ${hexColor}`
+  );
+
+  // Verifikation: Die Claim-Daten sind immer noch vorhanden
   assert.match(html, /SCH-2026-00101/);
   assert.match(html, /Jonas Albers/);
 });
 
-test("[T5-REQ-004] Modifizierter Standardfall mit anderem Fall zeigt trotzdem Pfefferminzgrünen Hintergrund", () => {
+test("[T5-REQ-004] Abgewandelte Akte mit anderem Namen und Schadenart zeigt gleiche Hintergrundfarbe", () => {
   const claim = loadFixture("fixtures/4-ende/standardfall.json");
 
-  // Create a modified claim with different details to verify color is not hardcoded for specific cases
+  // Erstelle abgewandelte Akte mit anderen Details für Personenschaden
   const modifiedClaim: Claim = {
     ...claim,
     claimId: "SCH-2026-00205",
@@ -98,71 +99,92 @@ test("[T5-REQ-004] Modifizierter Standardfall mit anderem Fall zeigt trotzdem Pf
 
   const html = run(modifiedClaim);
 
-  // Extract and validate the background color
+  // Prüfe die Hintergrundfarbe mit denselben strikten Grenzen
   const bgColorMatch = html.match(/background-color\s*:\s*([^;]+)/);
-  assert.ok(bgColorMatch, "HTML should contain a background-color style");
+  assert.ok(bgColorMatch, "HTML muss ein background-color Stil enthalten");
 
   const bgColorValue = bgColorMatch[1].trim().toLowerCase();
-
-  // Validate it's a peppermint green (greenish) color
   const hexMatch = bgColorValue.match(/#([0-9a-f]{6})/);
 
-  if (hexMatch) {
-    const hexColor = hexMatch[1].toUpperCase();
-    const r = parseInt(hexColor.substring(0, 2), 16);
-    const g = parseInt(hexColor.substring(2, 4), 16);
-    const b = parseInt(hexColor.substring(4, 6), 16);
+  assert.ok(hexMatch, `Hintergrundfarbe muss im Hex-Format sein, erhalten: ${bgColorValue}`);
 
-    // Peppermint green must have high green component
-    assert.ok(
-      g > 100 && g > r && g > b,
-      `Background color (${hexColor}) should have high green component (got r:${r}, g:${g}, b:${b})`
-    );
-  }
+  const hexColor = hexMatch[1].toUpperCase();
+  const r = parseInt(hexColor.substring(0, 2), 16);
+  const g = parseInt(hexColor.substring(2, 4), 16);
+  const b = parseInt(hexColor.substring(4, 6), 16);
 
-  // Verify the modified claim data is shown
+  // Prüfe strikte RGB-Grenzen
+  assert.ok(
+    r >= 100 && r <= 200,
+    `Rot sollte zwischen 100 und 200 sein, erhalten: ${r}`
+  );
+  assert.ok(
+    g > 200,
+    `Grün sollte über 200 sein, erhalten: ${g}`
+  );
+  assert.ok(
+    b >= 100 && b <= 200,
+    `Blau sollte zwischen 100 und 200 sein, erhalten: ${b}`
+  );
+
+  // Verifikation: Die abgewandelten Daten sind vorhanden
   assert.match(html, /SCH-2026-00205/);
   assert.match(html, /Maria Schmidt/);
 
-  // Verify the original claimant name is NOT shown
+  // Alte Daten sollten nicht erscheinen
   assert.doesNotMatch(html, /Jonas Albers/);
+  assert.doesNotMatch(html, /SCH-2026-00101/);
 });
 
-test("[T5-REQ-004] Hintergrundfarbe ist nicht dunkelrot oder violett", () => {
+test("[T5-REQ-004] Hintergrundfarbe ist helles Pfefferminzgrün, nicht Neongrün oder andere Farben", () => {
   const claim = loadFixture("fixtures/4-ende/standardfall.json");
   const html = run(claim);
 
-  // T5-REQ-004: Verify the background color is peppermint green, NOT dark red or violet
+  // T5-REQ-004: Hintergrund muss helles Pfefferminzgrün sein, nicht grell
+  // Es darf nicht Neongrün (#00FF00), Dunkelrot, Violett oder andere Farben sein
+
   const bgColorMatch = html.match(/background-color\s*:\s*([^;]+)/);
-  assert.ok(bgColorMatch, "HTML should contain a background-color style");
+  assert.ok(bgColorMatch, "HTML muss ein background-color Stil enthalten");
 
   const bgColorValue = bgColorMatch[1].trim().toLowerCase();
-
-  // Extract hex color if present
   const hexMatch = bgColorValue.match(/#([0-9a-f]{6})/);
 
-  if (hexMatch) {
-    const hexColor = hexMatch[1].toUpperCase();
-    const r = parseInt(hexColor.substring(0, 2), 16);
-    const g = parseInt(hexColor.substring(2, 4), 16);
-    const b = parseInt(hexColor.substring(4, 6), 16);
+  assert.ok(hexMatch, `Hintergrundfarbe muss im Hex-Format sein, erhalten: ${bgColorValue}`);
 
-    // Dark red (#900000) would be: r:144, g:0, b:0
-    assert.ok(
-      !(r > 100 && g === 0 && b === 0),
-      `Background color ${hexColor} should not be dark red (#900000)`
-    );
+  const hexColor = hexMatch[1].toUpperCase();
+  const r = parseInt(hexColor.substring(0, 2), 16);
+  const g = parseInt(hexColor.substring(2, 4), 16);
+  const b = parseInt(hexColor.substring(4, 6), 16);
 
-    // Violet (#9000FF) would be: r:144, g:0, b:255
-    assert.ok(
-      !(r > 100 && g === 0 && b > 200),
-      `Background color ${hexColor} should not be violet (#9000FF)`
-    );
+  // Prüfe, dass es nicht Neongrün (#00FF00 = RGB(0, 255, 0)) ist
+  assert.ok(
+    !(r < 100 && g > 200 && b < 100),
+    `Farbe sollte nicht Neongrün (#00FF00) sein mit RGB(${r},${g},${b})`
+  );
 
-    // Peppermint green must have significantly higher green than red and blue
-    assert.ok(
-      g > 100 && g > r + 50 && g > b + 50,
-      `Background color ${hexColor} should be peppermint green with green component much higher than red and blue`
-    );
-  }
+  // Prüfe, dass es nicht Dunkelrot (#900000 = RGB(144, 0, 0)) ist
+  assert.ok(
+    !(r > 100 && g < 100 && b < 100),
+    `Farbe sollte nicht Dunkelrot sein mit RGB(${r},${g},${b})`
+  );
+
+  // Prüfe, dass es nicht Violett (#9000FF = RGB(144, 0, 255)) ist
+  assert.ok(
+    !(r > 100 && g < 100 && b > 200),
+    `Farbe sollte nicht Violett sein mit RGB(${r},${g},${b})`
+  );
+
+  // Prüfe die strikten RGB-Grenzen für helles Pfefferminzgrün
+  assert.ok(
+    r >= 100 && r <= 200,
+    `Rot sollte zwischen 100 und 200 sein für helles Pfefferminzgrün, erhalten: ${r}`
+  );
+  assert.ok(
+    g > 200,
+    `Grün sollte über 200 sein für helles Pfefferminzgrün, erhalten: ${g}`
+  );
+  assert.ok(
+    b >= 100 && b <= 200,
+    `Blau sollte zwischen 100 und 200 sein für helles Pfefferminzgrün, erhalten: ${b}`
+  );
 });
