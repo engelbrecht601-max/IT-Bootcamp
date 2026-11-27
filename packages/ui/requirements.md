@@ -39,7 +39,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ein Standardfall (SCH-2026-00101, Anspruchsteller Jonas Albers, Auto-Schaden), wenn die Listenansicht angezeigt wird, dann sieht man Schadennummer, Anspruchsteller und aktuelle Stage auf einen Blick.
   2. Gegeben der Fall ist nach allen vier Phasen abgeschlossen (reguliert), wenn man die Listenansicht öffnet, dann sieht man einen grünen Haken und den Text „Abgeschlossen".
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Der Test zur Stage-Anzeige ist zu schwach: Er prüft nur, dass irgendwo das Wort 'Stage' steht, nicht dass die richtige Phase (z. B. Deckungsprüfung für den Standardfall) angezeigt wird. Eine Anzeige mit fest eingetragener falscher Phase bliebe grün (packages/ui/src/list.test.ts, Test 1). Die Umsetzung selbst zeigt bei abgewandelten Akten korrekt andere Namen, Nummern und Phasen.

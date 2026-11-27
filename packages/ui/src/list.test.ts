@@ -20,8 +20,9 @@ test("[T5-REQ-001] Standardfall zeigt Schadennummer, Anspruchsteller und Stage",
   // Check that the claimant name is present
   assert.match(html, /Jonas Albers/);
 
-  // Check that stage information is present (current stage is 2)
-  assert.match(html, /[Ss]tage?|[Aa]bearbeitung/);
+  // Check that stage information shows the correct stage name
+  // Standard case is at stage 2 (Deckungsprüfung)
+  assert.match(html, /Deckungsprüfung/);
 });
 
 test("[T5-REQ-001] Abgeschlossener Fall zeigt grünen Haken und 'Abgeschlossen'", () => {
@@ -41,20 +42,29 @@ test("[T5-REQ-001] Abgeschlossener Fall zeigt grünen Haken und 'Abgeschlossen'"
   );
 });
 
-test("[T5-REQ-001] Modifizierter Fall mit anderem Betrag und Anspruchsteller", () => {
+test("[T5-REQ-001] Modifizierter Fall mit anderem Anspruchsteller und Stage", () => {
   const claim = loadFixture("fixtures/1-2/standardfall.json");
 
-  // Create a modified claim with different values
+  // Create a modified claim with different claimant and stage (stage 3 = Bewertung)
   const modifiedClaim: Claim = {
     ...claim,
     claimId: "SCH-2026-00202",
+    meta: {
+      ...claim.meta,
+      currentStage: 3,
+    },
     stage1: {
       ...claim.stage1,
       claimant: {
         name: "Anna Müller",
         contact: "anna.mueller@example.org",
       },
-      claimedAmount: 5500.0,
+    },
+    stage3: {
+      assessedAmount: 5000.0,
+      calculation: "Beispielrechnung",
+      provisional: false,
+      completedAt: "2026-11-06T13:40:00Z",
     },
   };
 
@@ -66,6 +76,12 @@ test("[T5-REQ-001] Modifizierter Fall mit anderem Betrag und Anspruchsteller", (
   // Verify the modified claimant name is shown
   assert.match(html, /Anna Müller/);
 
+  // Verify that the stage name for stage 3 is shown (Bewertung)
+  assert.match(html, /Bewertung/);
+
   // Verify that the original claimant name is NOT shown
   assert.doesNotMatch(html, /Jonas Albers/);
+
+  // Verify that stage 2 name is NOT shown for this stage 3 case
+  assert.doesNotMatch(html, /Deckungsprüfung/);
 });
