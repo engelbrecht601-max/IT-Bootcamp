@@ -64,7 +64,53 @@ test("[T1-REQ-001] Gegeben vollständige Meldung mit unterschiedlichen Daten (Pe
   assert(!result.error, "no error block should be present");
 });
 
-// Criterion 2: Late report → marked with isLateReport flag and trace note
+// Criterion 2: Exactly 6 months → should NOT be marked as late report
+test("[T1-REQ-001] Gegeben Meldung mit genau sechs Monaten zwischen Schadentag und Meldungstag, wenn verarbeitet, dann wird das nicht als Spätmeldung vermerkt", async () => {
+  const today = new Date("2026-11-04T14:05:00Z");
+  const incidentDate = new Date(today.getTime() - 180 * 24 * 60 * 60 * 1000); // exactly 180 days (6 months)
+  const incidentDateStr = incidentDate.toISOString().split("T")[0];
+
+  const incoming: Claim = {
+    claimId: "SCH-2026-99994",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: today.toISOString(),
+      currentStage: 1,
+      testCase: "Grenzfall"
+    },
+    trace: [],
+    report: {
+      receivedAt: today.toISOString(),
+      channel: "Brief",
+      answers: {
+        policyNumber: "GH-4711587",
+        incidentDate: incidentDateStr,
+        description: "Claim exactly 6 months after incident",
+        claimantName: "Test Person",
+        claimantContact: "test@example.org"
+      }
+    }
+  };
+
+  const result = run(incoming);
+
+  // Should process successfully
+  assert(result.stage1, "stage1 block must be created");
+
+  // Should NOT be marked as late report (at boundary of 6 months)
+  assert.equal(result.stage1.isLateReport, false, "isLateReport must be false for exactly 6 months");
+
+  // Trace note should NOT mention Spätmeldung
+  if (result.trace[0].note) {
+    assert(!result.trace[0].note.includes("Spätmeldung"), "trace note must NOT mention 'Spätmeldung' for exactly 6 months");
+  }
+
+  // Should advance normally
+  assert.equal(result.meta.currentStage, 2, "claim should advance normally");
+  assert(!result.error, "no error block should be present");
+});
+
+// Criterion 3: More than 6 months → marked as late report
 test("[T1-REQ-001] Gegeben Spätmeldung (mehr als sechs Monate zwischen Schadentag und Meldungstag), wenn verarbeitet, dann wird das als Spätmeldung vermerkt", async () => {
   const incoming = loadIncoming("grenzfall");
   const result = run(incoming);
