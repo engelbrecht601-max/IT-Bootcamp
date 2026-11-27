@@ -75,7 +75,14 @@ export function run(claim: Claim): Claim {
   const hints: string[] = [];
 
   // T2-REQ-003: Check if damage is to insured's own property
-  if (damageType === "Sachschaden" && description && description.toLowerCase().includes("eigentümer")) {
+  const lowerDesc = description?.toLowerCase() || "";
+  const isOwnPropertyDamage =
+    damageType === "Sachschaden" &&
+    (lowerDesc.includes("eigentümer") ||
+      (lowerDesc.includes("selbst") && lowerDesc.includes("genutzt")) ||
+      (lowerDesc.includes("versicherungsnehmer") && lowerDesc.includes("selbst")));
+
+  if (isOwnPropertyDamage) {
     coverageDecision = "nicht gedeckt";
     finalDeductible = undefined;
   }

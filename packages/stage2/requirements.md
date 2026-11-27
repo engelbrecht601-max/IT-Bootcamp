@@ -63,7 +63,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Eigenschaden hängt nur am Wort „Eigentümer“ in der Beschreibung: Formuliert man den Fall wie im Kriterium („vom Versicherungsnehmer selbst genutzt“, Einliegerwohnung) oder „selbst genutzte Wohnung des Versicherungsnehmers“, lautet die Entscheidung „gedeckt“ statt „nicht gedeckt“ (packages/stage2/src/index.ts, Zeile mit includes("eigentümer")); die Tests bestehen nur, weil ihre Texte dieses Wort enthalten.
 
 ## Offene Fragen an die Fachperson
 
