@@ -61,10 +61,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ein Ablehnungsfall (SCH-2026-00103, Hausverwaltung Kramer & Söhne GbR, Sachschaden, Stage 4 reguliert, Ablehnung), wenn die Detailansicht geöffnet wird, dann sieht man Schadennummer, Anspruchsteller, Schadenart und aktuelle Stage.
   2. Gegeben derselbe Ablehnungsfall mit Grund "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung...", wenn die Detailansicht geöffnet wird, dann wird der Ablehnung-Grund mit mindestens 20 Pixeln Schriftgröße und fett angezeigt.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Der Test 'deutlich und groß' prüft nur, dass der Grund-Text und das Wort 'Abgelehnt!' vorkommen, nicht die Größe; ohne die große Schrift (index.ts) bliebe er grün.
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-003: 3 Tests grün; sie prüfen Schriftgröße (mind. 20 px) und fett tatsächlich. Mit abgewandelter Akte (anderer Name, andere Schadenart, Entscheidung Zahlung/gedeckt) geprüft: Werte kommen aus der Akte, Grund erscheint nur bei Ablehnung. Lücken: Der Grund stammt nur aus der Deckungsprüfung; ohne diesen Text erscheint kein Grund. Texte werden nicht maskiert (nicht verlangt). Die ältere Notiz 'Test prüft Größe nicht' war überholt.
 
 ## Offene Fragen an die Fachperson
 
