@@ -87,3 +87,24 @@ test("[T5-REQ-006] Standardfall zeigt keinen Navigations-Button für abgelehnte 
     "Navigation button for rejected cases must not appear on standard (non-rejected) cases"
   );
 });
+
+test("[T5-REQ-006] Ablehnungsfall zeigt Navigationsbuttonwith Ablehnungsgrund zusammen", () => {
+  const claim = loadFixture("fixtures/4-ende/ablehnungskandidat.json");
+  const html = run(claim);
+
+  // Verify that the rejection button is present
+  const hasNavigationButton = /Nächster\s+(abgelehnter\s+)?Fall|nächste[nr]\s+abgelehnte[nr]/i.test(
+    html
+  );
+  assert.ok(
+    hasNavigationButton,
+    'Navigation button must be present on rejected case'
+  );
+
+  // Verify that the rejection reason is also displayed (for criterion 2: "sehe dort ebenfalls den Ablehnungsgrund")
+  assert.match(
+    html,
+    /Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung/,
+    "Rejection reason must be displayed on rejected case with navigation button"
+  );
+});
