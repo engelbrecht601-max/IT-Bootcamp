@@ -84,6 +84,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-005 gruen (5 Tests), pnpm conformance 3 gruen. Gegenprobe mit abgewandelten Akten: Handgelenk gebrochen mit Selbstbehalt 250 -> 2.750, mit 100 -> 2.900 (Rechenweg folgt der Akte); Sturz (gedeckt und unter Vorbehalt) und Beinbruch -> Fehler mit Abbruch-Eintrag; Arm gebrochen 3.000 und Prellung 500 wie im Interview. Der Eintrag Schaedigung durch Sturz ist aus der Tabelle entfernt. Luecke: Die Tests pruefen nur Handgelenk und Sturz, nicht die uebrigen Tabelleneintraege; die Tabelle selbst ist laut Interview fest vorgegeben.
 
+### T3-REQ-006: Beweissicherung und Dokumentation
+
+- **User Story:** Als Sachbearbeiter:in möchte ich die von der Aufnahme eingereichten Beweise und Unterlagen dokumentieren, damit ich nachvollziehen kann, welche Unterlagen der Bewertung zugrunde liegen.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Sachschaden mit Kostenvoranschlag 2.340 €, eingereichte Unterlagen (Kaufbeleg, Fotos), Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann sind die Unterlagen dokumentiert und die Schadenhöhe ist 2.090 €.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
