@@ -38,12 +38,12 @@ test("[T1-REQ-001] Gegeben vollständige Meldung mit gültiger Scheinnummer, gü
   assert(!result.error, "no error block should be present");
 
   // Verify stage1 fields are properly set
-  assert.equal(result.stage1.policyNumber, "GH-4711023", "policyNumber must be in correct format");
-  assert.equal(result.stage1.incidentDate, "2026-11-01", "incidentDate must be in ISO date format");
-  assert(result.stage1.completedAt, "completedAt must be set");
-  assert(result.stage1.description, "description must be present");
-  assert.equal(result.stage1.claimant.name, "Jonas Albers", "claimant name must be set");
-  assert.equal(result.stage1.damageType, "Sachschaden", "damageType must be identified correctly");
+  assert.equal(result.stage1!.policyNumber, "GH-4711023", "policyNumber must be in correct format");
+  assert.equal(result.stage1!.incidentDate, "2026-11-01", "incidentDate must be in ISO date format");
+  assert(result.stage1!.completedAt, "completedAt must be set");
+  assert(result.stage1!.description, "description must be present");
+  assert.equal((result.stage1!.claimant as any).name, "Jonas Albers", "claimant name must be set");
+  assert.equal(result.stage1!.damageType, "Sachschaden", "damageType must be identified correctly");
 });
 
 // Criterion 1b: Test with different claim data (modified fixture)
@@ -116,7 +116,7 @@ test("[T1-REQ-001] Gegeben Spätmeldung (mehr als sechs Monate zwischen Schadent
   const result = run(incoming);
 
   // Should have isLateReport flag
-  assert.equal(result.stage1.isLateReport, true, "isLateReport must be true for late reports");
+  assert.equal(result.stage1!.isLateReport, true, "isLateReport must be true for late reports");
 
   // Trace note should mention Spätmeldung
   assert(result.trace[0].note, "trace note must be present");
@@ -160,7 +160,7 @@ test("[T1-REQ-001] Gegeben Spätmeldung genau einen Tag nach der Sechsmonats-Fri
   assert(result.stage1, "stage1 block must be created");
 
   // Should be marked as late report (1 day over the 6-month boundary)
-  assert.equal(result.stage1.isLateReport, true, "isLateReport must be true for 6 months + 1 day");
+  assert.equal(result.stage1!.isLateReport, true, "isLateReport must be true for 6 months + 1 day");
 
   // Trace note should mention Spätmeldung
   assert(result.trace[0].note, "trace note must be present");
@@ -177,7 +177,7 @@ test("[T1-REQ-001] Gegeben Meldung vom Versicherungsnehmer oder Hausverwaltung s
   const result = run(incoming);
 
   // Should have isPossibleOwnDamage flag
-  assert.equal(result.stage1.isPossibleOwnDamage, true, "isPossibleOwnDamage must be true when property management reports");
+  assert.equal(result.stage1!.isPossibleOwnDamage, true, "isPossibleOwnDamage must be true when property management reports");
 
   // Trace note should mention Eigenschaden
   assert(result.trace[0].note, "trace note must be present");

@@ -272,10 +272,7 @@ export function run(claim: Claim): Claim {
 
   // Add optional claimant contact
   if (answers.claimantContact) {
-    stage1.claimant = {
-      ...stage1.claimant,
-      contact: answers.claimantContact,
-    };
+    (stage1.claimant as any).contact = answers.claimantContact;
   }
 
   // Add optional fields (parse amounts to numbers, skip if parsing fails)
