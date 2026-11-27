@@ -4,257 +4,452 @@ import { run } from "./index.js";
 import type { Claim } from "./claim.js";
 
 // Helper to create a claim with report data
-function createClaimWithReport(answers: Record<string, string>): Claim {
+function createClaimWithReport(
+  claimId: string,
+  reportedAt: string,
+  answers: Record<string, string>
+): Claim {
   return {
-    claimId: "SCH-2026-TEST01",
+    claimId,
     meta: {
       contractVersion: "1.1.0",
-      createdAt: "2026-11-27T10:00:00Z",
+      createdAt: reportedAt,
       currentStage: 1,
     },
     trace: [],
     report: {
-      receivedAt: "2026-11-27T10:00:00Z",
+      receivedAt: reportedAt,
       channel: "Formular",
       answers,
     },
   };
 }
 
-test("[T1-REQ-001] Alle fünf Pflichtangaben vorhanden, Vorgang wird angelegt", async () => {
-  const claim = createClaimWithReport({
-    policyNumber: "GH 4711023",
-    claimantName: "Jonas Albers",
-    incidentDate: "1.11.2026",
-    description: "Bei Sturm hat sich ein Dachziegel von unserem Mehrfamilienhaus gelöst und ist auf das geparkte Auto des Nachbarn gefallen.",
-    damageType: "Sachschaden",
-  });
+// Criterion 1: Standard case with all required and some optional fields (SCH-2026-00101)
+test("[T1-REQ-001] Kriterium 1: Standardfall - alle Pflichtangaben und Dauerauftrag angelegt", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-00101",
+    "2026-11-03T08:12:00Z",
+    {
+      policyNumber: "gh 4711023",
+      incidentDate: "1.11.2026",
+      description: "Bei Sturm hat sich ein Dachziegel von unserem Mehrfamilienhaus gelöst und ist auf das geparkte Auto des Nachbarn gefallen. Die Motorhaube ist eingedellt, die Windschutzscheibe gesprungen.",
+      claimantName: "Jonas Albers",
+      damagedItem: "Auto, Baujahr 2021",
+      claimedAmount: "2.340 €",
+      costEstimate: "2.340,00 € (Kostenvoranschlag Autohaus Brandt)",
+      claimantContact: "jonas.albers@example.org",
+    }
+  );
 
   const result = run(claim);
 
-  // Verify stage1 is populated
-  assert(result.stage1, "stage1 block should exist");
-  assert(result.stage1.completedAt, "completedAt should be set");
-  assert.equal(result.stage1.policyNumber, "GH-4711023", "policyNumber should be normalized");
-  assert.equal(result.stage1.incidentDate, "2026-11-01", "incidentDate should be in ISO format");
-  assert.equal(result.stage1.damageType, "Sachschaden", "damageType should be set");
-  assert(result.stage1.description, "description should be set");
-  assert(result.stage1.claimant, "claimant should exist");
-  assert.equal(result.stage1.claimant.name, "Jonas Albers", "claimant name should be set");
+  // Should create stage1 block
+  assert(result.stage1, "stage1 block must be created");
+  assert.equal(result.stage1.damageType, "Sachschaden", "damageType must be Sachschaden");
+  assert.equal(result.stage1.policyNumber, "GH-4711023", "policyNumber must be normalized to GH-4711023");
+  assert.equal(result.stage1.incidentDate, "2026-11-01", "incidentDate must be in ISO format 2026-11-01");
 
-  // Verify trace entry
-  assert.equal(result.trace.length, 1, "should have one trace entry");
-  assert.equal(result.trace[0].stage, 1, "trace stage should be 1");
-  assert.equal(result.trace[0].action, "erfasst", "trace action should be erfasst");
+  // No error block
+  assert(!result.error, "no error block should exist");
 
-  // Verify no error
-  assert(!result.error, "should not have error block");
+  // Exactly one trace entry with stage 1 and action erfasst
+  assert.equal(result.trace.length, 1, "must have exactly one trace entry");
+  assert.equal(result.trace[0].stage, 1, "trace stage must be 1");
+  assert.equal(result.trace[0].action, "erfasst", "trace action must be erfasst");
 
-  // Verify currentStage is updated to 2
-  assert.equal(result.meta.currentStage, 2, "currentStage should be 2 (Deckungsprüfung)");
+  // currentStage must be 2
+  assert.equal(result.meta.currentStage, 2, "currentStage must be 2");
 });
 
-test("[T1-REQ-001] Fehlende Pflichtangabe, Vorgang wird nicht angelegt", async () => {
-  const claim = createClaimWithReport({
-    // Missing policyNumber
-    claimantName: "Jonas Albers",
-    incidentDate: "1.11.2026",
-    description: "Bei Sturm hat sich ein Dachziegel gelöst.",
-    damageType: "Sachschaden",
-  });
+// Criterion 2a: Damage type inferred from injury (SCH-2026-00102, Grenzfall - Personenschaden)
+test("[T1-REQ-001] Kriterium 2a: Personenschaden-Erkennung aus Verletzung (Grenzfall)", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-00102",
+    "2026-11-04T14:05:00Z",
+    {
+      policyNumber: "GH4711587",
+      incidentDate: "19.12.2025",
+      description: "Ein Paketzusteller ist im letzten Winter auf dem vereisten Gehweg vor dem Haus gestürzt und hat sich das Handgelenk gebrochen. Der Winterdienst war laut Mietvertrag an die Mieter im Erdgeschoss übertragen. Der Anwalt des Zustellers meldet sich erst jetzt.",
+      claimantName: "Emre Yıldız",
+      injury: "Handgelenk gebrochen",
+      claimantContact: "Kanzlei Vogt, kanzlei.vogt@example.org",
+    }
+  );
 
   const result = run(claim);
 
-  // Verify error is set
-  assert(result.error, "error block should be set");
-  assert.equal(result.error.stage, 1, "error stage should be 1");
-  assert(result.error.code, "error code should be set");
-  assert(result.error.message, "error message should be set");
-
-  // Verify stage1 is not populated or is aborted
-  assert(!result.stage1, "stage1 block should not be populated");
-
-  // Verify trace has abgebrochen action
-  assert(result.trace.length >= 1, "should have at least one trace entry");
-  assert.equal(result.trace[result.trace.length - 1].action, "abgebrochen", "last trace action should be abgebrochen");
+  assert(result.stage1, "stage1 block must be created");
+  assert.equal(result.stage1.damageType, "Personenschaden", "damageType must be Personenschaden when injury is present");
+  assert(!result.error, "no error block should exist");
 });
 
-test("[T1-REQ-001] Pflichtangaben plus optionale Angaben, alle werden erfasst", async () => {
-  // Modified fixture with different values to verify it handles various cases
-  const claim = createClaimWithReport({
-    policyNumber: "GH 4712390",
-    claimantName: "Hausverwaltung Kramer & Söhne GbR",
-    incidentDate: "28.10.2026",
-    description: "Durch einen Rohrbruch im Keller ist Wasser in die Einliegerwohnung gelaufen. Parkett und Küche sind beschädigt.",
-    damageType: "Sachschaden",
-    claimedAmount: "8.900 €",
-    costEstimate: "8.900 € (Angebot Schreinerei)",
-    damagedItem: "Einbauküche, Baujahr 2019",
-  });
+// Criterion 2b: Personenschaden takes precedence over Sachschaden
+test("[T1-REQ-001] Kriterium 2b: Personenschaden hat Vorrang vor Sachschaden", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-TEST01",
+    "2026-11-03T08:12:00Z",
+    {
+      policyNumber: "GH-4711023",
+      incidentDate: "1.11.2026",
+      description: "Person verletzt und Sachschaden",
+      claimantName: "Test Person",
+      injury: "Kopfverletzung",
+      damagedItem: "Auto",
+      damageType: "Sachschaden", // Explicit Sachschaden but injury present
+    }
+  );
 
   const result = run(claim);
 
-  // Verify all mandatory fields
-  assert(result.stage1, "stage1 block should exist");
-  assert.equal(result.stage1.policyNumber, "GH-4712390", "policyNumber should be set");
-  assert.equal(result.stage1.damageType, "Sachschaden", "damageType should be set");
-  assert.equal(result.stage1.claimant.name, "Hausverwaltung Kramer & Söhne GbR", "claimant name should be set");
-
-  // Verify optional fields are recorded
-  assert.equal(result.stage1.claimedAmount, 8900.0, "claimedAmount should be parsed to number");
-  assert.equal(result.stage1.costEstimate, 8900.0, "costEstimate should be parsed to number");
-  assert(result.stage1.damagedItem, "damagedItem should be set");
-  assert(result.stage1.damagedItem.kind, "damagedItem kind should be determined");
-
-  // Verify no error
-  assert(!result.error, "should not have error block");
-
-  // Verify trace entry
-  assert.equal(result.trace.length, 1, "should have one trace entry");
-  assert.equal(result.trace[0].action, "erfasst", "trace action should be erfasst");
-
-  // Verify currentStage is updated
-  assert.equal(result.meta.currentStage, 2, "currentStage should be 2");
+  assert(result.stage1, "stage1 block must be created");
+  assert.equal(result.stage1.damageType, "Personenschaden", "Personenschaden must take precedence even when Sachschaden is stated");
+  assert(!result.error, "no error block should exist");
 });
 
-test("[T1-REQ-001] Kriterium 1: Alle Pflichtangaben mit Schadensart-Details, isComplete wird auf true gesetzt", async () => {
-  // Sachschaden case - description serves as damage details
-  const claim = createClaimWithReport({
-    policyNumber: "GH 4711023",
-    claimantName: "Jonas Albers",
-    incidentDate: "1.11.2026",
-    description: "Bei Sturm hat sich ein Dachziegel von unserem Mehrfamilienhaus gelöst und ist auf das geparkte Auto des Nachbarn gefallen. Die Motorhaube ist eingedellt, die Windschutzscheibe gesprungen.",
-    damageType: "Sachschaden",
-  });
+// Criterion 3: Missing damage type (no damageType, injury, or damagedItem)
+test("[T1-REQ-001] Kriterium 3: Fehlende Schadensart führt zu Abbruch", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-TEST02",
+    "2026-11-03T08:12:00Z",
+    {
+      policyNumber: "gh 4711023",
+      incidentDate: "1.11.2026",
+      description: "Bei Sturm hat sich ein Dachziegel gelöst.",
+      claimantName: "Jonas Albers",
+      // No damageType, no injury, no damagedItem
+    }
+  );
 
   const result = run(claim);
 
-  assert(result.stage1, "stage1 block should exist");
-  assert.equal(result.stage1.isComplete, true, "isComplete must be true when all mandatory fields are present");
-  assert(!result.error, "should not have error block");
+  // Must have error block with UNVOLLSTAENDIGE_MELDUNG
+  assert(result.error, "error block must be set");
+  assert.equal(result.error.stage, 1, "error stage must be 1");
+  assert.equal(result.error.code, "UNVOLLSTAENDIGE_MELDUNG", "error code must be UNVOLLSTAENDIGE_MELDUNG");
+  assert(result.error.message.includes("Schadensart"), "error message must mention Schadensart");
+
+  // No stage1 block
+  assert(!result.stage1, "stage1 block must not be created");
+
+  // One trace entry with action abgebrochen
+  assert.equal(result.trace.length, 1, "must have exactly one trace entry");
+  assert.equal(result.trace[0].action, "abgebrochen", "trace action must be abgebrochen");
+
+  // currentStage must remain 1
+  assert.equal(result.meta.currentStage, 1, "currentStage must remain 1");
 });
 
-test("[T1-REQ-001] Kriterium 1: Personenschaden mit injury-Details, isComplete wird auf true gesetzt", async () => {
-  // Personenschaden case - requires injury field as damage details
-  const claim = createClaimWithReport({
-    policyNumber: "GH 4711587",
-    claimantName: "Emre Yıldız",
-    incidentDate: "19.12.2025",
-    description: "Ein Paketzusteller ist im letzten Winter auf dem vereisten Gehweg vor dem Haus gestürzt.",
-    damageType: "Personenschaden",
-    injury: "Handgelenk gebrochen",
-  });
+// Criterion 4a: Missing policyNumber
+test("[T1-REQ-001] Kriterium 4a: Fehlende Versicherungsscheinnummer führt zu Abbruch", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-TEST03",
+    "2026-11-03T08:12:00Z",
+    {
+      // Missing policyNumber
+      incidentDate: "1.11.2026",
+      description: "Schaden am Auto",
+      claimantName: "Jonas Albers",
+      damagedItem: "Auto",
+    }
+  );
 
   const result = run(claim);
 
-  assert(result.stage1, "stage1 block should exist");
-  assert.equal(result.stage1.damageType, "Personenschaden", "damageType should be Personenschaden");
-  assert.equal(result.stage1.injury, "Handgelenk gebrochen", "injury field should be captured");
-  assert.equal(result.stage1.isComplete, true, "isComplete must be true for complete Personenschaden");
-  assert(!result.error, "should not have error block");
+  assert(result.error, "error block must be set");
+  assert.equal(result.error.code, "UNVOLLSTAENDIGE_MELDUNG", "error code must be UNVOLLSTAENDIGE_MELDUNG");
+  assert(result.error.message.includes("Versicherungsscheinnummer") || result.error.message.includes("policyNumber"), "error message must name the missing field");
+  assert(!result.stage1, "stage1 block must not be created");
+  assert.equal(result.meta.currentStage, 1, "currentStage must remain 1");
 });
 
-test("[T1-REQ-001] Kriterium 2: Personenschaden ohne injury-Details, Fehler mit isComplete = false", async () => {
-  // Personenschaden without injury details should fail
-  const claim = createClaimWithReport({
-    policyNumber: "GH 4711587",
-    claimantName: "Emre Yıldız",
-    incidentDate: "19.12.2025",
-    description: "Ein Paketzusteller ist im letzten Winter auf dem vereisten Gehweg vor dem Haus gestürzt.",
-    damageType: "Personenschaden",
-    // Missing: injury
-  });
+// Criterion 4b: Missing incidentDate
+test("[T1-REQ-001] Kriterium 4b: Fehlender Schadentag führt zu Abbruch", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-TEST04",
+    "2026-11-03T08:12:00Z",
+    {
+      policyNumber: "gh 4711023",
+      // Missing incidentDate
+      description: "Schaden am Auto",
+      claimantName: "Jonas Albers",
+      damagedItem: "Auto",
+    }
+  );
 
   const result = run(claim);
 
-  assert(result.error, "error block should be set for missing injury details");
-  assert.equal(result.error.stage, 1, "error stage should be 1");
-  if (result.stage1) {
-    assert.equal(result.stage1.isComplete, false, "isComplete should be false when damage-type details are missing");
-  }
+  assert(result.error, "error block must be set");
+  assert.equal(result.error.code, "UNVOLLSTAENDIGE_MELDUNG", "error code must be UNVOLLSTAENDIGE_MELDUNG");
+  assert(result.error.message.includes("Schadentag") || result.error.message.includes("incidentDate"), "error message must mention Schadentag");
+  assert(!result.stage1, "stage1 block must not be created");
 });
 
-test("[T1-REQ-001] Kriterium 4a: ISO-Datumsformat wird akzeptiert", async () => {
-  const claim = createClaimWithReport({
-    policyNumber: "GH 4711023",
-    claimantName: "Jonas Albers",
-    incidentDate: "2026-11-01",  // ISO format
-    description: "Schaden am Auto.",
-    damageType: "Sachschaden",
-  });
+// Criterion 4c: Missing description
+test("[T1-REQ-001] Kriterium 4c: Fehlender Hergang führt zu Abbruch", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-TEST05",
+    "2026-11-03T08:12:00Z",
+    {
+      policyNumber: "gh 4711023",
+      incidentDate: "1.11.2026",
+      // Missing description
+      claimantName: "Jonas Albers",
+      damagedItem: "Auto",
+    }
+  );
 
   const result = run(claim);
 
-  assert(result.stage1, "stage1 block should exist");
-  assert.equal(result.stage1.incidentDate, "2026-11-01", "ISO date format should be preserved");
-  assert(!result.error, "should not have error for ISO date format");
+  assert(result.error, "error block must be set");
+  assert.equal(result.error.code, "UNVOLLSTAENDIGE_MELDUNG", "error code must be UNVOLLSTAENDIGE_MELDUNG");
+  assert(!result.stage1, "stage1 block must not be created");
 });
 
-test("[T1-REQ-001] Kriterium 4b: Deutsches Datumsformat wird in ISO konvertiert", async () => {
-  const claim = createClaimWithReport({
-    policyNumber: "GH 4711023",
-    claimantName: "Jonas Albers",
-    incidentDate: "15.11.2026",  // German format DD.MM.YYYY
-    description: "Schaden am Auto.",
-    damageType: "Sachschaden",
-  });
+// Criterion 4d: Missing claimantName
+test("[T1-REQ-001] Kriterium 4d: Fehlender Anspruchsteller-Name führt zu Abbruch", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-TEST06",
+    "2026-11-03T08:12:00Z",
+    {
+      policyNumber: "gh 4711023",
+      incidentDate: "1.11.2026",
+      description: "Schaden am Auto",
+      // Missing claimantName
+      damagedItem: "Auto",
+    }
+  );
 
   const result = run(claim);
 
-  assert(result.stage1, "stage1 block should exist");
-  assert.equal(result.stage1.incidentDate, "2026-11-15", "German date format should be converted to ISO");
-  assert(!result.error, "should not have error for German date format");
+  assert(result.error, "error block must be set");
+  assert.equal(result.error.code, "UNVOLLSTAENDIGE_MELDUNG", "error code must be UNVOLLSTAENDIGE_MELDUNG");
+  assert(result.error.message.includes("Anspruchsteller") || result.error.message.includes("claimantName"), "error message must mention missing field");
+  assert(!result.stage1, "stage1 block must not be created");
 });
 
-test("[T1-REQ-001] Kriterium 5a: Leere Strings als Pflichtangabe werden abgelehnt", async () => {
-  const claim = createClaimWithReport({
-    policyNumber: "",  // Empty string
-    claimantName: "Jonas Albers",
-    incidentDate: "1.11.2026",
-    description: "Schaden.",
-    damageType: "Sachschaden",
-  });
+// Criterion 5a: Empty string
+test("[T1-REQ-001] Kriterium 5a: Leerer String wird als fehlend behandelt", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-TEST07",
+    "2026-11-03T08:12:00Z",
+    {
+      policyNumber: "", // Empty string
+      incidentDate: "1.11.2026",
+      description: "Schaden",
+      claimantName: "Test",
+      damagedItem: "Auto",
+    }
+  );
 
   const result = run(claim);
 
-  assert(result.error, "error block should be set for empty string in mandatory field");
-  assert.equal(result.error.stage, 1, "error stage should be 1");
+  assert(result.error, "error block must be set for empty string");
+  assert.equal(result.error.code, "UNVOLLSTAENDIGE_MELDUNG", "error code must be UNVOLLSTAENDIGE_MELDUNG");
+  assert(!result.stage1, "stage1 block must not be created");
 });
 
-test("[T1-REQ-001] Kriterium 5b: Nur Leerzeichen als Pflichtangabe werden abgelehnt", async () => {
-  const claim = createClaimWithReport({
-    policyNumber: "GH 4711023",
-    claimantName: "   ",  // Only whitespace
-    incidentDate: "1.11.2026",
-    description: "Schaden.",
-    damageType: "Sachschaden",
-  });
+// Criterion 5b: Whitespace-only string
+test("[T1-REQ-001] Kriterium 5b: Nur Leerzeichen wird als fehlend behandelt", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-TEST08",
+    "2026-11-03T08:12:00Z",
+    {
+      policyNumber: "GH-4711023",
+      incidentDate: "1.11.2026",
+      description: "   ", // Whitespace only
+      claimantName: "Test",
+      damagedItem: "Auto",
+    }
+  );
 
   const result = run(claim);
 
-  assert(result.error, "error block should be set for whitespace-only string in mandatory field");
-  assert.equal(result.error.stage, 1, "error stage should be 1");
+  assert(result.error, "error block must be set for whitespace-only string");
+  assert.equal(result.error.code, "UNVOLLSTAENDIGE_MELDUNG", "error code must be UNVOLLSTAENDIGE_MELDUNG");
+  assert(!result.stage1, "stage1 block must not be created");
 });
 
-test("[T1-REQ-001] Kriterium 3: Optionale Felder mit Sachschaden-Details werden erfasst", async () => {
-  const claim = createClaimWithReport({
-    policyNumber: "GH 4712390",
-    claimantName: "Hausverwaltung Kramer & Söhne GbR",
-    incidentDate: "28.10.2026",
-    description: "Durch einen Rohrbruch im Keller ist Wasser in die Einliegerwohnung gelaufen. Parkett und Küche sind beschädigt.",
-    damageType: "Sachschaden",
-    claimedAmount: "5.600 €",
-    costEstimate: "5.600 € (Kostenvoranschlag)",
-    damagedItem: "Parkett, Baujahr 2010",
-  });
+// Criterion 6a: German date format DD.MM.YYYY
+test("[T1-REQ-001] Kriterium 6a: Deutsches Datumsformat DD.MM.YYYY wird akzeptiert", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-TEST09",
+    "2026-11-03T08:12:00Z",
+    {
+      policyNumber: "gh 4711023",
+      incidentDate: "1.11.2026", // DD.MM.YYYY
+      description: "Schaden am Auto",
+      claimantName: "Jonas Albers",
+      damagedItem: "Auto",
+    }
+  );
 
   const result = run(claim);
 
-  assert(result.stage1, "stage1 block should exist");
-  assert.equal(result.stage1.claimedAmount, 5600.0, "claimedAmount should be parsed correctly");
-  assert.equal(result.stage1.costEstimate, 5600.0, "costEstimate should be parsed correctly");
-  assert(result.stage1.damagedItem, "damagedItem should be present");
-  assert(result.stage1.damagedItem.kind, "damagedItem.kind should be determined from description");
-  assert.equal(result.stage1.isComplete, true, "isComplete should be true with all details");
-  assert(!result.error, "should not have error");
+  assert(result.stage1, "stage1 block must be created");
+  assert.equal(result.stage1.incidentDate, "2026-11-01", "German date format must be converted to ISO 2026-11-01");
+  assert(!result.error, "no error block should exist");
+});
+
+// Criterion 6b: German date format with 2-digit year
+test("[T1-REQ-001] Kriterium 6b: Deutsches Datumsformat DD.MM.YY wird akzeptiert", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-TEST10",
+    "2026-11-03T08:12:00Z",
+    {
+      policyNumber: "gh 4711023",
+      incidentDate: "01.11.26", // DD.MM.YY (2-digit year)
+      description: "Schaden am Auto",
+      claimantName: "Jonas Albers",
+      damagedItem: "Auto",
+    }
+  );
+
+  const result = run(claim);
+
+  assert(result.stage1, "stage1 block must be created");
+  assert.equal(result.stage1.incidentDate, "2026-11-01", "2-digit year format must be converted to ISO 2026-11-01");
+  assert(!result.error, "no error block should exist");
+});
+
+// Criterion 6c: ISO date format
+test("[T1-REQ-001] Kriterium 6c: ISO-Datumsformat wird akzeptiert", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-TEST11",
+    "2026-11-03T08:12:00Z",
+    {
+      policyNumber: "gh 4711023",
+      incidentDate: "2026-11-01", // ISO format
+      description: "Schaden am Auto",
+      claimantName: "Jonas Albers",
+      damagedItem: "Auto",
+    }
+  );
+
+  const result = run(claim);
+
+  assert(result.stage1, "stage1 block must be created");
+  assert.equal(result.stage1.incidentDate, "2026-11-01", "ISO date format must be preserved");
+  assert(!result.error, "no error block should exist");
+});
+
+// Criterion 7a: Unreadable date like "gestern"
+test("[T1-REQ-001] Kriterium 7a: Unlesbare Datumsangabe (gestern) wird abgelehnt", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-TEST12",
+    "2026-11-03T08:12:00Z",
+    {
+      policyNumber: "gh 4711023",
+      incidentDate: "gestern", // Unreadable date
+      description: "Schaden am Auto",
+      claimantName: "Jonas Albers",
+      damagedItem: "Auto",
+    }
+  );
+
+  const result = run(claim);
+
+  assert(result.error, "error block must be set");
+  assert.equal(result.error.code, "UNVOLLSTAENDIGE_MELDUNG", "error code must be UNVOLLSTAENDIGE_MELDUNG");
+  assert(result.error.message.includes("Schadentag"), "error message must mention Schadentag");
+  assert(!result.stage1, "stage1 block must not be created");
+  assert.equal(result.trace[result.trace.length - 1].action, "abgebrochen", "trace must show abgebrochen");
+});
+
+// Criterion 7b: Invalid date that doesn't exist (31.02.2026)
+test("[T1-REQ-001] Kriterium 7b: Ungültiges Datum (31.02.2026) wird abgelehnt", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-TEST13",
+    "2026-11-03T08:12:00Z",
+    {
+      policyNumber: "gh 4711023",
+      incidentDate: "31.02.2026", // Invalid date (Feb 31st)
+      description: "Schaden am Auto",
+      claimantName: "Jonas Albers",
+      damagedItem: "Auto",
+    }
+  );
+
+  const result = run(claim);
+
+  assert(result.error, "error block must be set");
+  assert.equal(result.error.code, "UNVOLLSTAENDIGE_MELDUNG", "error code must be UNVOLLSTAENDIGE_MELDUNG");
+  assert(result.error.message.includes("Schadentag"), "error message must mention Schadentag");
+  assert(!result.stage1, "stage1 block must not be created");
+});
+
+// Criterion 8: Date after report date (future date)
+test("[T1-REQ-001] Kriterium 8: Schadentag nach Meldung wird abgelehnt", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-TEST14",
+    "2026-11-03T08:12:00Z",
+    {
+      policyNumber: "gh 4711023",
+      incidentDate: "4.11.2026", // After report date (3.11.2026)
+      description: "Schaden am Auto",
+      claimantName: "Jonas Albers",
+      damagedItem: "Auto",
+    }
+  );
+
+  const result = run(claim);
+
+  assert(result.error, "error block must be set");
+  assert.equal(result.error.code, "UNGUELTIGER_SCHADENTAG", "error code must be UNGUELTIGER_SCHADENTAG");
+  assert(!result.stage1, "stage1 block must not be created");
+  assert.equal(result.trace[result.trace.length - 1].action, "abgebrochen", "trace must show abgebrochen");
+  assert.equal(result.meta.currentStage, 1, "currentStage must remain 1");
+});
+
+// Criterion 9: Optional fields captured
+test("[T1-REQ-001] Kriterium 9: Optionale Angaben werden erfasst", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-00101",
+    "2026-11-03T08:12:00Z",
+    {
+      policyNumber: "gh 4711023",
+      incidentDate: "1.11.2026",
+      description: "Bei Sturm hat sich ein Dachziegel von unserem Mehrfamilienhaus gelöst und ist auf das geparkte Auto des Nachbarn gefallen. Die Motorhaube ist eingedellt, die Windschutzscheibe gesprungen.",
+      claimantName: "Jonas Albers",
+      damagedItem: "Auto, Baujahr 2021",
+      claimedAmount: "2.340 €",
+      costEstimate: "2.340,00 € (Kostenvoranschlag Autohaus Brandt)",
+      claimantContact: "jonas.albers@example.org",
+    }
+  );
+
+  const result = run(claim);
+
+  assert(result.stage1, "stage1 block must exist");
+  assert.equal(result.stage1.claimedAmount, 2340.0, "claimedAmount must be parsed to 2340.0");
+  assert.equal(result.stage1.costEstimate, 2340.0, "costEstimate must be parsed to 2340.0");
+  assert(result.stage1.claimant.contact, "contact must be captured");
+  assert.equal(result.stage1.claimant.contact, "jonas.albers@example.org", "contact must be correct");
+  assert(result.stage1.damagedItem, "damagedItem must exist");
+  assert.equal(result.stage1.damagedItem.kind, "Fahrzeug", "damagedItem.kind must be Fahrzeug");
+  assert(!result.error, "no error block should exist");
+});
+
+// Criterion 10: No optional fields still creates stage1 with isComplete = true
+test("[T1-REQ-001] Kriterium 10: Ohne optionale Angaben wird Vorgang angelegt", async () => {
+  const claim = createClaimWithReport(
+    "SCH-2026-00102",
+    "2026-11-04T14:05:00Z",
+    {
+      policyNumber: "GH4711587",
+      incidentDate: "19.12.2025",
+      description: "Ein Paketzusteller ist im letzten Winter auf dem vereisten Gehweg vor dem Haus gestürzt und hat sich das Handgelenk gebrochen.",
+      claimantName: "Emre Yıldız",
+      injury: "Handgelenk gebrochen",
+      // No claimedAmount, costEstimate, damagedItem contact info
+    }
+  );
+
+  const result = run(claim);
+
+  assert(result.stage1, "stage1 block must be created");
+  assert(!result.stage1.claimedAmount, "claimedAmount should not be present");
+  assert(!result.stage1.costEstimate, "costEstimate should not be present");
+  assert(!result.error, "no error block should exist");
+  assert.equal(result.meta.currentStage, 2, "currentStage must be 2");
 });

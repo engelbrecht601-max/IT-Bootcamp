@@ -39,3 +39,19 @@ Damit lege ich den Vorgang an und muss nicht nachfragen. Wenn ihr wollt, erzähl
 **Gruppe:** Geben Sie bitte eine vollständige Liste mit ALLEN möglichen Angaben, die der Schadensmelder machen kann. Sortieren Sie diese nach persönlichen Daten und Schadensdaten.
 
 **Fachperson:** Eine Liste mit allen möglichen Angaben schreibe ich nicht für euch zusammen. Welche Angaben ihr braucht, müsst ihr selbst herausarbeiten, das ist eure Aufgabe. Ich erzähle gern, wie ich bei einem Schaden vorgehe. Fragt mich zum Beispiel, was ich bei einem Personenschaden aufnehme, was bei einem Sachschaden, oder was ich brauche, um mich beim Melder zu melden. Womit fangt ihr an?
+
+**Gruppe:** Muss der Kunde die Schadensart selbst angeben, oder bestimmen Sie sie aus dem Hergang?
+
+**Fachperson:** Die Schadenart gehört zu den Angaben, die der Melder machen muss. Ohne sie lege ich den Vorgang nicht an. Entscheidend ist aber, was tatsächlich passiert ist, und nicht nur das Wort, das der Kunde wählt.
+
+Wurde ein Mensch verletzt, ist es ein Personenschaden, auch wenn zusätzlich etwas kaputtging. Das hat Vorrang. Sonst ist es ein Sachschaden. Einen Vermögensschaden gibt es nur, wenn weder ein Mensch noch eine Sache betroffen ist, zum Beispiel bei entgangener Miete.
+
+Wie wollt ihr damit umgehen, wenn Angabe und Hergang nicht zusammenpassen? Spielt gern einen Fall durch.
+
+**Gruppe:** Was passiert mit einer Meldung, bei der eine Pflichtangabe fehlt oder das Datum unlesbar ist, zum Beispiel 'gestern'?
+
+**Fachperson:** Wenn eine Pflichtangabe fehlt, lege ich den Vorgang nicht an. Ich frage beim Melder nach, und die Meldung gilt als unvollständig. Dafür gibt es bei uns den Code UNVOLLSTAENDIGE_MELDUNG.
+
+Beim Datum kommt es darauf an, ob ich den Tag eindeutig lesen kann. "1.11.2026" oder "01.11.26" sind in Ordnung, die Schreibweisen sind uns egal. Bei "gestern" kann ich den Tag nicht sicher lesen, denn ich weiß ja nicht, wann der Kunde das geschrieben hat. Dann gilt der Schadentag als fehlend. Ich lege nichts an und frage nach dem genauen Datum.
+
+Etwas anderes ist ein Datum, das ich lesen kann, das aber nicht passt. Liegt es in der Zukunft oder nach dem Tag der Meldung, ist das keine unvollständige Meldung. Dann lege ich auch nicht an, aber mit einem eigenen Code (UNGUELTIGER_SCHADENTAG).

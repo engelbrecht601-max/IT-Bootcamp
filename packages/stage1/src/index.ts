@@ -12,64 +12,78 @@ export type { Claim } from "./claim.js";
 export function run(claim: Claim): Claim {
   // T1-REQ-001: Prüfe Pflichtangaben und lege den Vorgang an
   const answers = claim.report?.answers ?? {};
-
-  const requiredFields = ["policyNumber", "claimantName", "incidentDate", "description"];
-
-  // Prüfe ob alle Pflichtangaben vorhanden und nicht nur Leerzeichen sind
-  const isValidValue = (value: unknown): boolean => {
-    if (!value) return false;
-    if (typeof value === "string") {
-      return value.trim().length > 0;
-    }
-    return true;
-  };
-
-  const missingField = requiredFields.find(field => !isValidValue(answers[field]));
-
   const now = new Date().toISOString();
 
+  // T1-REQ-001 (Kriterium 5): Leere Strings, reine Leerzeichen, null und undefined gelten als fehlend
+  const isValidValue = (value: unknown): value is string =>
+    typeof value === "string" && value.trim().length > 0;
+
+  // T1-REQ-001 (Kriterien 3, 4, 7, 8): Abbruch ohne stage1-Block, genau ein Trace-Eintrag "abgebrochen"
+  const abort = (code: string, message: string): Claim => ({
+    ...claim,
+    error: { stage: 1, code, message },
+    trace: [...claim.trace, { stage: 1, at: now, action: "abgebrochen" }],
+  });
+
+  // T1-REQ-001 (Kriterien 6, 7): Schadentag lesen: "1.11.2026", "01.11.26" oder "2026-11-01"; sonst undefined
+  const parseDate = (input: string): string | undefined => {
+    const text = input.trim();
+    let year: number;
+    let month: number;
+    let day: number;
+    const iso = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    const german = text.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})$/);
+    if (iso) {
+      [year, month, day] = [Number(iso[1]), Number(iso[2]), Number(iso[3])];
+    } else if (german) {
+      [day, month] = [Number(german[1]), Number(german[2])];
+      year = german[3].length === 2 ? 2000 + Number(german[3]) : Number(german[3]);
+    } else {
+      return undefined;
+    }
+    // Tage, die es im Kalender nicht gibt (31.02.), gelten als nicht lesbar
+    const check = new Date(Date.UTC(year, month - 1, day));
+    if (check.getUTCFullYear() !== year || check.getUTCMonth() !== month - 1 || check.getUTCDate() !== day) {
+      return undefined;
+    }
+    return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  };
+
+  // T1-REQ-001 (Kriterium 4): übrige Pflichtangaben, in der Reihenfolge des Interviews
+  const requiredFields: Array<[string, string]> = [
+    ["policyNumber", "Versicherungsscheinnummer"],
+    ["incidentDate", "Schadentag"],
+    ["description", "Hergang"],
+    ["claimantName", "Name des Anspruchstellers"],
+  ];
+  const missingField = requiredFields.find(([field]) => !isValidValue(answers[field]));
   if (missingField) {
-    // Fehler: Pflichtangabe fehlt
-    return {
-      ...claim,
-      error: {
-        stage: 1,
-        code: "MISSING_REQUIRED_FIELD",
-        message: `Pflichtangabe fehlt: ${missingField}`,
-      },
-      trace: [
-        ...claim.trace,
-        {
-          stage: 1,
-          at: now,
-          action: "abgebrochen",
-        },
-      ],
-    };
+    return abort("UNVOLLSTAENDIGE_MELDUNG", `Pflichtangabe fehlt: ${missingField[1]}`);
   }
 
-  // Leite damageType ab: Bei injury-Details → Personenschaden, sonst Sachschaden
-  const damageType = answers.damageType || (isValidValue(answers.injury) ? "Personenschaden" : "Sachschaden");
-  if (damageType === "Personenschaden" && !isValidValue(answers.injury)) {
-    return {
-      ...claim,
-      error: {
-        stage: 1,
-        code: "MISSING_INJURY_DETAILS",
-        message: "Bei Personenschaden ist die Art der Verletzung erforderlich.",
-      },
-      stage1: {
-        isComplete: false,
-      },
-      trace: [
-        ...claim.trace,
-        {
-          stage: 1,
-          at: now,
-          action: "abgebrochen",
-        },
-      ],
-    };
+  // T1-REQ-001 (Kriterien 2, 3): Schadensart. Verletzung hat Vorrang (Personenschaden), sonst Sachschaden.
+  const stated = answers.damageType?.trim();
+  let damageType: "Personenschaden" | "Sachschaden" | "Vermögensschaden" | undefined;
+  if (isValidValue(answers.injury)) {
+    damageType = "Personenschaden";
+  } else if (stated === "Personenschaden" || stated === "Sachschaden" || stated === "Vermögensschaden") {
+    damageType = stated;
+  } else if (isValidValue(answers.damagedItem)) {
+    damageType = "Sachschaden";
+  }
+  if (!damageType) {
+    return abort("UNVOLLSTAENDIGE_MELDUNG", "Pflichtangabe fehlt: Schadensart");
+  }
+
+  // T1-REQ-001 (Kriterium 7): "gestern" o. Ä.: Tag nicht sicher lesbar, gilt als fehlend
+  const incidentDate = parseDate(answers.incidentDate);
+  if (!incidentDate) {
+    return abort("UNVOLLSTAENDIGE_MELDUNG", "Pflichtangabe fehlt: Schadentag (nicht lesbar)");
+  }
+  // T1-REQ-001 (Kriterium 8): lesbarer Tag nach dem Tag der Meldung
+  const receivedDay = claim.report?.receivedAt?.slice(0, 10);
+  if (receivedDay && incidentDate > receivedDay) {
+    return abort("UNGUELTIGER_SCHADENTAG", "Der Schadentag liegt nach dem Tag der Meldung.");
   }
 
   // Hilfsfunktionen für die Transformation
@@ -83,29 +97,6 @@ export function run(claim: Claim): Claim {
     return cleaned;
   };
 
-  const parseDate = (input: string): string => {
-    // Erkenne ISO-Format (YYYY-MM-DD) und deutsches Format (DD.MM.YYYY)
-    const isoPattern = /^(\d{4})-(\d{2})-(\d{2})$/;
-    const germanPattern = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/;
-
-    const isoMatch = input.match(isoPattern);
-    if (isoMatch) {
-      return input; // Bereits ISO-Format
-    }
-
-    const germanMatch = input.match(germanPattern);
-    if (germanMatch) {
-      const day = germanMatch[1];
-      const month = germanMatch[2];
-      const year = germanMatch[3];
-      return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
-    }
-
-    // Fallback: Versuche deutsches Format ohne Pads
-    const [day, month, year] = input.split(".");
-    return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
-  };
-
   const parseAmount = (input: string): number => {
     // Format: "2.340 €" oder "8.900 € (Angebot Schreinerei)" → 8900.0
     const match = input.match(/[\d.,]+/);
@@ -113,7 +104,7 @@ export function run(claim: Claim): Claim {
     return parseFloat(match[0].replace(/\./g, "").replace(",", "."));
   };
 
-  const getDamagedItemKind = (description: string): string => {
+  const getDamagedItemKind = (description: string): "Fahrzeug" | "Einrichtungsgegenstand" | "Gebäudeteil" | "Sonstiges" => {
     const lower = description.toLowerCase();
     if (lower.includes("auto") || lower.includes("fahrzeug")) {
       return "Fahrzeug";
@@ -146,21 +137,13 @@ export function run(claim: Claim): Claim {
       }
     : undefined;
 
-  // Bestimme isComplete: true wenn alle Pflichtangaben + Schadensart-Details vorhanden
-  const isComplete =
-    isValidValue(answers.policyNumber) &&
-    isValidValue(answers.claimantName) &&
-    isValidValue(answers.incidentDate) &&
-    isValidValue(answers.description) &&
-    (damageType === "Sachschaden" || (damageType === "Personenschaden" && isValidValue(answers.injury)));
-
   return {
     ...claim,
     stage1: {
       completedAt: now,
       policyNumber: normalizePolicyNumber(answers.policyNumber),
-      incidentDate: parseDate(answers.incidentDate),
-      reportedAt: claim.report?.receivedAt,
+      incidentDate,
+      reportedAt: claim.report?.receivedAt ?? now,
       damageType,
       description: answers.description,
       claimant: {
@@ -171,7 +154,8 @@ export function run(claim: Claim): Claim {
       ...(costEstimate !== undefined && { costEstimate }),
       ...(damagedItem && { damagedItem }),
       ...(answers.injury && { injury: answers.injury }),
-      isComplete,
+      // T1-REQ-001 (Kriterium 1): Pflichtangaben und Schadensart sind bis hierher geprüft
+      isComplete: true,
     },
     trace: [
       ...claim.trace,
