@@ -44,7 +44,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 27.11.2026
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Spätmeldung wird zu spät erkannt: Schadentag 2. Mai 2026, Meldung 3. November 2026 (sechs Monate und ein Tag, also mehr als sechs Monate) wird nicht als Spätmeldung vermerkt; erst ab sieben vollen Monaten greift es (packages/stage1/src/index.ts, isLateReport: monthDiff > 6). Lücke: Fehlen Hergang oder Anspruchsteller, wird die Akte trotzdem angelegt.
+- **Verifiziert:** nein, 2026-11-27: Spätmeldung wird zu spät erkannt: Schadentag 2. Mai 2026 und Meldung 3. November 2026 (sechs Monate und ein Tag) wird nicht als Spätmeldung vermerkt, erst ab sieben vollen Monaten (index.ts, isLateReport: monthDiff > 6); die Tests prüfen nur einen Fall weit über der Grenze.
 
 ## Offene Fragen an die Fachperson
 
