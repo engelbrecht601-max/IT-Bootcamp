@@ -19,18 +19,20 @@ export function run(claim: Claim): Claim {
   const assessedAmount = stage3?.assessedAmount as number;
 
   // Check conditions for settlement approval
-  const isGedeckt =
-    coverageDecision === "gedeckt" || coverageDecision === "unter Vorbehalt";
+  const isGedeckt = coverageDecision === "gedeckt";
   const isAssessmentComplete = !isProvisional;
   const hasAmount = assessedAmount && assessedAmount > 0;
+  const withinLimit = assessedAmount <= 10000;
 
-  if (isGedeckt && isAssessmentComplete && hasAmount) {
+  if (isGedeckt && isAssessmentComplete && hasAmount && withinLimit) {
     // Approve settlement
     const now = new Date().toISOString();
+    const recipient = (claim.stage1 as Record<string, unknown>)?.claimant?.name || "Anspruchsteller";
 
     claim.stage4 = {
       settlementDecision: "Zahlung",
       payoutAmount: assessedAmount,
+      recipient: recipient,
       completedAt: now,
     };
 
