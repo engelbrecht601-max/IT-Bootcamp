@@ -61,7 +61,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiterin möchte ich in der Vorgangsübersicht sofort erkennen, wenn ein Vorgang abgelehnt wurde, damit ich schnell sehe, welche Vorgänge Aufmerksamkeit brauchen.
 - **Akzeptanzkriterien:**
   1. Gegeben eine Vorgangsübersicht mit mehreren Vorgängen, darunter der Ablehnungsfall (SCH-2026-00103), wenn sie geladen wird, dann zeigt die Zeile für den Ablehnungsfall einen deutlich sichtbaren Hinweis: „Abgelehnt – Keine Deckung"
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/overview.test.ts
 - **Verifiziert:** nein, 2026-11-27: Es gibt keine Vorgangsübersicht, nur die Statuszeile der Einzelansicht. Das Kriterium wurde nach dem ersten Blocker von 'Ablehnung – Keine Deckung' auf 'Abgelehnt – Keine Deckung' umformuliert und die Tests wurden angepasst. Die Notiz unter der Anforderung widerspricht dem. Die Fachperson muss den gewollten Wortlaut bestätigen.
