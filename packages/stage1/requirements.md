@@ -54,10 +54,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben ein Wasserschaden mit Schadentag "31. August 2026" und Meldung vom "1. März 2027", wenn die Meldung verarbeitet wird, dann erkennt das System, dass das zu spät ist (länger als 6 Monate), und setzt im `stage1`-Block ein Feld `late` auf `true`.
   2. Gegeben ein Wasserschaden mit Schadentag "31. August 2026" und Meldung vom "28. Februar 2027", wenn die Meldung verarbeitet wird, dann erkennt das System, dass die Meldung noch rechtzeitig ist, und setzt `late` auf `false`.
   3. Gegeben eine Meldung, die früher als 6 Monate nach dem Schadentag eingereicht wird, wenn die Meldung verarbeitet wird, dann setzt das System `late` auf `false`.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Spätmeldung rechnet die Meldezeit in UTC statt deutscher Zeit: Eine Meldung vom 28.2.2027 um 23:30 UTC ist in Deutschland der 1.3.2027 (00:30), wird bei Schadentag 31.8.2026 aber als rechtzeitig (late=false) gewertet, Kriterium 1 verlangt true. Fundstelle packages/stage1/src/index.ts, Frist-Berechnung mit T23:59:59Z.
+- **Verifiziert:** 2026-11-27, Tests grün (3/3). Mit abgewandelten Eingaben geprüft: Meldung 28.2.2027 23:30 UTC (in Deutschland 1.3.) bei Schadentag 31.8.2026 gilt jetzt als verspätet; 22:59 UTC noch rechtzeitig. Sommerzeit-Grenze (Schadentag 15.1.2026: 21:59 UTC rechtzeitig, 22:30 UTC verspätet) stimmt. Monatsende 30.9.2026 korrekt. Conformance Stage 1 grün. Lücke: Tests prüfen die Zeitzonen-Grenze nicht, nur Tagesbeispiele.
 
 ## Offene Fragen an die Fachperson
 
