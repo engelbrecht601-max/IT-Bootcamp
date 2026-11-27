@@ -60,10 +60,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich Schäden, die nicht gedeckt sind, mit 0 € bewerten und dokumentieren, damit die Regulierung nachvollziehen kann, warum keine Zahlung erfolgt.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Schaden mit Deckungsentscheidung „nicht gedeckt" und Forderung 8.900 €, wenn die Bewertung durchgeführt wird, dann wird der Versicherungsanteil mit 0 € berechnet und die Berechnung „Forderung 8.900,00 € − nicht gedeckt, anerkannt 0,00 €" aufgezeichnet.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-003 grün (2 Tests, prüfen Betrag 0 und exakten Berechnungstext). Gegenprobe: Forderung 1.234,50 / 100.000 / 0 € ändert den Text korrekt, Betrag bleibt 0; Entscheidung 'gedeckt' führt zur normalen Bewertung. Betrag und Entscheidung kommen aus der Akte, nichts fest eingetragen. pnpm conformance 3 grün, genau ein Trace-Eintrag. Lücke: Forderung fehlt in der Akte ergibt 0,00 € im Text (nicht verlangt).
 
 ## Offene Fragen an die Fachperson
 
