@@ -92,7 +92,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich dokumentieren, wenn Regress gegenüber Dritten geprüft werden muss (z.B. weil ein Service wie Winterdienst vertraglich auf die Mieter übertragen war), damit wir den Betrag von der richtigen Person zurückfordern können.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Fall (SCH-2026-00102) mit Deckung "unter Vorbehalt", bewerteter Betrag 1.250€, und stage2.hints enthält Hinweis auf übertragenes Winterdienstes; Wenn die Regulierung den Fall prüft; Dann wird dokumentiert, dass Regress gegenüber den Mietern zu prüfen ist.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
