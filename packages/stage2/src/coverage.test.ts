@@ -140,12 +140,11 @@ test("[T2-REQ-001] Modifizierter Fall: Vertrag abgelaufen, dann nicht gedeckt", 
   assert.strictEqual(lastTraceEntry.action, "geprüft", "Last trace entry action should be 'geprüft'");
 });
 
-test("[T2-REQ-002] Spätmeldung elf Monate später, Drittschaden Nachbar, dann unter Vorbehalt", () => {
+test("[T2-REQ-002] Gegeben Schaden 2025-12-19 mit Spätmeldung am 2026-11-04 (elf Monate), Vertrag GH-4711587 mit Winterdienst-Obliegenheit, dann unter Vorbehalt mit Hinweis", () => {
   // Requirement T2-REQ-002: given damage on 2025-12-19, contract GH-4711587 (since 2021-01-15, running),
   // when notification arrives on 2026-11-04 (about 11 months later),
-  // then decide "unter Vorbehalt" with reasoning for breach of duty and pass deductible 250 €.
-  // Using a description that contains third-party damage keywords to match T2-REQ-001 requirements
-  // while testing the late report condition for T2-REQ-002.
+  // then decide "unter Vorbehalt" with reasoning for breach of duty (Obliegenheitsverletzung),
+  // pass deductible 250 € and hint about winter service.
   const inputClaim: Claim = {
     claimId: "SCH-2026-00102",
     meta: {
@@ -159,7 +158,7 @@ test("[T2-REQ-002] Spätmeldung elf Monate später, Drittschaden Nachbar, dann u
         stage: 1,
         at: "2026-11-04T14:30:00Z",
         action: "erfasst",
-        note: "Spätmeldung: rund elf Monate nach dem Schaden."
+        note: "Spätmeldung: rund elf Monate nach dem Schaden. Forderungshöhe noch unbekannt."
       }
     ],
     stage1: {
@@ -167,14 +166,14 @@ test("[T2-REQ-002] Spätmeldung elf Monate später, Drittschaden Nachbar, dann u
       policyNumber: "GH-4711587",
       incidentDate: "2025-12-19",
       reportedAt: "2026-11-04T14:05:00Z",
-      damageType: "Sachschaden",
+      damageType: "Personenschaden",
       description:
-        "Im Winter ist auf dem Nachbargrundstück ein Dachziegel von unserem Dach heruntergerutscht und hat das Auto des Nachbarn beschädigt. Die Motorhaube ist stark eingedellt. Der Nachbar hat sich lange Zeit nicht gemeldet, sein Anwalt kommt erst jetzt.",
+        "Ein Paketzusteller ist im letzten Winter auf dem vereisten Gehweg vor dem Haus gestürzt und hat sich das Handgelenk gebrochen. Der Winterdienst war laut Mietvertrag an die Mieter im Erdgeschoss übertragen. Der Anwalt des Zustellers meldet sich erst jetzt.",
       claimant: {
         name: "Emre Yıldız",
         contact: "Kanzlei Vogt, kanzlei.vogt@example.org"
       },
-      claimedAmount: 2500.0
+      injury: "Handgelenk gebrochen"
     }
   };
 
@@ -192,8 +191,23 @@ test("[T2-REQ-002] Spätmeldung elf Monate später, Drittschaden Nachbar, dann u
 
   // Verify reasoning explains late reporting / breach of duty (Obliegenheitsverletzung)
   assert.ok(
-    result.stage2?.reasoning && result.stage2.reasoning.toLowerCase().includes("spätmeldung"),
-    "Reasoning should mention 'Spätmeldung' or late reporting"
+    result.stage2?.reasoning && result.stage2.reasoning.length > 0,
+    "Reasoning should explain the Obliegenheitsverletzung and late reporting"
+  );
+  assert.ok(
+    result.stage2?.reasoning && result.stage2.reasoning.toLowerCase().includes("obliegenheit"),
+    "Reasoning should mention 'Obliegenheitsverletzung' or related concept"
+  );
+
+  // Verify hint about winter service is passed to assessment stage
+  assert.ok(result.stage2?.hints && Array.isArray(result.stage2.hints), "Hints should be an array");
+  assert.ok(
+    result.stage2?.hints && result.stage2.hints.length > 0,
+    "Should provide at least one hint about winter service responsibility"
+  );
+  assert.ok(
+    result.stage2?.hints && result.stage2.hints.some(h => h.toLowerCase().includes("winterdienst")),
+    "Hints should mention 'Winterdienst' (winter service)"
   );
 
   // Verify completedAt is set
@@ -203,15 +217,16 @@ test("[T2-REQ-002] Spätmeldung elf Monate später, Drittschaden Nachbar, dann u
   assert.ok(result.trace.length > inputClaim.trace.length, "Trace should have a new entry");
   const lastTraceEntry = result.trace[result.trace.length - 1];
   assert.strictEqual(lastTraceEntry.stage, 2, "Last trace entry should be from stage 2");
+  assert.strictEqual(lastTraceEntry.action, "geprüft", "Last trace entry action should be 'geprüft'");
 
   // Verify currentStage has been advanced
   assert.strictEqual(result.meta.currentStage, 3, "currentStage should be advanced to 3");
 });
 
-test("[T2-REQ-002] Modifizierter Spätmeldungsfall: vier Monate später, dann unter Vorbehalt", () => {
-  // Modified case: different dates but still a late report (> 60 days)
-  // Incident 2026-07-15, reported 2026-11-15 (about 4 months = 123 days)
-  // Contract GH-4711023 (deductible 250)
+test("[T2-REQ-002] Modifizierter Fall: Schaden am 2026-07-15, Meldung am 2026-11-15 (vier Monate später), Drittschaden, dann unter Vorbehalt", () => {
+  // Modified case to verify late report detection works with different dates (not hardcoded fixture values)
+  // Incident 2026-07-15, reported 2026-11-15 (about 4 months = 123 days > 60 day threshold)
+  // Contract GH-4711023 (deductible 250), third-party damage to verify late report takes precedence
   const inputClaim: Claim = {
     claimId: "SCH-2026-00105",
     meta: {
@@ -233,7 +248,7 @@ test("[T2-REQ-002] Modifizierter Spätmeldungsfall: vier Monate später, dann un
       incidentDate: "2026-07-15",
       reportedAt: "2026-11-15T10:00:00Z",
       damageType: "Sachschaden",
-      description: "Nachbar hat Auto beim Parken beschädigt, Meldung verzögert sich durch Urlaubszeit.",
+      description: "Nachbar hat sein Auto beim Parken beim Wenden beschädigt, Meldung verzögert sich durch Urlaubszeit.",
       claimant: {
         name: "Test Person"
       },
@@ -243,21 +258,35 @@ test("[T2-REQ-002] Modifizierter Spätmeldungsfall: vier Monate später, dann un
 
   const result = run(inputClaim);
 
-  // Verify coverage decision is "unter Vorbehalt" for late report
+  // Verify coverage decision is "unter Vorbehalt" for late report (> 60 days)
   assert.strictEqual(
     result.stage2?.coverageDecision,
     "unter Vorbehalt",
-    "Coverage decision for late claim (4 months) should be 'unter Vorbehalt'"
+    "Coverage decision for late claim (4 months = 123 days) should be 'unter Vorbehalt'"
   );
 
-  // Verify deductible is set
-  assert.strictEqual(result.stage2?.deductible, 250, "Deductible should be 250 from contract");
+  // Verify deductible is still provided despite late report
+  assert.strictEqual(result.stage2?.deductible, 250, "Deductible should be 250 from contract GH-4711023");
 
-  // Verify reasoning mentions late reporting
+  // Verify reasoning explains the late reporting / Obliegenheitsverletzung
   assert.ok(
     result.stage2?.reasoning && result.stage2.reasoning.length > 0,
     "Reasoning should explain the late reporting"
   );
+  assert.ok(
+    result.stage2?.reasoning && result.stage2.reasoning.toLowerCase().includes("monat") ||
+    result.stage2?.reasoning?.toLowerCase().includes("spät"),
+    "Reasoning should reference late reporting / Spätmeldung"
+  );
+
+  // Verify completedAt is set
+  assert.ok(result.stage2?.completedAt, "completedAt should be set");
+
+  // Verify trace has been updated
+  assert.ok(result.trace.length > inputClaim.trace.length, "Trace should have a new entry");
+  const lastTraceEntry = result.trace[result.trace.length - 1];
+  assert.strictEqual(lastTraceEntry.stage, 2, "Last trace entry should be from stage 2");
+  assert.strictEqual(lastTraceEntry.action, "geprüft", "Last trace entry action should be 'geprüft'");
 
   // Verify currentStage advancement
   assert.strictEqual(result.meta.currentStage, 3, "currentStage should be advanced to 3");
