@@ -73,6 +73,17 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-004 gruen (5 Tests), pnpm conformance 3 gruen. Gegenprobe mit abgewandelten Akten: Verdienstausfall 800 -> 3.550; ohne Nachweis oder ohne Verdienstausfall -> 2.750; Selbstbehalt 100 -> 3.400; Prellung -> 750; unbekannte Verletzung -> Fehler. Betraege kommen aus der Akte, Berechnung wird mitgeschrieben. Luecke: Der fuenfte Test (Prellung, Titel nennt 650) prueft den Betrag nicht, nur dass einer vorhanden ist; das Kriterium selbst ist durch Test 1 und 2 exakt abgedeckt. Die Verletzungstabelle (3.000 EUR Handgelenk) ist fest im Code, gehoert aber zu T3-REQ-002.
 
+### T3-REQ-005: Verletzungstabelle aufräumen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich, dass nur im Interview besprochene Verletzungen bewertet werden, damit keine erfundenen Einträge zu falschen Bewertungen führen.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Personenschaden mit gebrochenen Handgelenk, Selbstbehalt 250 € und Deckung gedeckt, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 2.750 € (3.000 € − 250 €).
+  2. Gegeben ein Personenschaden mit Verletzung »Sturz«, wenn die Bewertung durchgeführt wird, dann bricht sie ab mit Fehler.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage3/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-005 gruen (5 Tests), pnpm conformance 3 gruen. Gegenprobe mit abgewandelten Akten: Handgelenk gebrochen mit Selbstbehalt 250 -> 2.750, mit 100 -> 2.900 (Rechenweg folgt der Akte); Sturz (gedeckt und unter Vorbehalt) und Beinbruch -> Fehler mit Abbruch-Eintrag; Arm gebrochen 3.000 und Prellung 500 wie im Interview. Der Eintrag Schaedigung durch Sturz ist aus der Tabelle entfernt. Luecke: Die Tests pruefen nur Handgelenk und Sturz, nicht die uebrigen Tabelleneintraege; die Tabelle selbst ist laut Interview fest vorgegeben.
+
 ## Offene Fragen an die Fachperson
 
 - 

@@ -1,0 +1,23 @@
+{
+  "id": "T4-CR-002",
+  "task": 4,
+  "requirementId": "T4-REQ-003",
+  "rationale": "Speichert das Ablehnungsschreiben mit Schadennummer, Begründung und Widerspruchshinweis.",
+  "fragment": {
+    "properties": {
+      "stage4": {
+        "properties": {
+          "rejectionLetter": {
+            "description": "Ablehnungsschreiben mit Schadennummer, Begründung und Widerspruchsrecht",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T13:17:50.501Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T13:17:50.501Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
