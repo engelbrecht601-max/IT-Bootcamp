@@ -50,7 +50,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ein Grenzfall (SCH-2026-00102, Status „Deckung unter Vorbehalt" in Stage 2), wenn die Detailansicht angezeigt wird, dann sieht man den Text „Vorbehalt" oder „unter Vorbehalt" in der Ansicht.
   2. Gegeben ein Ablehnungsfall (SCH-2026-00103, Status „Abgelehnt!"), wenn die Detailansicht angezeigt wird, dann sieht man den Text „Abgelehnt!" deutlich angezeigt.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
