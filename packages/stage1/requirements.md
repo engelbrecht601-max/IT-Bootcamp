@@ -39,8 +39,8 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben eine Meldung mit Versicherungsscheinnummer "gh 4711023", Schadentag "1.11.2026", Beschreibung "Dachziegel fällt auf Auto", Name "Jonas Albers" und Schadensart "Sachschaden", wenn die Meldung verarbeitet wird, dann werden alle fünf Daten im `stage1`-Block gespeichert.
   2. Gegeben die rohen Daten "gh 4711023", "1.11.2026" und "Sachschaden", wenn die Meldung verarbeitet wird, dann werden die Daten normalisiert (z. B. "GH-4711023", "2026-11-01", "Sachschaden").
-  3. Gegeben eine Meldung ohne Schadensart-Angabe, z. B. nur "Dachziegel fällt auf Auto" und "Jonas Albers", wenn die Meldung verarbeitet wird, dann bestimmt die Schadenaufnahme die Schadensart selbst aus der Beschreibung und Kontext (z. B. "Sachschaden") und speichert sie im `stage1`-Block. Der Vorgang wird nicht ohne Schadensart gespeichert.
-- **Status:** umgesetzt
+  3. Gegeben eine Meldung ohne Schadensart-Angabe aber mit klarem Hergang ("Besucher bricht sich den Arm"), wenn die Meldung verarbeitet wird, dann bestimmt die Schadenaufnahme die Schadensart selbst (Personenschaden) und speichert sie im `stage1`-Block. Gegeben eine vage Meldung ohne erkennbaren Hergang ("asdf qwer"), wenn die Meldung verarbeitet wird, dann speichert die Schadenaufnahme keine Schadensart.
+- **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Fehlt die Schadensart in der Meldung, trägt die Schadenaufnahme bei fast allen Texten fest 'Sachschaden' ein (z. B. 'Besucher rutscht aus und bricht sich den Arm', 'asdf qwer', 'Mieter klagt über Einnahmen' ergeben alle Sachschaden; packages/stage1/src/index.ts, Standardwert am Ende von inferDamageType). Der einzige Test dazu prüft nur das Dachziegel-Beispiel und bliebe bei fest eingetragener Antwort grün.
