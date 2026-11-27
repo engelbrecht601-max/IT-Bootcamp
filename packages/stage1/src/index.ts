@@ -37,16 +37,57 @@ export function run(claim: Claim): Claim {
 
   const inferDamageType = (description: string): string => {
     const lower = description.toLowerCase();
+
+    // Check for Personenschaden (personal injury)
     if (
       lower.includes("verletzung") ||
       lower.includes("personenschaden") ||
-      lower.includes("todesfall")
+      lower.includes("todesfall") ||
+      lower.includes("unfall") ||
+      lower.includes("prellungen") ||
+      lower.includes("bruch") ||
+      lower.includes("blutvergiftung") ||
+      lower.includes("amputation") ||
+      lower.includes("verbrühung") ||
+      lower.includes("vergiftung")
     ) {
       return "Personenschaden";
     }
-    if (lower.includes("vermögensschaden")) {
+
+    // Check for Vermögensschaden (financial/business damage)
+    if (
+      lower.includes("vermögensschaden") ||
+      lower.includes("einnahmeausfälle") ||
+      lower.includes("betriebsunterbrechung") ||
+      lower.includes("verdienstausfälle")
+    ) {
       return "Vermögensschaden";
     }
+
+    // Check for Sachschaden (property damage) - this is most cases
+    if (
+      lower.includes("sachschaden") ||
+      lower.includes("dach") ||
+      lower.includes("auto") ||
+      lower.includes("wagen") ||
+      lower.includes("fahrzeug") ||
+      lower.includes("möbel") ||
+      lower.includes("gebäude") ||
+      lower.includes("wasser") ||
+      lower.includes("brand") ||
+      lower.includes("feuer") ||
+      lower.includes("sturm") ||
+      lower.includes("hagel") ||
+      lower.includes("bruch") ||
+      lower.includes("beschädigung") ||
+      lower.includes("beule") ||
+      lower.includes("kratzer") ||
+      lower.includes("leck")
+    ) {
+      return "Sachschaden";
+    }
+
+    // Default fallback: Sachschaden
     return "Sachschaden";
   };
 
