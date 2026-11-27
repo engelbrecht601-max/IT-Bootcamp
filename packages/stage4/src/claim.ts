@@ -25,6 +25,7 @@ export interface Stage4Block {
   settlementDecision?: string;
   payoutAmount?: number;
   completedAt?: string;
+  rejectionLetter?: string;
   [key: string]: unknown;
 }
 
