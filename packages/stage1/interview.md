@@ -31,3 +31,11 @@ Frau Anna Berger ruft an und nennt die Versicherungsscheinnummer GH-4711023. Der
 Dazu gibt sie ihre Handynummer an. Sie fordert 2.340 € und legt einen Kostenvoranschlag der Werkstatt bei. Beschädigt ist ihr Fahrzeug, es ist etwa sechs Jahre alt.
 
 Damit lege ich den Vorgang an und muss nicht nachfragen. Wenn ihr wollt, erzähle ich auch ein Beispiel für einen Personenschaden.
+
+**Gruppe:** Wird eine Meldung intern chronologisch sortiert oder nach Fülle der Angaben über den Schadensvorfall, um solche mit bessere Grundlage schneller zu bearbeiten?
+
+**Fachperson:** Ich sortiere nicht nach Fülle der Angaben. Eine Meldung, die vollständig ist, lege ich an, und zwar so, wie sie reinkommt. Eine Priorisierung nach Qualität der Angaben kommt in unseren Fällen nicht vor, dafür braucht ihr keine Regel.
+
+**Gruppe:** Geben Sie bitte eine vollständige Liste mit ALLEN möglichen Angaben, die der Schadensmelder machen kann. Sortieren Sie diese nach persönlichen Daten und Schadensdaten.
+
+**Fachperson:** Eine Liste mit allen möglichen Angaben schreibe ich nicht für euch zusammen. Welche Angaben ihr braucht, müsst ihr selbst herausarbeiten, das ist eure Aufgabe. Ich erzähle gern, wie ich bei einem Schaden vorgehe. Fragt mich zum Beispiel, was ich bei einem Personenschaden aufnehme, was bei einem Sachschaden, oder was ich brauche, um mich beim Melder zu melden. Womit fangt ihr an?
