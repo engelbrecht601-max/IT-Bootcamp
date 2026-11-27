@@ -76,6 +76,17 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 > Bei vorläufiger Bewertung wird kein `stage4` Block erstellt, sondern nur ein `error` Block mit Code `RUECKGABA_BEWERTUNG` und ein Trace-Eintrag mit Action `abgebrochen`. `meta.currentStage` wird nicht aktualisiert.
 
+### T4-REQ-005: Doppelverarbeitung verhindern
+
+- **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich sicherstellen, dass eine Akte, die bereits reguliert wurde, nicht nochmal verarbeitet werden kann, damit die Integrität der Entscheidung gewährleistet ist.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Fall (SCH-2026-00101) mit einem bestehenden `stage4` Block; Wenn die Regulierung den Fall verarbeitet; Dann wird ein Fehler zurückgegeben und kein neuer `stage4` Block erstellt.
+  2. Gegeben ein Fall ohne `stage4` Block; Wenn die Regulierung den Fall verarbeitet; Dann wird normal ein `stage4` Block erstellt.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
