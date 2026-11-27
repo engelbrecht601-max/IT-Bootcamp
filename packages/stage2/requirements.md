@@ -33,7 +33,15 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 ## Anforderungen
 
-<!-- Hier die Anforderungen nach der Vorlage eintragen. -->
+### T2-REQ-001: Versicherungsschutz prüfen und bestätigen
+
+- **User Story:** Als Sachbearbeiter:in der Deckungsprüfung möchte ich überprüfen, ob der gemeldete Schaden unter den Versicherungsschutz fällt, damit ich die korrekte Entscheidung treffe.
+- **Akzeptanzkriterien:**
+  1. Gegeben ist die Meldung für Vertrag GH-4711023 mit Schadentag 2026-11-01 (Der Schaden: Dachziegel vom Mehrfamilienhaus auf Auto des Nachbarn), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „gedeckt" und der Selbstbehalt beträgt 250 €.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
 
