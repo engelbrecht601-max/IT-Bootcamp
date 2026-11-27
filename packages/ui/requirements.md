@@ -55,6 +55,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-002: 3 Tests grün. Mit abgewandelten Akten geprüft: Vorbehalt erscheint nur bei 'unter Vorbehalt' (bei 'gedeckt' verschwindet er), 'Abgelehnt!' erscheint bei Ablehnungsfall und bei nicht gedeckt, nicht bei Standardfällen. Werte kommen aus der Akte. Lücken: Tests prüfen nicht, dass der Hinweis bei Standardfällen fehlt, und der Ablehnungstest akzeptiert auch das Wort 'Ablehnung'; 'nicht gedeckt' in Stage 2 zeigt ebenfalls 'Abgelehnt!' (nicht ausdrücklich verlangt). pnpm conformance gilt für Stages, nicht für die Oberfläche.
 
+### T5-REQ-003: Ablehnungsgründe deutlich anzeigen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich bei einem abgelehnten Vorgang deutlich sehen, warum er abgelehnt wurde, damit ich den Fall schnell verstehe.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Ablehnungsfall (SCH-2026-00103, Ablehnung mit Grund "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung..."), wenn die Detailansicht geöffnet wird, dann wird der Grund deutlich angezeigt.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
