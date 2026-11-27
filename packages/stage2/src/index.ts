@@ -7,6 +7,9 @@ export type { Claim } from "./claim.js";
 
 interface PolicyMasterData {
   policyNumber: string;
+  policyHolder: string;
+  propertyManager: string | null;
+  property: string;
   deductible: number;
   start: string;
   end: string | null;
@@ -21,7 +24,7 @@ function loadPolicies(): PolicyMasterData[] {
   return JSON.parse(content);
 }
 
-function isCovered(policyNumber: string): { covered: boolean; deductible?: number } {
+function isCovered(policyNumber: string): { covered: boolean; deductible?: number; policyHolder?: string; propertyManager?: string | null } {
   const policies = loadPolicies();
   const policy = policies.find((p) => p.policyNumber.toUpperCase() === policyNumber.toUpperCase());
 
@@ -38,7 +41,31 @@ function isCovered(policyNumber: string): { covered: boolean; deductible?: numbe
   return {
     covered: isActive,
     deductible: isActive ? policy.deductible : undefined,
+    policyHolder: policy.policyHolder,
+    propertyManager: policy.propertyManager,
   };
+}
+
+// T2-REQ-003: Name vergleichen, ohne Groß-/Kleinschreibung und Leerzeichen-Unterschiede
+function sameName(a?: string | null, b?: string | null): boolean {
+  const norm = (x?: string | null) => (x ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+  return norm(a) !== "" && norm(a) === norm(b);
+}
+
+// T2-REQ-003: Eigenschaden = Anspruchsteller ist Versicherungsnehmer oder Hausverwaltung,
+// oder der Hergang nennt "selbst genutzt"/"selbst bewohnt" ohne "vermietet"
+function isOwnDamage(
+  claimantName: string | undefined,
+  description: string | undefined,
+  policyHolder?: string,
+  propertyManager?: string | null,
+): boolean {
+  if (sameName(claimantName, policyHolder) || sameName(claimantName, propertyManager)) {
+    return true;
+  }
+  const text = (description ?? "").toLowerCase();
+  const selfUsed = text.includes("selbst genutzt") || text.includes("selbst bewohnt");
+  return selfUsed && !text.includes("vermietet");
 }
 
 // T2-REQ-002: Check if more than 6 months have passed between incident and report
@@ -65,14 +92,26 @@ export function run(claim: Claim): Claim {
   const policyNumber = claim.stage1?.policyNumber as string;
   const incidentDate = claim.stage1?.incidentDate as string;
   const reportedAt = claim.stage1?.reportedAt as string;
+  const damageType = claim.stage1?.damageType as string;
+  const description = claim.stage1?.description as string;
+  const claimant = claim.stage1?.claimant as { name?: string } | undefined;
 
-  const { covered, deductible } = isCovered(policyNumber);
+  const { covered, deductible, policyHolder, propertyManager } = isCovered(policyNumber);
 
-  // T2-REQ-002: Check for late reporting
   let coverageDecision = covered ? "gedeckt" : "nicht gedeckt";
+  let finalDeductible = covered ? deductible : undefined;
   const hints: string[] = [];
 
-  if (covered && incidentDate && reportedAt && isLateReport(incidentDate, reportedAt)) {
+  // T2-REQ-003: Eigenschaden (unabhängig von der Schadensart), Selbstbehalt bleibt erhalten
+  if (covered && isOwnDamage(claimant?.name, description, policyHolder, propertyManager)) {
+    coverageDecision = "nicht gedeckt";
+    finalDeductible = deductible;
+    hints.push(
+      "Der Schaden betrifft Räume oder Ansprüche des Versicherungsnehmers selbst. Die Gebäudehaftpflicht deckt nur Schäden Dritter, deshalb besteht hierfür kein Versicherungsschutz."
+    );
+  }
+  // T2-REQ-002: Check for late reporting
+  if (coverageDecision === "gedeckt" && incidentDate && reportedAt && isLateReport(incidentDate, reportedAt)) {
     coverageDecision = "unter Vorbehalt";
     hints.push("Spätmeldung: Die Meldung ist über sechs Monate nach dem Schadenereignis eingegangen.");
   }
@@ -82,7 +121,7 @@ export function run(claim: Claim): Claim {
     stage2: {
       ...claim.stage2,
       coverageDecision,
-      deductible: covered ? deductible : undefined,
+      deductible: finalDeductible,
       hints: hints.length > 0 ? hints : undefined,
       completedAt: new Date().toISOString(),
     },

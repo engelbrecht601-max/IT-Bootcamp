@@ -14,6 +14,8 @@ const standardfallRaw = readFileSync(join(fixtureDir, "standardfall.json"), "utf
 const standardfall = JSON.parse(standardfallRaw) as Claim;
 const grenZfallRaw = readFileSync(join(fixtureDir, "grenzfall.json"), "utf8");
 const grenzfall = JSON.parse(grenZfallRaw) as Claim;
+const ablehnungskandidatRaw = readFileSync(join(fixtureDir, "ablehnungskandidat.json"), "utf8");
+const ablehnungskandidat = JSON.parse(ablehnungskandidatRaw) as Claim;
 
 test("[T2-REQ-001] Gegeben Vertrag GH-4711023 mit Schadentag 2026-11-01, dann gedeckt mit Selbstbehalt 250 EUR", () => {
   const claim = standardfall;
@@ -193,5 +195,157 @@ test("[T2-REQ-002] Gegeben Meldung innerhalb von 6 Monaten, dann gedeckt ohne Vo
   );
 
   // Current stage should be advanced
+  assert.strictEqual(result.meta.currentStage, 3, "Current stage should advance to 3");
+});
+
+test("[T2-REQ-003] Hausverwaltung als Anspruchsteller (Vertragspartner), dann nicht gedeckt mit Selbstbehalt 250 EUR", () => {
+  // Criterion 1: Property manager from contract (GH-4712390) as claimant -> not covered but deductible provided
+  const claim = ablehnungskandidat;
+  const result = run(claim);
+
+  // Check coverage decision is "nicht gedeckt"
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "nicht gedeckt",
+    "Coverage decision should be 'nicht gedeckt' when claimant is property manager from contract"
+  );
+
+  // Check deductible is 250 (provided despite not covered)
+  assert.strictEqual(
+    result.stage2?.deductible,
+    250,
+    "Deductible should be 250 EUR from contract even for uncovered property damage"
+  );
+
+  // Check hints contains a reason in customer language
+  assert(
+    result.stage2?.hints && result.stage2.hints.length > 0,
+    "Should have hints with reason in customer language"
+  );
+
+  // Check trace entry
+  assert(result.trace.some((t) => t.stage === 2 && t.action === "geprüft"), "Should have trace entry for stage 2");
+
+  // Current stage should advance to stage 3
+  assert.strictEqual(result.meta.currentStage, 3, "Current stage should advance to 3");
+});
+
+test("[T2-REQ-003] Eigentumsmerkmale im Hergang (selbst genutzte), Dritter als Anspruchsteller, dann nicht gedeckt", () => {
+  // Criterion 2: Same file but with third-party claimant and self-use keywords -> not covered
+  const modifiedClaim: Claim = {
+    ...ablehnungskandidat,
+    claimId: "SCH-2026-00107",
+    stage1: {
+      ...ablehnungskandidat.stage1,
+      claimant: {
+        name: "Jonas Albers",
+        contact: "jonas.albers@example.org",
+      },
+    },
+  };
+
+  const result = run(modifiedClaim);
+
+  // Check coverage decision is "nicht gedeckt" because description contains self-use indicators
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "nicht gedeckt",
+    "Coverage decision should be 'nicht gedeckt' when description contains 'selbst genutzte'"
+  );
+
+  // Check trace entry
+  assert(result.trace.some((t) => t.stage === 2 && t.action === "geprüft"), "Should have trace entry for stage 2");
+
+  // Current stage should advance to stage 3
+  assert.strictEqual(result.meta.currentStage, 3, "Current stage should advance to 3");
+});
+
+test("[T2-REQ-003] Eigentumsmerkmale trotz Personenschaden-Typ, dann nicht gedeckt", () => {
+  // Criterion 3: Same file with damageType "Personenschaden" -> damage type does not matter, still not covered
+  const modifiedClaim: Claim = {
+    ...ablehnungskandidat,
+    claimId: "SCH-2026-00108",
+    stage1: {
+      ...ablehnungskandidat.stage1,
+      damageType: "Personenschaden",
+    },
+  };
+
+  const result = run(modifiedClaim);
+
+  // Check coverage decision is "nicht gedeckt" (damageType should not change the decision)
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "nicht gedeckt",
+    "Coverage decision should be 'nicht gedeckt' regardless of damageType when description indicates self-use"
+  );
+
+  // Check trace entry
+  assert(result.trace.some((t) => t.stage === 2 && t.action === "geprüft"), "Should have trace entry for stage 2");
+
+  // Current stage should advance to stage 3
+  assert.strictEqual(result.meta.currentStage, 3, "Current stage should advance to 3");
+});
+
+test("[T2-REQ-003] Standardfall ohne Eigentumsmerkmale, Versicherungsnehmer Dritthaftung, dann gedeckt", () => {
+  // Criterion 4: Standard case with third-party damage (neighbor's car) -> covered
+  const claim = standardfall;
+  const result = run(claim);
+
+  // Check coverage decision is "gedeckt"
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "gedeckt",
+    "Coverage decision should be 'gedeckt' for third-party liability claim"
+  );
+
+  // Check deductible is provided
+  assert.strictEqual(
+    result.stage2?.deductible,
+    250,
+    "Deductible should be provided for covered claim"
+  );
+
+  // Check trace entry
+  assert(result.trace.some((t) => t.stage === 2 && t.action === "geprüft"), "Should have trace entry for stage 2");
+
+  // Current stage should advance to stage 3
+  assert.strictEqual(result.meta.currentStage, 3, "Current stage should advance to 3");
+});
+
+test("[T2-REQ-003] Fremde Hausverwaltung als Anspruchsteller (Dritter), dann gedeckt", () => {
+  // Criterion 5: Standard case with different property manager not in contract -> treated as third party, covered
+  const modifiedClaim: Claim = {
+    ...standardfall,
+    claimId: "SCH-2026-00109",
+    stage1: {
+      ...standardfall.stage1,
+      claimant: {
+        name: "Hausverwaltung Müller",
+        contact: "mueller@example.org",
+      },
+    },
+  };
+
+  const result = run(modifiedClaim);
+
+  // Check coverage decision is "gedeckt" (property manager not from contract, so third party)
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "gedeckt",
+    "Coverage decision should be 'gedeckt' for property manager not in contract"
+  );
+
+  // Check deductible is provided
+  assert.strictEqual(
+    result.stage2?.deductible,
+    250,
+    "Deductible should be provided for covered claim"
+  );
+
+  // Check trace entry
+  assert(result.trace.some((t) => t.stage === 2 && t.action === "geprüft"), "Should have trace entry for stage 2");
+
+  // Current stage should advance to stage 3
   assert.strictEqual(result.meta.currentStage, 3, "Current stage should advance to 3");
 });

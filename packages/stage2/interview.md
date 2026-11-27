@@ -23,3 +23,17 @@ Wollt ihr wissen, wie ich einen Dritten von einem Eigenschaden unterscheide, ode
 **Gruppe:** Wird der Schaden gedeckt?
 
 **Fachperson:** Das kann ich so pauschal nicht sagen, es kommt auf den einzelnen Fall an. Ich prüfe jede Meldung und komme dann zu einem von drei Ergebnissen: gedeckt, nicht gedeckt oder gedeckt unter Vorbehalt. Welchen Fall habt ihr gerade vor Augen? Oder wollt ihr wissen, woran ich ein Nein festmache, oder wann ich ein Ja gebe?
+
+**Gruppe:** Woran genau erkennen Sie einen Eigenschaden, und spielt es eine Rolle, ob es ein Sach- oder Personenschaden ist?
+
+**Fachperson:** Einen Eigenschaden erkenne ich an zwei Dingen. Erstens am Anspruchsteller: Ist es der Versicherungsnehmer selbst oder seine Hausverwaltung, der den Schaden geltend macht, dann ist es ein Eigenschaden. Zweitens am Hergang: Nennt er Räume, die der Eigentümer selbst nutzt, etwa "selbst genutzt" oder "selbst bewohnt", ist es ebenfalls ein Eigenschaden. Steht dagegen "vermietet" dabei, sehe ich einen Drittschaden. Ein Beispiel: Ein Rohrbruch setzt die Einliegerwohnung unter Wasser, die der Eigentümer selbst bewohnt. Das ist ein Eigenschaden und nicht gedeckt, dafür ist die Wohngebäudeversicherung zuständig.
+
+Ob es ein Sach- oder Personenschaden ist, spielt für meine Deckungsfrage keine Rolle. Das unterscheide ich hier nicht. Die Höhe und die Art des Schadens bewertet später die Bewertung.
+
+**Gruppe:** Geben Sie den Selbstbehalt auch mit, wenn der Schaden nicht gedeckt ist?
+
+**Fachperson:** Ja, den Selbstbehalt gebe ich immer mit, auch bei "nicht gedeckt". Jeder Vertrag hat 250 € je Schadenfall, egal wie viele Geschädigte es gibt. Abziehen tue ich ihn nicht, das machen andere. Ich gebe ihn nur an die Bewertung weiter.
+
+**Gruppe:** Muss der Vertrag am Schadentag bestehen oder heute noch?
+
+**Fachperson:** Der Vertrag muss am Schadentag bestehen, nicht heute. Entscheidend ist allein, ob an dem Tag, an dem der Schaden passiert ist, ein Vertrag lief. Ob er heute noch läuft, spielt keine Rolle. Ein Beispiel: Der Vertrag von Frau Hoffmann lief vom 01.01.2015 bis 31.12.2023. Ein Schaden vom 15.06.2022 ist gedeckt, auch wenn der Vertrag inzwischen beendet ist. Ein Schaden vom 01.01.2024 ist nicht gedeckt. Erster und letzter Vertragstag zählen noch mit. Gibt es die Vertragsnummer gar nicht, kann ich die Prüfung nicht abschließen. Wollt ihr wissen, welche Verträge ich für die Übung habe?
