@@ -68,10 +68,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben: Sachschaden ohne Kostenvoranschlag. Wenn ich die Akte bewerte, dann gebe ich sie zurück mit „Kostenvoranschlag fehlt, beim Anspruchsteller nachfordern".
   2. Gegeben: Sachschaden mit Kostenvoranschlag, aber coverageDecision „nicht gedeckt". Wenn ich die Akte bewerte, dann zeige ich Betrag 0 € und „keine Bewertung mangels Deckung".
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Rückweisung bei fehlendem Kostenvoranschlag ist laut Akten-Vorlage ungültig: Der Fehlerblock hat keine Stufe und keinen Fehlercode, dafür ein unzulässiges Zeitfeld (packages/stage3/src/index.ts, Zeile ca. 18-24; Vorlage verlangt stage, code, message), und es wird kein Verlaufseintrag angehängt. Die Tests prüfen nur den Meldungstext und merken das nicht.
+- **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-003: 3 Tests grün. Code gelesen: Rückweisung ohne Kostenvoranschlag setzt jetzt stage, code, message und hängt einen Verlaufseintrag an (früherer Blocker behoben). Abgewandelte Eingaben (anderer Betrag/Selbstbehalt, Schadenart Personenschaden, gedeckt ohne KVA) liefern erwartete Ergebnisse; nicht gedeckt gibt 0 € und den Grund. conformance 3: Musterakte Grenzfall (Personenschaden, unter Vorbehalt) schlägt fehl, gehört aber nicht zu dieser Anforderung. Lücke: Test 1 prüft nur den Meldungstext, nicht Stufe/Code/Verlauf.
 
 ## Offene Fragen an die Fachperson
 
