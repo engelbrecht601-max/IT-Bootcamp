@@ -48,9 +48,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich Schäden unter Vorbehalt vorläufig bewerten, damit ich Rechtsstreitigkeiten vermeiden kann und die Option behalte, den Betrag später zurückzufordern.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Personenschaden mit gebrochenen Handgelenk, Deckung „unter Vorbehalt" und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 2.750 € (3.000 € − 250 €) und die Bewertung ist als vorläufig markiert.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
