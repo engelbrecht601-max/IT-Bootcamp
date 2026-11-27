@@ -1,0 +1,26 @@
+{
+  "id": "T4-CR-003",
+  "task": 4,
+  "requirementId": "T4-REQ-006",
+  "rationale": "Dokumentiert Parteien, gegenüber denen Regress geprüft werden muss.",
+  "fragment": {
+    "properties": {
+      "stage4": {
+        "properties": {
+          "regress": {
+            "description": "Parteien, gegenüber denen Regress zu prüfen ist",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T14:28:48.971Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T14:28:48.971Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
