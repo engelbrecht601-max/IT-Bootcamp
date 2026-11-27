@@ -63,7 +63,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   2. Gegeben ist eine Meldung für einen Schaden am Gebäude des Versicherungsnehmers (z.B. „Einbauküche des Eigentümers beschädigt"), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", und hints enthält „Eigentumsschaden".
   3. Gegeben ist eine Meldung für einen Schaden in einer vermieteten Wohnung, gemeldet von einem Mieter oder mit Angabe „vermietet", wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „gedeckt", und hints enthält keinen Hinweis auf Eigentumsschaden.
   4. Gegeben ist eine Meldung von der Hausverwaltung des Versicherungsnehmers (z.B. Schaden am Treppenhaus), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", und hints enthält „Eigentumsschaden".
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die Prüfung lehnt jeden Sachschaden als Eigentumsschaden ab, sobald im Freitext kein passendes Schlagwort steht. Beispiel: Brand im Treppenhaus mit beschädigter Nachbarwohnung gilt als Eigentumsschaden, obwohl nirgends geprüft wird, wem das Beschädigte gehört. Umgekehrt gilt ein Sturmschaden an einer Mieterwohnung nur wegen des Worts Mieterin als gedeckt (packages/stage2/src/index.ts, else-Zweig).

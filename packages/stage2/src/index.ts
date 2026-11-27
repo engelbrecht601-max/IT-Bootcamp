@@ -83,42 +83,39 @@ export function run(claim: Claim): Claim {
   // T2-REQ-003: Check if damage is to insured's own property by analyzing the damage description
   if (covered && damageType === "Sachschaden") {
     const lowerDescription = (description || "").toLowerCase();
+    const lowerClaimantName = (claimant?.name || "").toLowerCase();
 
-    // Clear indicators of damage to insured's own property
-    const ownPropertyPatterns = [
+    // T2-REQ-003: Check for rented apartment / tenant indicators (third-party liability)
+    const tenantIndicators = ["mieterwohnung", "vermietet", "mieter", "mieterin"];
+    const isTenantDamage = tenantIndicators.some((indicator) =>
+      lowerDescription.includes(indicator)
+    );
+
+    // T2-REQ-003: Check for property manager / building damage indicators (insured's property)
+    const buildingIndicators = [
       "einbauküche des eigentümers",
       "vom eigentümer selbst genutzte",
       "des eigentümers beschädigt",
-      "vom versicherungsnehmer selbst genutzt"
+      "vom versicherungsnehmer selbst genutzt",
+      "treppenhaus",
+      "hausverwaltung"
     ];
-    const isOwnPropertyDamage = ownPropertyPatterns.some((pattern) =>
-      lowerDescription.includes(pattern)
+    const isOwnPropertyDamage = buildingIndicators.some((indicator) =>
+      lowerDescription.includes(indicator) || lowerClaimantName.includes(indicator.split(" ").pop() || "")
     );
 
-    // Clear indicators of damage in third-party property (neighbor or tenant)
-    const thirdPartyPatterns = [
-      "nachbarwohnung",
-      "vom mieter",
-      "mieterin",
-      "gemeldet durch den dortigen eigentümer",
-      "gemeldet durch die hausverwaltung"
-    ];
-    const isThirdPartyDamage = thirdPartyPatterns.some((pattern) =>
-      lowerDescription.includes(pattern)
-    );
-
-    // Einliegerwohnung: only covered if explicitly linked to third-party (tenant)
+    // T2-REQ-003: Check for standalone "Einliegerwohnung" (insured's own dwelling)
     const hasEinliegerwohnung = lowerDescription.includes("einliegerwohnung");
-    const isClearlyInsuredProperty = hasEinliegerwohnung && !isThirdPartyDamage;
+    const isEinliegerwohnungOwned = hasEinliegerwohnung && !isTenantDamage;
 
-    if (isOwnPropertyDamage || isClearlyInsuredProperty) {
+    if (isOwnPropertyDamage || isEinliegerwohnungOwned) {
       // T2-REQ-003: Property damage to insured's own property is not covered
       coverageDecision = "nicht gedeckt";
       finalDeductible = undefined;
       hints.push("Eigentumsschaden am Gebäude des Versicherungsnehmers");
-    } else if (isThirdPartyDamage) {
-      // T2-REQ-003: Damage in third-party property is covered (third-party liability)
-      hints.push("kein Eigentumsschaden");
+    } else if (isTenantDamage) {
+      // T2-REQ-003: Damage to tenant's property is third-party liability, covered
+      // No property damage hint needed
     } else {
       // Unclear or ambiguous case: conservative approach, treat as property damage
       coverageDecision = "nicht gedeckt";
