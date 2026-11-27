@@ -73,7 +73,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Der aufgezeichnete Berechnungstext weicht vom Wortlaut des Kriteriums ab: Die Umsetzung fügt '(Handgelenk)' bzw. '(Arm)' nach 'Schmerzensgeld' ein, das Kriterium verlangt '3.000,00 € Schmerzensgeld × 50 % Haftungsquote = ...'; der Test prüft den abweichenden Text und bleibt deshalb grün (index.ts Zeile ca. 80, assessment.test.ts Zeile 463). Zusätzlich steht 'gedeckelt auf Forderung' im Text, auch wenn die Forderung höher ist und nichts gedeckelt wird (Forderung 5.000 €).
 
 > **Auslegungsentscheidung:** Der Forderungs-Deckel wird angewendet, wenn die `claimedAmount` (Forderung) in der Akte vorhanden ist. Die Rechnungslogik ist: Schmerzensgeld × Haftungsquote → min(Ergebnis, Forderung) − Selbstbehalt. Damit wird der berechnete Anspruch auf die tatsächlich eingereichte Forderung begrenzt, bevor der Selbstbehalt abgezogen wird. Die T3-REQ-002-Logik (ohne Deckel) bleibt erhalten, wenn die Forderung fehlt.
 
