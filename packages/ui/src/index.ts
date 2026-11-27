@@ -76,10 +76,10 @@ function formatDateTimeToGerman(dateString: string): { date: string; time: strin
  */
 export function run(claim: Claim): string {
   // T5-REQ-001: Display claim list with claim number, claimant, damage type, stage, and status message
-  // T5-REQ-007: Show "Abgeschlossen" for completed cases (currentStage === 4)
+  // T5-REQ-007: Show "Abgeschlossen" for completed cases (currentStage === 4 and stage4 settlement decided)
   let statusMessage = `Standardworkflow fortsetzbar: Stage ${claim.meta.currentStage + 1}`;
   let rowStyle = '';
-  let isCompleted = claim.meta.currentStage === 4;
+  let isCompleted = claim.meta.currentStage === 4 && claim.stage4?.settlementDecision;
 
   // Check if claim is rejected (coverage not approved)
   if (claim.error?.code === 'KEINE_DECKUNG' || claim.stage2?.coverageDecision === 'nicht gedeckt') {
