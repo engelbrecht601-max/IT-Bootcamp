@@ -65,7 +65,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Ein Schaden, den ein Dritter (z. B. ein Nachbar) meldet, wird bei Verträgen ohne Hausverwaltung (z. B. GH-4711023) fälschlich als Eigentumsschaden und nicht gedeckt entschieden (index.ts Zeilen 94-98: Dritter wird nur erkannt, wenn eine Hausverwaltung existiert). Dieselbe Nachbar-Akte mit GH-4712390 ist gedeckt, mit GH-4711023 nicht gedeckt. Zudem prüfen die Tests die Begründung 'weil es ein Eigentumsschaden ist' nicht, und für 'gedeckt' wird keine Begründung geschrieben.
+- **Verifiziert:** nein, 2026-11-27: Meldet ein Nachbar einen Wasserschaden, wird er nur bei Verträgen mit Hausverwaltung als Dritter erkannt; bei GH-4711023 (ohne Hausverwaltung) wird dieselbe Meldung fälschlich als Eigentumsschaden abgelehnt (index.ts Z. 94-98). Tests decken das nicht ab, 'gedeckt' bekommt zudem keine Begründung.
 
 ## Offene Fragen an die Fachperson
 
