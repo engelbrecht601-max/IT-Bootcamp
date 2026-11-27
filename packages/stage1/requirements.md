@@ -78,10 +78,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben eine Meldung mit Personenschaden "Besucher bricht sich den Arm", wenn die Meldung verarbeitet wird, dann wird die Verletzung "Arm gebrochen" im `stage1`-Block erfasst.
   2. Gegeben eine Meldung mit Sachschaden "Dachziegel fällt auf Auto", wenn die Meldung verarbeitet wird, dann bleibt das Verletzungsfeld leer (null).
   3. Gegeben eine Meldung mit "Hausbrand mit 3 Verletzten", wenn die Meldung verarbeitet wird, dann wird "3 Verletzungen" als Stichwort erfasst.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage1/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, Tests grün (4/4). Abgewandelt geprüft: Fuß, 5 Verletzte, ohne angegebene Schadenart (wird als Personenschaden erkannt), Sachschaden bleibt leer, Brandwunden/Prellungen kommen aus dem Text; Conformance Stage 1 grün. Lücken: bei 'das Bein'/'die Hand' entsteht 'das Bein gebrochen' (Artikel bleibt stehen); andere Verletzungen (z. B. verstaucht) bleiben leer; leeres Feld ist undefined statt null, Test akzeptiert beides.
 
 ## Offene Fragen an die Fachperson
 
