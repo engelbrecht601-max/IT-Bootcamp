@@ -90,6 +90,21 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (3 von 3), Konformität Stufe 1 grün. Gegenprobe mit abgewandelten Eingaben: Note kommt nur, wenn der Melder die im Vertragsbestand eingetragene Hausverwaltung ist (auch bei anderer Hausverwaltung GH-4711587); Versicherungsnehmer selbst, Hausverwaltung unter fremdem Vertrag oder Vertrag ohne Hausverwaltung ergeben keine Note. Lücke (nicht im Kriterium): Name wird exakt verglichen, ein Leerzeichen am Ende oder andere Groß-/Kleinschreibung löst die Note nicht aus.
 
+### T1-REQ-004: Rückweg zum Anspruchsteller erfassen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich eine Telefonnummer oder E-Mail-Adresse des Anspruchstellers erfassen, damit der Kollege in der nächsten Stelle nachfragen kann.
+- **Akzeptanzkriterien:**
+  1. Gegeben: Eine Meldung mit Telefonnummer. Wenn: Die Aufnahme läuft. Dann: Die Telefonnummer wird in `stage1.claimant.contact` erfasst.
+  2. Gegeben: Eine Meldung mit E-Mail-Adresse. Wenn: Die Aufnahme läuft. Dann: Die E-Mail wird in `stage1.claimant.contact` erfasst.
+  3. Gegeben: Eine Meldung ohne Telefonnummer und ohne E-Mail. Wenn: Die Aufnahme läuft. Dann: Der Vorgang wird trotzdem angelegt und es gibt einen Vermerk „Rückruf nicht möglich" im Trace-Eintrag.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage1/src/index.ts
+- **Verifiziert:** 2026-11-27, Tests grün (4 von 4), Konformität Stufe 1 grün. Gegenprobe mit abgewandelten Eingaben: Telefonnummer und E-Mail werden unverändert übernommen, ohne Angabe oder mit leerem Text fehlt das Kontaktfeld und der Vermerk Rückruf nicht möglich steht im einen Trace-Eintrag; mit Kontakt kein Vermerk. Lücke (nicht im Kriterium): Besteht die Angabe nur aus Leerzeichen, kommt zwar der Vermerk, aber die Leerzeichen werden trotzdem als Kontakt gespeichert, entgegen der eigenen Auslegungsentscheidung.
+
+> Auslegungsentscheidung:
+> - Rückweg erfassen: Wenn vorhanden, wird die Telefonnummer oder E-Mail-Adresse aus `report.answers.claimantContact` unverändert in `stage1.claimant.contact` übernommen. Wenn `claimantContact` fehlt, leer ist oder nur Leerzeichen enthält, wird das Feld `contact` nicht in `stage1.claimant` aufgenommen und es erscheint der Vermerk „Rückruf nicht möglich" im Trace-Eintrag. Wenn zusätzlich ein möglicher Eigenschaden vorliegt, werden beide Vermerke kombiniert.
+
 ## Offene Fragen an die Fachperson
 
 - Wie geht die Schadenaufnahme damit um, wenn die Angabe des Melders und der Hergang nicht zusammenpassen? (Die Fachperson hat darum gebeten, einen Fall durchzuspielen.)
