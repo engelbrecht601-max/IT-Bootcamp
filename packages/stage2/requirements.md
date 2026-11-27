@@ -42,7 +42,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Der Test zur verspäteten Meldung bleibt grün, auch wenn die Fristprüfung entfernt wird (die Akte ist ein Personenschaden und scheitert schon am Drittschaden-Test); zudem werden Personenschäden pauschal als Nicht-Drittschaden abgelehnt und genau 180 Tage bis zur Meldung (07.05. bis 03.11.2026, 08:00 Uhr) fälschlich als zu spät.
+- **Verifiziert:** nein, 2026-11-27: Die Meldefrist rechnet mit Uhrzeit statt mit Tagen: Schadentag 07.05.2026 und Meldung am 03.11.2026 um 08:00 Uhr sind genau 180 Tage, werden aber als zu spät abgelehnt. Außerdem gilt nur ein beschädigtes Fahrzeug als Drittschaden, ein verletzter Nachbar (Personenschaden) oder anderes fremdes Eigentum wird pauschal als kein Drittschaden abgelehnt, und kein Test fängt beides ab.
 
 > **Auslegungsentscheidungen:**
 > - Drittschaden: Ein Schaden ist ein Drittschaden, wenn die beschädigte Sache (`damagedItem.kind`) "Fahrzeug" ist – nicht das versicherte Gebäude, sondern das fremde Fahrzeug des Nachbarn.
