@@ -42,7 +42,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Ein beschädigtes Fenster des Nachbarhauses (Gebäudeteil) wird als nicht gedeckt abgelehnt, obwohl die eigene Auslegung Fenster als Drittschaden nennt; der Test sichert genau dieses Gegenteil ab (index.ts isThirdPartyDamage, coverage.test.ts Test 9). Die Liste enthält zudem 'Fenster', das es als Art gar nicht gibt.
+- **Verifiziert:** nein, 2026-11-27: Ein beschädigtes Fenster des Nachbarhauses (Art Gebäudeteil) wird als nicht gedeckt abgelehnt, obwohl die eigene Auslegung Fenster ausdrücklich als Drittschaden nennt; Test 9 sichert dieses Gegenteil ab, und die Liste im Code enthält 'Fenster', das es als Art gar nicht gibt. Zusätzlich stürzt die Prüfung mit Fehler ab, wenn Schadentag oder Meldezeitpunkt fehlen, statt 'nicht gedeckt' auszugeben.
 
 > **Auslegungsentscheidungen:**
 > - Drittschaden: Ein Schaden ist ein Drittschaden, wenn die beschädigte Sache fremdes Eigentum ist (z.B. Fahrzeug, Fenster, Einrichtung), aber nicht das versicherte Gebäude und nicht Personenschäden.
