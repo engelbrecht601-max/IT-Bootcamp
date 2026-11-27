@@ -606,3 +606,256 @@ test("[T4-REQ-005] Gegeben Fall ohne stage4 Block, dann wird normal ein stage4 B
   assert.equal(newTraceEntry.stage, 4, "New trace entry should be from stage 4");
   assert.equal(newTraceEntry.action, "reguliert", "New trace entry action should be 'reguliert'");
 });
+
+// T4-REQ-006: Regress dokumentieren
+test("[T4-REQ-006] Gegeben Fall mit Hinweis auf übertragenes Winterdienst, dann wird Regress gegenüber Mietern dokumentiert", () => {
+  const claim = JSON.parse(JSON.stringify(grenzfallFixture)) as Claim;
+
+  // Verify the fixture has the winter service hint
+  assert(claim.stage2?.hints, "stage2 should have hints");
+  assert(
+    claim.stage2.hints.some((hint) => hint.includes("Winterdienst")),
+    "fixture should have a hint about Winterdienst"
+  );
+
+  const result = run(claim);
+
+  // Verify that stage4 block was created
+  assert(result.stage4, "stage4 block should exist");
+
+  // Verify that regress is documented
+  assert(
+    result.stage4.regress,
+    "regress field should be populated when transferred service is mentioned"
+  );
+
+  // Verify that regress contains "Mieter"
+  assert(
+    Array.isArray(result.stage4.regress),
+    "regress should be an array"
+  );
+
+  assert(
+    result.stage4.regress.includes("Mieter"),
+    "regress should contain 'Mieter' when winter service is transferred to tenants"
+  );
+
+  // Verify that the settlement was still processed normally
+  assert.equal(
+    result.stage4.settlementDecision,
+    "Zahlung",
+    "settlementDecision should be 'Zahlung'"
+  );
+
+  // Verify exactly one trace entry was added
+  assert.equal(
+    result.trace[result.trace.length - 1].action,
+    "reguliert",
+    "trace action should be 'reguliert'"
+  );
+});
+
+// T4-REQ-006: Regress mit anderer Schadennummer und anderem Betrag
+test("[T4-REQ-006] Gegeben anderer Fall mit Winterdienst-Hinweis und anderem Betrag, dann wird Regress dokumentiert", () => {
+  const claim = JSON.parse(JSON.stringify(grenzfallFixture)) as Claim;
+
+  // Modify the claim to have different data
+  claim.claimId = "SCH-2026-00107";
+  if (claim.stage1?.claimant) {
+    claim.stage1.claimant.name = "Maria Schmidt";
+  }
+  if (claim.stage3) {
+    claim.stage3.assessedAmount = 2500.0;
+    claim.stage3.calculation = "5.000,00 € Schmerzensgeld × 50 % Haftungsquote = 2.500,00 € − 250,00 € SB = 2.250,00 €";
+  }
+
+  const result = run(claim);
+
+  // Verify stage4 was created
+  assert(result.stage4, "stage4 block should exist");
+
+  // Verify that regress is still documented despite different data
+  assert(
+    result.stage4.regress && result.stage4.regress.includes("Mieter"),
+    "regress should still be documented with different claim data"
+  );
+
+  // Verify the modified amount was used
+  assert.equal(
+    result.stage4.payoutAmount,
+    2500.0,
+    "payoutAmount should reflect the modified assessed amount"
+  );
+
+  // Verify recipient is the modified name
+  assert.equal(
+    result.stage4.recipient,
+    "Maria Schmidt",
+    "recipient should be the modified name"
+  );
+});
+
+// T4-REQ-006: Kein Regress ohne Hinweis auf übertragene Services
+test("[T4-REQ-006] Gegeben Fall ohne Hinweis auf übertragene Services, dann wird kein Regress dokumentiert", () => {
+  const claim = JSON.parse(JSON.stringify(standardfallFixture)) as Claim;
+
+  // Verify the standard case fixture doesn't have transferred service hints
+  if (claim.stage2?.hints) {
+    assert(
+      !claim.stage2.hints.some(
+        (hint) => hint.includes("übertragen") || hint.includes("Winterdienst")
+      ),
+      "standardfall should not have transferred service hints"
+    );
+  }
+
+  const result = run(claim);
+
+  // Verify that stage4 block was created
+  assert(result.stage4, "stage4 block should exist");
+
+  // Verify that regress is NOT documented (should be undefined or empty)
+  if (result.stage4.regress !== undefined) {
+    assert(
+      result.stage4.regress.length === 0,
+      "regress should be empty when no transferred services are mentioned"
+    );
+  }
+
+  // Verify the settlement was processed normally
+  assert.equal(
+    result.stage4.settlementDecision,
+    "Zahlung",
+    "settlementDecision should still be 'Zahlung'"
+  );
+});
+
+// T4-REQ-006: Regress dokumentieren
+test("[T4-REQ-006] Gegeben unter Vorbehalt mit Hinweis auf übertragenes Winterdienst, dann wird Regress gegen Mieter dokumentiert", () => {
+  const claim = JSON.parse(JSON.stringify(grenzfallFixture)) as Claim;
+
+  const result = run(claim);
+
+  // Verify that stage4 block was added
+  assert(result.stage4, "stage4 block should exist");
+
+  // Verify settlementDecision is "Zahlung" (not affected by regress documentation)
+  assert.equal(
+    result.stage4.settlementDecision,
+    "Zahlung",
+    "settlementDecision should be 'Zahlung'"
+  );
+
+  // Verify payoutAmount equals the assessed amount
+  assert.equal(
+    result.stage4.payoutAmount,
+    1250.0,
+    "payoutAmount should equal the assessed amount of 1250€"
+  );
+
+  // Verify regress is documented - check for any regress-related field or property
+  const hasRegressDocumentation =
+    result.stage4.regressParty !== undefined ||
+    result.stage4.regressNotice !== undefined ||
+    result.stage4.regress !== undefined ||
+    (typeof result.stage4 === "object" &&
+      Object.keys(result.stage4).some(
+        (key) =>
+          key.toLowerCase().includes("regress") ||
+          key.toLowerCase().includes("dritte")
+      ));
+
+  assert(
+    hasRegressDocumentation,
+    "stage4 should contain documentation about regress against third parties"
+  );
+
+  // Verify a new trace entry was added
+  const lastTrace = result.trace[result.trace.length - 1];
+  assert.equal(lastTrace.stage, 4, "last trace entry should be from stage 4");
+  assert.equal(lastTrace.action, "reguliert", "trace action should be 'reguliert'");
+});
+
+// T4-REQ-006: Regress mit anderer Schadennummer und Hinweis
+test("[T4-REQ-006] Gegeben anderer Fall mit Hinweis auf übertragenes Winterdienst, dann wird Regress mit angepassten Daten dokumentiert", () => {
+  const claim = JSON.parse(JSON.stringify(grenzfallFixture)) as Claim;
+
+  // Modify claim data to verify implementation doesn't hardcode
+  claim.claimId = "SCH-2026-00107";
+  if (claim.stage1?.claimant) {
+    claim.stage1.claimant.name = "Max Mustermann";
+  }
+  if (claim.stage2) {
+    claim.stage2.hints = ["Der Schneeraumdienst war im Mietvertrag auf die Mieter im 1. Stock übertragen."];
+  }
+
+  const result = run(claim);
+
+  // Verify that stage4 block was added
+  assert(result.stage4, "stage4 block should exist");
+
+  // Verify claim ID is preserved
+  assert.equal(result.claimId, "SCH-2026-00107", "claimId should be preserved");
+
+  // Verify regress is documented
+  const hasRegressDocumentation =
+    result.stage4.regressParty !== undefined ||
+    result.stage4.regressNotice !== undefined ||
+    result.stage4.regress !== undefined ||
+    (typeof result.stage4 === "object" &&
+      Object.keys(result.stage4).some(
+        (key) =>
+          key.toLowerCase().includes("regress") ||
+          key.toLowerCase().includes("dritte")
+      ));
+
+  assert(
+    hasRegressDocumentation,
+    "stage4 should contain documentation about regress even with different hints"
+  );
+
+  // Verify settlement decision is still "Zahlung"
+  assert.equal(
+    result.stage4.settlementDecision,
+    "Zahlung",
+    "settlementDecision should still be 'Zahlung'"
+  );
+});
+
+// T4-REQ-006: Kein Regress ohne Hinweise auf übertragene Dienste
+test("[T4-REQ-006] Gegeben gedeckter Fall ohne Hinweis auf übertragene Dienste, dann wird kein Regress dokumentiert", () => {
+  const claim = JSON.parse(JSON.stringify(standardfallFixture)) as Claim;
+
+  // Ensure there are no hints about transferred services
+  if (!claim.stage2) claim.stage2 = { coverageDecision: "gedeckt" };
+  claim.stage2.hints = undefined;
+
+  const result = run(claim);
+
+  // Verify that stage4 block was added
+  assert(result.stage4, "stage4 block should exist");
+
+  // Verify settlementDecision is "Zahlung"
+  assert.equal(
+    result.stage4.settlementDecision,
+    "Zahlung",
+    "settlementDecision should be 'Zahlung'"
+  );
+
+  // Verify NO regress documentation when there are no hints about transferred services
+  const hasRegressDocumentation =
+    result.stage4.regressParty !== undefined ||
+    result.stage4.regressNotice !== undefined ||
+    result.stage4.regress !== undefined ||
+    (typeof result.stage4 === "object" &&
+      Object.keys(result.stage4).some(
+        (key) =>
+          key.toLowerCase().includes("regress") ||
+          key.toLowerCase().includes("dritte")
+      ));
+
+  assert(
+    !hasRegressDocumentation,
+    "stage4 should NOT contain regress documentation when there are no hints about transferred services"
+  );
+});
