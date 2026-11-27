@@ -41,7 +41,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Der Zahlungsempfänger (Jonas Albers) steht nicht im Ergebnis der Regulierung, nur als Satz im Verlaufseintrag, und kein Test prüft das; die Grenze von 10.000 € fehlt (15.000 € werden ebenfalls freigegeben); der Fall 'unter Vorbehalt' wird freigegeben, obwohl das Kriterium nur 'gedeckt' nennt.
+- **Verifiziert:** nein, 2026-11-27: Die Tests prüfen nicht, dass in der Regulierung festgehalten ist, wer das Geld bekommt: Der Test liest nur den Namen aus der Schadenaufnahme, bliebe also auch grün, wenn der Empfänger im Ergebnis falsch oder leer wäre. Die Umsetzung selbst ist inzwischen richtig (anderer Name führt zu anderem Empfänger, über 10.000 € und 'unter Vorbehalt' werden abgelehnt), aber ohne Test dafür nicht abgesichert.
 
 ## Offene Fragen an die Fachperson
 
