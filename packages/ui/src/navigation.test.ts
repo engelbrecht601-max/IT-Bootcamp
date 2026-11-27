@@ -91,24 +91,169 @@ test("[T5-REQ-006] Standardfall zeigt keinen Navigations-Button", () => {
   );
 });
 
-/**
- * T5-REQ-006 Criteria 2 & 3: Clarifications needed for the person
- *
- * Criterion 2: "Button der nächsten Akte auf den nächsten abgelehnten Fall in der Liste verweist,
- * dann zeigt ein Klick auf den Button die nächste Akte mit ihrem Ablehnungsgrund"
- *
- * Criterion 3: "Button deaktiviert" (when on last case) / "Button aktiv und clickbar" (when more cases exist)
- *
- * These criteria require the UI to know about multiple rejected cases, but the current run() signature
- * only accepts a single Claim object: run(claim: Claim): string
- *
- * Questions for the person:
- * 1. Should the run() function signature change to accept a list of claims? E.g., run(claim: Claim, allRejectedClaims: Claim[])?
- * 2. Or should the claim object be extended with metadata about the current case's position in a list?
- *    (E.g., nextRejectedClaimId?: string; isLastRejected?: boolean)
- * 3. How should the button's href or onclick handler be generated when it doesn't know about other cases?
- *
- * Once these questions are answered, tests can be written to verify:
- * - The button's href/data attribute points to the next rejected case
- * - The button is disabled (disabled attribute) when isLastRejected is true
- */
+// T5-REQ-006 Criterion 2: Button links to next rejected case
+test("[T5-REQ-006] Button verweist auf nächsten abgelehnten Fall in der Liste", () => {
+  const baseClaim = loadFixture("fixtures/4-ende/ablehnungskandidat.json");
+
+  // Create multiple rejected claims
+  const rejectedClaim1: Claim = {
+    ...baseClaim,
+    claimId: "SCH-2026-00201",
+    stage1: {
+      ...baseClaim.stage1,
+      claimant: {
+        name: "Anna Müller",
+        contact: "anna@example.org",
+      },
+    },
+  };
+
+  const rejectedClaim2: Claim = {
+    ...baseClaim,
+    claimId: "SCH-2026-00202",
+    stage1: {
+      ...baseClaim.stage1,
+      claimant: {
+        name: "Bruno Fischer",
+        contact: "bruno@example.org",
+      },
+    },
+  };
+
+  const rejectedClaim3: Claim = {
+    ...baseClaim,
+    claimId: "SCH-2026-00203",
+    stage1: {
+      ...baseClaim.stage1,
+      claimant: {
+        name: "Carla Weber",
+        contact: "carla@example.org",
+      },
+    },
+  };
+
+  // Test showing the first rejected case with a list of three rejected cases
+  const html = (run as any)(rejectedClaim1, [
+    rejectedClaim1,
+    rejectedClaim2,
+    rejectedClaim3,
+  ]);
+
+  // The button should contain a reference to the next claim ID
+  assert.match(
+    html,
+    /SCH-2026-00202|data-next-claim="SCH-2026-00202"|href="#.*00202"|Bruno\s+Fischer/,
+    "Navigation button must reference the next rejected case (SCH-2026-00202)"
+  );
+
+  // Verify current claim ID is shown
+  assert.match(html, /SCH-2026-00201/, "Current claim ID must be shown");
+
+  // Verify the button is marked as active/enabled (not disabled)
+  const buttonMatch = html.match(/button[^>]*>([^<]*Nächster[^<]*)<\/button>/i);
+  assert(buttonMatch, "Navigation button must exist");
+
+  // The button should not have a disabled attribute
+  const isDisabled =
+    /button[^>]*disabled[^>]*>([^<]*Nächster[^<]*)<\/button>/i.test(html);
+  assert.strictEqual(isDisabled, false, "Button must be enabled when not last case");
+});
+
+// T5-REQ-006 Criterion 3: Button disabled on last case
+test("[T5-REQ-006] Button deaktiviert bei letztem abgelehnten Fall", () => {
+  const baseClaim = loadFixture("fixtures/4-ende/ablehnungskandidat.json");
+
+  // Create a single rejected claim
+  const rejectedClaim: Claim = {
+    ...baseClaim,
+    claimId: "SCH-2026-00301",
+    stage1: {
+      ...baseClaim.stage1,
+      claimant: {
+        name: "Daniel Schmidt",
+        contact: "daniel@example.org",
+      },
+    },
+  };
+
+  // Test showing the only rejected case in the list
+  const html = (run as any)(rejectedClaim, [rejectedClaim]);
+
+  // The button should still be present
+  const hasNavigationButton = /Nächster\s+(abgelehnter\s+)?Fall|nächste[nr]\s+abgelehnte[nr]/i.test(
+    html
+  );
+  assert.ok(
+    hasNavigationButton,
+    "Navigation button must still be present on last case"
+  );
+
+  // The button should be disabled
+  const isDisabled = /button[^>]*disabled[^>]*>([^<]*Nächster[^<]*)<\/button>/i.test(
+    html
+  );
+  assert.strictEqual(
+    isDisabled,
+    true,
+    "Button must be disabled (disabled attribute) when it is the last case"
+  );
+});
+
+// T5-REQ-006 Criterion 3: Button enabled when more cases exist
+test("[T5-REQ-006] Button aktiv bei nicht-letztem abgelehnten Fall", () => {
+  const baseClaim = loadFixture("fixtures/4-ende/ablehnungskandidat.json");
+
+  // Create multiple rejected claims
+  const rejectedClaim1: Claim = {
+    ...baseClaim,
+    claimId: "SCH-2026-00401",
+    stage1: {
+      ...baseClaim.stage1,
+      claimant: {
+        name: "Emma Bauer",
+        contact: "emma@example.org",
+      },
+    },
+  };
+
+  const rejectedClaim2: Claim = {
+    ...baseClaim,
+    claimId: "SCH-2026-00402",
+    stage1: {
+      ...baseClaim.stage1,
+      claimant: {
+        name: "Felix Konrad",
+        contact: "felix@example.org",
+      },
+    },
+  };
+
+  // Test showing the first rejected case when there's a next one
+  const html = (run as any)(rejectedClaim1, [rejectedClaim1, rejectedClaim2]);
+
+  // The button should be present
+  const hasNavigationButton = /Nächster\s+(abgelehnter\s+)?Fall|nächste[nr]\s+abgelehnte[nr]/i.test(
+    html
+  );
+  assert.ok(
+    hasNavigationButton,
+    "Navigation button must be present when not on last case"
+  );
+
+  // The button should reference the next claim
+  assert.match(
+    html,
+    /SCH-2026-00402|data-next-claim="SCH-2026-00402"|href="#.*00402|Felix\s+Konrad/,
+    "Navigation button must reference the next rejected case (SCH-2026-00402)"
+  );
+
+  // The button should be enabled (not disabled)
+  const isDisabled = /button[^>]*disabled[^>]*>([^<]*Nächster[^<]*)<\/button>/i.test(
+    html
+  );
+  assert.strictEqual(
+    isDisabled,
+    false,
+    "Button must be enabled (no disabled attribute) when there are more cases"
+  );
+})
