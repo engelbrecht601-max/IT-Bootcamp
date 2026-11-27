@@ -58,7 +58,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich einen nicht gedeckten Fall ablehnen und den Versicherungsnehmer benachrichtigen, damit die Ablehnung dokumentiert und nachvollziehbar ist.
 - **Akzeptanzkriterien:**
   1. Gegeben Schaden SCH-2026-00103 mit coverageDecision "nicht gedeckt"; Wenn die Regulierung prüft; Dann ist settlementDecision "Ablehnung".
-  2. Gegeben Schaden SCH-2026-00103 mit Ablehnung; Wenn Ablehnungsschreiben erstellt wird; Dann nennt es die Schadennummer, die Begründung aus stage2.reasoning in Kundensprache und einen Hinweis auf Widerspruchsrecht (mindestens ein Monat).
+  2. Gegeben Schaden SCH-2026-00103 mit Ablehnung; Wenn die Regulierung die Akte bearbeitet; Dann ist stage4.rejectionLetter gespeichert und enthält die Schadennummer, die Begründung aus stage2.reasoning (in Kundensprache) und einen Hinweis auf das Widerspruchsrecht (mindestens einen Monat).
 - **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
