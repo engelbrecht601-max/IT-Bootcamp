@@ -99,10 +99,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben der Ablehnungsfall (fixtures/4-ende/ablehnungskandidat), wenn die Detailansicht geladen wird, dann zeigt die Seite außer der Statuszeile oben noch eine zweite, deutlich erkennbare Warnung an, dass der Vorgang abgelehnt ist.
   2. Gegeben der Standardfall (fixtures/4-ende/standardfall), wenn die Detailansicht geladen wird, dann zeigt die Seite diese Warnung nicht.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-006: 3 Tests grün. Gegenprobe mit den echten Musterakten aus 4-ende: Ablehnungsfall zeigt die Warnung, Standard- und Grenzfall nicht. Entscheidung auf Zahlung bzw. Ablehnung umgedreht: Warnung verschwindet bzw. erscheint. Warnung hängt an der Regulierungsentscheidung, nichts fest eingetragen. Lücke: Test 3 ändert nur Schadennummer und Beträge, nicht die Entscheidung; Standardfall-Test prüft nur Wortabwesenheit. Conformance nicht anwendbar (Oberfläche).
 
 ## Offene Fragen an die Fachperson
 
