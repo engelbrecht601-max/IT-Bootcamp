@@ -1,4 +1,7 @@
-import type { Claim } from "./claim.js";
+import type { Claim, Policy } from "./claim.js";
+import { readFileSync } from "fs";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
 
 export type { Claim } from "./claim.js";
 
@@ -10,6 +13,13 @@ export type { Claim } from "./claim.js";
  * Übergabe an: Deckungsprüfung (Task 2).
  */
 export function run(claim: Claim): Claim {
+  // Load policy data once per call
+  const __dirname = dirname(fileURLToPath(import.meta.url));
+  const vertragsbestandPath = join(__dirname, "../../../stammdaten/vertragsbestand.json");
+  const vertragsbestandData = JSON.parse(readFileSync(vertragsbestandPath, "utf-8"));
+  const policiesMap = new Map<string, Policy>(
+    vertragsbestandData.map((p: Policy) => [p.policyNumber, p])
+  );
   // T1-REQ-001: Erfasse die fünf wesentlichen Daten und normalisiere sie
 
   if (!claim.report?.answers) {
@@ -128,8 +138,81 @@ export function run(claim: Claim): Claim {
   const inferredType = inferDamageType(description);
   const damageType = providedDamageType || inferredType;
 
+  // T1-REQ-002: Check if report is late (more than 6 months after incident date)
+  const incidentDateStr = normalizeDate(answers.incidentDate);
+  const [incYear, incMonth, incDay] = incidentDateStr.split("-").map(Number);
+
+  let deadlineMonth = incMonth + 6;
+  let deadlineYear = incYear;
+  if (deadlineMonth > 12) {
+    deadlineYear++;
+    deadlineMonth -= 12;
+  }
+
+  const daysInMonth = (year: number, month: number) => {
+    return new Date(year, month, 0).getDate();
+  };
+
+  const deadlineDay = Math.min(incDay, daysInMonth(deadlineYear, deadlineMonth));
+
+  // Calculate 23:59:59 in Europe/Berlin timezone
+  const deadlineStr = `${deadlineYear}-${String(deadlineMonth).padStart(2, "0")}-${String(deadlineDay).padStart(2, "0")}T23:59:59Z`;
+  const guessDate = new Date(deadlineStr);
+
+  const formatter = new Intl.DateTimeFormat("de-DE", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+
+  const berlinDisplay = formatter.formatToParts(guessDate);
+  const berlinValues: Record<string, number> = {};
+  berlinDisplay.forEach(({ type, value }) => {
+    if (type !== "literal") berlinValues[type] = parseInt(value);
+  });
+
+  // Calculate the difference between what we guessed (UTC) and what we want (Berlin time)
+  const targetBerlinTime = new Date(deadlineYear, deadlineMonth - 1, deadlineDay, 23, 59, 59);
+  const berlinDateFromDisplay = new Date(
+    berlinValues.year,
+    berlinValues.month - 1,
+    berlinValues.day,
+    berlinValues.hour,
+    berlinValues.minute,
+    berlinValues.second
+  );
+  const diffMs = targetBerlinTime.getTime() - berlinDateFromDisplay.getTime();
+
+  const deadlineDate = new Date(guessDate.getTime() + diffMs);
+  const reportedAtDate = new Date(claim.report.receivedAt);
+  const late = reportedAtDate > deadlineDate;
+
+  // T1-REQ-003: Check if claimant is policyholder or property manager (potential self-damage)
+  const normalizedPolicyNum = normalizePolicy(answers.policyNumber);
+  const policy = policiesMap.get(normalizedPolicyNum);
+  const claimantName = answers.claimantName?.trim() ?? "";
+  let potentialSelfDamage = false;
+  let selfDamageNote: string | undefined;
+
+  if (policy) {
+    const isPolicyHolder = claimantName === policy.policyHolder;
+    const isPropertyManager = claimantName === policy.propertyManager;
+
+    if (isPolicyHolder) {
+      potentialSelfDamage = true;
+      selfDamageNote = "Möglicher Eigenschaden: Der Versicherungsnehmer selbst ist Anspruchsteller.";
+    } else if (isPropertyManager && policy.propertyManager) {
+      potentialSelfDamage = true;
+      selfDamageNote = "Möglicher Eigenschaden: Die Hausverwaltung des Versicherungsnehmers meldet.";
+    }
+  }
+
   const stage1 = {
-    policyNumber: normalizePolicy(answers.policyNumber),
+    policyNumber: normalizedPolicyNum,
     incidentDate: normalizeDate(answers.incidentDate),
     description,
     claimant: {
@@ -139,6 +222,8 @@ export function run(claim: Claim): Claim {
     reportedAt: claim.report.receivedAt,
     completedAt: now,
     requiresClassification: !providedDamageType,
+    late,
+    potentialSelfDamage,
   };
 
   const trace = [
@@ -147,6 +232,7 @@ export function run(claim: Claim): Claim {
       stage: 1 as const,
       at: now,
       action: "erfasst" as const,
+      ...(selfDamageNote && { note: selfDamageNote }),
     },
   ];
 

@@ -1,0 +1,23 @@
+{
+  "id": "T1-CR-003",
+  "task": 1,
+  "requirementId": "T1-REQ-003",
+  "rationale": "Markiert Meldungen, bei denen der Anspruchsteller der VN oder dessen Hausverwaltung ist.",
+  "fragment": {
+    "properties": {
+      "stage1": {
+        "properties": {
+          "potentialSelfDamage": {
+            "description": "Markiert einen möglichen Eigenschaden (VN oder Hausverwaltung als Anspruchsteller)",
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T12:54:16.598Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T12:54:16.598Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
