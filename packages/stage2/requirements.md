@@ -42,7 +42,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Der einzige Test prüft nur den Gutfall (gedeckt); eine Umsetzung, die immer 'gedeckt' liefert, bliebe grün. Es fehlen Tests, die zeigen, dass die Entscheidung bei unbekanntem/beendetem Vertrag, Nicht-Drittschaden und zu später Meldung auf 'nicht gedeckt' kippt. (Die Umsetzung selbst verhielt sich bei meinen abgewandelten Akten korrekt.)
+- **Verifiziert:** nein, 2026-11-27: Der Test zur verspäteten Meldung bleibt auch ohne Fristprüfung grün, weil die Akte (Personenschaden ohne Fahrzeug) schon als Nicht-Drittschaden abgelehnt wird; die Umsetzung lehnt dadurch jede Personenschaden-Meldung ab (stage2/src/index.ts, isThirdPartyDamage nur kind==Fahrzeug), und genau 180 Tage bis zur Meldung (07.05. bis 03.11.2026, 08:00 Uhr) werden fälschlich als zu spät abgelehnt.
 
 > **Auslegungsentscheidungen:**
 > - Drittschaden: Ein Schaden ist ein Drittschaden, wenn die beschädigte Sache (`damagedItem.kind`) "Fahrzeug" ist – nicht das versicherte Gebäude, sondern das fremde Fahrzeug des Nachbarn.
