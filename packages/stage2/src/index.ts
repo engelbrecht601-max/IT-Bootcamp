@@ -101,11 +101,13 @@ export function run(claim: Claim): Claim {
   let coverageDecision = covered ? "gedeckt" : "nicht gedeckt";
   let finalDeductible = covered ? deductible : undefined;
   const hints: string[] = [];
+  let reasoning = "";
 
   // T2-REQ-003: Eigenschaden (unabhängig von der Schadensart), Selbstbehalt bleibt erhalten
   if (covered && isOwnDamage(claimant?.name, description, policyHolder, propertyManager)) {
     coverageDecision = "nicht gedeckt";
     finalDeductible = deductible;
+    reasoning = "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Einliegerwohnung oder das Objekt des Versicherungsnehmers selbst. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung.";
     hints.push(
       "Der Schaden betrifft Räume oder Ansprüche des Versicherungsnehmers selbst. Die Gebäudehaftpflicht deckt nur Schäden Dritter, deshalb besteht hierfür kein Versicherungsschutz."
     );
@@ -113,7 +115,17 @@ export function run(claim: Claim): Claim {
   // T2-REQ-002: Check for late reporting
   if (coverageDecision === "gedeckt" && incidentDate && reportedAt && isLateReport(incidentDate, reportedAt)) {
     coverageDecision = "unter Vorbehalt";
+    reasoning = "Der Vertrag bestand am Schadentag und der Schaden ist gedeckt. Gemeldet wurde er aber über sechs Monate später, was eine Obliegenheitsverletzung darstellt und unter Vorbehalt gestellt werden muss.";
     hints.push("Spätmeldung: Die Meldung ist über sechs Monate nach dem Schadenereignis eingegangen.");
+  }
+
+  // T2-REQ-004: Wenn noch keine reasoning gesetzt, normale Deckung dokumentieren
+  if (!reasoning) {
+    if (coverageDecision === "gedeckt") {
+      reasoning = "Der Vertrag bestand am Schadentag. Der Schaden ist ein typischer Gebäudehaftpflichtschaden gegenüber Dritten und wird vollständig gedeckt.";
+    } else {
+      reasoning = "Der Vertrag bestand am Schadentag nicht oder ist unbekannt. Die Gebäudehaftpflicht-Police deckt diesen Schaden nicht.";
+    }
   }
 
   const updatedClaim: Claim = {
@@ -121,6 +133,8 @@ export function run(claim: Claim): Claim {
     stage2: {
       ...claim.stage2,
       coverageDecision,
+      // T2-REQ-004: Begründung der Entscheidung dokumentieren
+      reasoning,
       deductible: finalDeductible,
       hints: hints.length > 0 ? hints : undefined,
       completedAt: new Date().toISOString(),

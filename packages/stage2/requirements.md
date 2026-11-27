@@ -78,9 +78,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben ist der Standardfall 1-2/standardfall (GH-4711023, Dachziegel auf Auto), wenn die Deckungsprüfung durchgeführt wird, dann enthält reasoning eine nachvollziehbare Erklärung, z. B. „Vertrag bestand am Schadentag. Ein vom Gebäude herabfallender Dachziegel ist ein typischer Gebäudehaftpflichtschaden gegenüber Dritten."
   2. Gegeben ist der Ablehnungskandidat 1-2/ablehnungskandidat (GH-4712390, Rohrbruch in Einliegerwohnung), wenn die Deckungsprüfung durchgeführt wird, dann enthält reasoning eine Erklärung der Ablehnung, z. B. „Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung."
   3. Gegeben ist der Grenzfall 1-2/grenzfall (GH-4711587, Spätmeldung), wenn die Deckungsprüfung durchgeführt wird, dann enthält reasoning einen Hinweis auf das Vorbehalt-Grund, z. B. „Gemeldet wurde er aber erst rund elf Monate später."
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
