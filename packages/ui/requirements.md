@@ -66,6 +66,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-003: 3 Tests grün; sie prüfen Schriftgröße (mind. 20 px) und fett tatsächlich. Mit abgewandelter Akte (anderer Name, andere Schadenart, Entscheidung Zahlung/gedeckt) geprüft: Werte kommen aus der Akte, Grund erscheint nur bei Ablehnung. Lücken: Der Grund stammt nur aus der Deckungsprüfung; ohne diesen Text erscheint kein Grund. Texte werden nicht maskiert (nicht verlangt). Die ältere Notiz 'Test prüft Größe nicht' war überholt.
 
+### T5-REQ-004: Pfefferminzgrüner Hintergrund
+
+- **User Story:** Als Sachbearbeiter:in möchte ich die Oberfläche mit einem Pfefferminzgrünen Hintergrund sehen.
+- **Akzeptanzkriterien:**
+  1. Gegeben der Standardfall (SCH-2026-00101), wenn ich die Oberfläche im Browser öffne, dann ist der Hintergrund ein helles Pfefferminzgrün mit RGB-Werten Rot: 100–200, Grün: >200, Blau: 100–200. Beispiel: RGB(152, 223, 148).
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/ui/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-004: 3 Tests grün. Gegenprobe: Hintergrund testweise auf Neongrün #00FF00 gesetzt, alle 3 Tests rot (die frühere Notiz 'Test zu locker' ist überholt, Rot muss 100-200 sein). Abgewandelte Akte (anderer Name, Schadenart) zeigt weiterhin dasselbe Grün; Farbe ist bewusst fest, nicht aktenabhängig. Lücke: geprüft wird nur der erzeugte Text, nicht ein echter Browser.
+
 ## Offene Fragen an die Fachperson
 
 - 

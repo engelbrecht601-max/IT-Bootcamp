@@ -1,0 +1,23 @@
+{
+  "id": "T1-CR-004",
+  "task": 1,
+  "requirementId": "T1-REQ-005",
+  "rationale": "Markiert, wenn der Anspruchsteller weder Telefon noch E-Mail hat.",
+  "fragment": {
+    "properties": {
+      "stage1": {
+        "properties": {
+          "callbackNotPossible": {
+            "description": "Rückruf nicht möglich - kein Telefon und keine E-Mail vorhanden",
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T14:05:18.433Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T14:05:18.433Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
