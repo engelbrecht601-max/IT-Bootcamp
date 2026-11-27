@@ -38,10 +38,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich einen Fall mit korrekter Deckung und abgeschlossener Bewertung bis 10.000€ allein freigeben und dabei festhalten, wer das Geld bekommt, damit der Vorgang abgeschlossen ist.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Fall (SCH-2026-00101) mit Deckung "gedeckt", Bewertung abgeschlossen (nicht vorläufig), bewerteter Betrag 2.090€; Wenn die Regulierung den Fall prüft; Dann wird der Fall mit Ergebnis "Zahlung" freigegeben und es ist dokumentiert, dass Jonas Albers das Geld bekommt.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Ist in der Akte kein Name des Anspruchstellers hinterlegt, trägt die Regulierung einen erfundenen Empfänger 'Anspruchsteller' ein und gibt die Zahlung trotzdem frei (packages/stage4/src/index.ts, Zeilen mit '|| "Anspruchsteller"'); Beleg: Name auf leer gesetzt ergibt recipient 'Anspruchsteller'. Kein Test deckt das ab. Außerdem meldet pnpm conformance 4 nur 'noch nicht implementiert', die Envelope-Regeln konnten nicht bestätigt werden.
+- **Verifiziert:** 2026-11-27, Tests grün (3). Mit abgewandelten Akten geprüft: anderer Name wird übernommen (Eva Muster), anderer Betrag (10.000 wird gezahlt, 10.000,01 abgelehnt), vorläufige Bewertung, nicht gedeckt und fehlende Bewertung werden nicht freigegeben, leerer Name führt zu Abbruch statt erfundenem Empfänger (früherer Blocker behoben; der Ersatztext 'Anspruchsteller' im Code ist nicht mehr erreichbar). Lücken: fehlt das Feld 'vorläufig' ganz, wird freigegeben; ein Name nur aus Leerzeichen wird akzeptiert; keine Tests für Betragsgrenze/vorläufig/nicht gedeckt. pnpm conformance 4 meldet nur 'noch nicht implementiert', weil Grenz- und Ablehnungsakte erst spätere Anforderungen betreffen; Standardfall schreibt nur stage4 und hängt genau einen Trace-Eintrag an.
 
 ## Offene Fragen an die Fachperson
 
