@@ -39,13 +39,13 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ist ein Schaden mit Vertrag GH-4711023, Schadentag 01.11.2026, gemeldet am 03.11.2026, Auto des Nachbarn. Wenn die Deckungsprüfung läuft, dann prüft sie (1) dass der Vertrag am Schadentag bestand, (2) dass es ein Drittschaden ist, (3) dass die Meldung innerhalb von 6 Monaten kam, und gibt aus: coverageDecision „gedeckt".
   2. Gegeben ist ein Schaden mit unbekannter oder beendeter Vertragnummer, oder Schadentag vor Vertragsbeginn, oder kein Drittschaden, oder Meldung nach mehr als 180 Tagen. Wenn die Deckungsprüfung läuft, dann gibt sie aus: coverageDecision „nicht gedeckt".
-- **Status:** umgesetzt
+- **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die Meldefrist rechnet mit Uhrzeit statt mit Tagen: Schadentag 07.05.2026 und Meldung am 03.11.2026 um 08:00 Uhr sind genau 180 Tage, werden aber als zu spät abgelehnt. Außerdem gilt nur ein beschädigtes Fahrzeug als Drittschaden, ein verletzter Nachbar (Personenschaden) oder anderes fremdes Eigentum wird pauschal als kein Drittschaden abgelehnt, und kein Test fängt beides ab.
 
 > **Auslegungsentscheidungen:**
-> - Drittschaden: Ein Schaden ist ein Drittschaden, wenn die beschädigte Sache (`damagedItem.kind`) "Fahrzeug" ist – nicht das versicherte Gebäude, sondern das fremde Fahrzeug des Nachbarn.
+> - Drittschaden: Ein Schaden ist ein Drittschaden, wenn die beschädigte Sache fremdes Eigentum ist (z.B. Fahrzeug des Nachbarn, Fenster), aber nicht das versicherte Gebäude und nicht Personenschäden.
 > - Frist: Die sechsmonatige Meldungsfrist wird berechnet als 6 × 30 Tage = 180 Tage.
 > - Ablehnung: Ist eine der Prüfungen nicht erfüllt (Vertrag fehlt, Vertrag nicht aktiv, kein Drittschaden, oder Meldung zu spät), wird die Entscheidung „nicht gedeckt" ausgegeben.
 

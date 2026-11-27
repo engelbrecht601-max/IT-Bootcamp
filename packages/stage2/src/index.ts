@@ -28,17 +28,19 @@ function isPolicyValid(policy: PolicyRecord, incidentDate: string): boolean {
 }
 
 function isThirdPartyDamage(claim: Claim): boolean {
-  // Drittschaden: der Schaden betrifft eine dritte Person oder deren Eigentum (nicht das versicherte Objekt)
-  // Erkannt an: "Fahrzeug" als damagedItem.kind (Nachbars Auto)
+  // T2-REQ-001: Drittschaden ist fremdes Eigentum (z.B. Auto, Fenster), nicht das versicherte Gebäude und nicht Personenschäden
   const damagedItem = claim.stage1?.damagedItem;
-  return damagedItem && damagedItem.kind === "Fahrzeug";
+  if (!damagedItem) return false;
+  return damagedItem.kind !== "Gebäude" && damagedItem.kind !== "Personenschaden";
 }
 
 function isReportedInTime(reportedAt: string, incidentDate: string): boolean {
+  // T2-REQ-001: Frist ist 6 × 30 = 180 Tage (volle Tage, nicht Stunden)
   const incident = new Date(incidentDate);
   const reported = new Date(reportedAt);
-  const sixMonthsMs = 6 * 30 * 24 * 60 * 60 * 1000;
-  return reported.getTime() - incident.getTime() <= sixMonthsMs;
+  const diffMs = reported.getTime() - incident.getTime();
+  const diffDays = Math.floor(diffMs / (24 * 60 * 60 * 1000));
+  return diffDays <= 180;
 }
 
 /**
