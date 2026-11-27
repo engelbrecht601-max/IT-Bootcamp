@@ -554,3 +554,144 @@ test("[T3-REQ-004] Gegeben Personenschaden mit anderer Verletzung Prellung und V
     "Berechnung sollte dokumentiert sein"
   );
 });
+
+// T3-REQ-005: Verletzungstabelle aufräumen
+const req005Input: Claim = {
+  claimId: "SCH-2026-00105",
+  meta: {
+    contractVersion: "1.1.0",
+    createdAt: "2026-11-05T13:00:00Z",
+    currentStage: 3,
+    testCase: "Standardfall",
+  },
+  trace: [
+    {
+      stage: 1,
+      at: "2026-11-05T13:30:00Z",
+      action: "erfasst",
+      note: "Personenschaden mit Handgelenk gebrochen erfasst.",
+    },
+    {
+      stage: 2,
+      at: "2026-11-05T14:00:00Z",
+      action: "geprüft",
+      note: "Deckung geprüft: gedeckt, Selbstbehalt 250 €.",
+    },
+  ],
+  report: {
+    receivedAt: "2026-11-05T13:00:00Z",
+    channel: "Brief",
+    answers: {
+      policyNumber: "GH4711587",
+      incidentDate: "5.11.2026",
+      description:
+        "Verletzter ist auf unserem Grundstück gefallen und hat sich das Handgelenk gebrochen.",
+      claimantName: "Sarah König",
+      claimantContact: "sarah.koenig@example.org",
+      injury: "Handgelenk gebrochen",
+    },
+  },
+  stage1: {
+    completedAt: "2026-11-05T13:30:00Z",
+    policyNumber: "GH-4711587",
+    incidentDate: "2026-11-05",
+    reportedAt: "2026-11-05T13:00:00Z",
+    damageType: "Personenschaden",
+    description:
+      "Verletzter ist auf unserem Grundstück gefallen und hat sich das Handgelenk gebrochen.",
+    claimant: {
+      name: "Sarah König",
+      contact: "sarah.koenig@example.org",
+    },
+    injury: "Handgelenk gebrochen",
+  },
+  stage2: {
+    completedAt: "2026-11-05T14:00:00Z",
+    coverageDecision: "gedeckt",
+    reasoning:
+      "Vertrag bestand am Schadentag. Personenschaden durch Sturz auf Grundstück ist typischer Haftpflichtfall.",
+    deductible: 250.0,
+  },
+};
+
+test("[T3-REQ-005] Gegeben Personenschaden mit gebrochenen Handgelenk, Selbstbehalt 250 € und Deckung gedeckt, wenn bewertet, dann Schadenhöhe 2.750 €", () => {
+  const result = run(req005Input);
+
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    2750.0,
+    "Schadenhöhe sollte 2.750 € betragen (3.000 € − 250 €)"
+  );
+});
+
+test("[T3-REQ-005] Gegeben Personenschaden mit gebrochenen Handgelenk und Deckung gedeckt, wenn bewertet, dann Berechnung dokumentiert", () => {
+  const result = run(req005Input);
+
+  assert.ok(
+    result.stage3?.calculation,
+    "Berechnung sollte dokumentiert sein"
+  );
+  assert.match(
+    result.stage3?.calculation ?? "",
+    /3\.000.*250.*2\.750/,
+    "Berechnung sollte Basisbetrag, Selbstbehalt und Ergebnis enthalten"
+  );
+});
+
+test("[T3-REQ-005] Gegeben Personenschaden mit gebrochenen Handgelenk, wenn bewertet, dann wird Trace-Eintrag für Stage 3 hinzugefügt", () => {
+  const result = run(req005Input);
+
+  const stage3TraceEntry = result.trace.find((entry) => entry.stage === 3);
+  assert.ok(stage3TraceEntry, "Trace sollte Eintrag für Stage 3 enthalten");
+  assert.strictEqual(
+    stage3TraceEntry?.action,
+    "bewertet",
+    "Trace-Aktion sollte 'bewertet' sein"
+  );
+});
+
+test("[T3-REQ-005] Gegeben Personenschaden mit Verletzung »Sturz« und Deckung gedeckt, wenn bewertet, dann bricht sie ab mit Fehler", () => {
+  const sturzInput: Claim = {
+    ...req005Input,
+    stage1: {
+      ...req005Input.stage1!,
+      injury: "Sturz",
+    },
+  };
+
+  const result = run(sturzInput);
+
+  assert.ok(
+    result.error,
+    "Fehler-Block sollte gesetzt sein für nicht unterstützte Verletzung"
+  );
+  assert.strictEqual(
+    result.error?.stage,
+    3,
+    "Fehler sollte von Stage 3 stammen"
+  );
+  assert.ok(
+    result.error?.message,
+    "Fehlermeldung sollte vorhanden sein"
+  );
+});
+
+test("[T3-REQ-005] Gegeben Personenschaden mit nicht unterstützter Verletzung, wenn bewertet, dann wird Trace-Eintrag als abgebrochen gesetzt", () => {
+  const sturzInput: Claim = {
+    ...req005Input,
+    stage1: {
+      ...req005Input.stage1!,
+      injury: "Sturz",
+    },
+  };
+
+  const result = run(sturzInput);
+
+  const stage3TraceEntry = result.trace.find((entry) => entry.stage === 3);
+  assert.ok(stage3TraceEntry, "Trace sollte Eintrag für Stage 3 enthalten");
+  assert.strictEqual(
+    stage3TraceEntry?.action,
+    "abgebrochen",
+    "Trace-Aktion sollte 'abgebrochen' sein"
+  );
+});

@@ -79,7 +79,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben ein Personenschaden mit gebrochenen Handgelenk, Selbstbehalt 250 € und Deckung gedeckt, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 2.750 € (3.000 € − 250 €).
   2. Gegeben ein Personenschaden mit Verletzung »Sturz«, wenn die Bewertung durchgeführt wird, dann bricht sie ab mit Fehler.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
