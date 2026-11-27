@@ -443,3 +443,141 @@ describe("[T3-REQ-002] Schmerzensgeld mit Quote und Selbstbehalt abrechnen", () 
     assert(result.stage3?.calculation?.includes("1250"));
   });
 });
+
+describe("[T3-REQ-003] Ablehnungsgründe prüfen", () => {
+  test("[T3-REQ-003] Sachschaden ohne Kostenvoranschlag: Fehler mit Nachforderungshinweis", () => {
+    // Sachschaden ohne Kostenvoranschlag sollte zur Rückweisung führen
+    const claim: Claim = {
+      claimId: "test-req-003-001",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        damageType: "Sachschaden",
+        damagedItem: "Fenster",
+        description: "Fenster beschädigt",
+        // costEstimate is missing
+      },
+      stage2: {
+        coverageDecision: "gedeckt",
+        deductible: 250,
+      },
+    };
+
+    const result = run(claim);
+
+    // Muss einen Error-Block mit der Nachforderung setzen
+    assert(result.error, "Should set error block when cost estimate is missing");
+    assert.strictEqual(result.error?.message, "Kostenvoranschlag fehlt, beim Anspruchsteller nachfordern");
+  });
+
+  test("[T3-REQ-003] Sachschaden mit KVA, aber nicht gedeckt: Betrag 0 € mit Ablehnungsgrund", () => {
+    // Basiert auf ablehnungskandidat.json aus fixtures/2-3/
+    const claim: Claim = {
+      claimId: "SCH-2026-00103",
+      meta: {
+        contractVersion: "1.1.0",
+        createdAt: "2026-11-05T09:47:00Z",
+        currentStage: 3,
+        testCase: "Ablehnungskandidat",
+      },
+      trace: [
+        {
+          stage: 1,
+          at: "2026-11-05T10:02:00Z",
+          action: "erfasst",
+          note: "Möglicher Eigenschaden",
+        },
+        {
+          stage: 2,
+          at: "2026-11-05T14:45:00Z",
+          action: "geprüft",
+          note: "Keine Deckung: Eigenschaden",
+        },
+      ],
+      stage1: {
+        completedAt: "2026-11-05T10:02:00Z",
+        damageType: "Sachschaden",
+        costEstimate: 8900.0,
+        damagedItem: "Einbauküche und Parkett",
+      },
+      stage2: {
+        completedAt: "2026-11-05T14:45:00Z",
+        coverageDecision: "nicht gedeckt",
+        reasoning: "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung.",
+        deductible: 250.0,
+      },
+    };
+
+    const result = run(claim);
+
+    // Betrag muss 0 € sein
+    assert.strictEqual(result.stage3?.assessedAmount, 0);
+    // Berechnung/Nachricht muss den Ablehnungsgrund enthalten
+    assert(
+      result.stage3?.calculation?.includes("keine Bewertung mangels Deckung"),
+      "Should include reason for denial in calculation field"
+    );
+  });
+
+  test("[T3-REQ-003] Sachschaden ohne KVA mit abgewandelten Werten", () => {
+    // Mit unterschiedlichen Werten, um zu prüfen, dass nicht nur Musterakte gehandhabt wird
+    const claim: Claim = {
+      claimId: "test-req-003-003",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        damageType: "Sachschaden",
+        damagedItem: "Türrahmen",
+        description: "Türrahmen durch Einbruch beschädigt",
+        claimant: { name: "Max Mustermann" },
+        // costEstimate is missing
+      },
+      stage2: {
+        coverageDecision: "gedeckt",
+        deductible: 500,
+      },
+    };
+
+    const result = run(claim);
+
+    assert(result.error, "Should set error for missing cost estimate");
+    assert.strictEqual(result.error?.message, "Kostenvoranschlag fehlt, beim Anspruchsteller nachfordern");
+  });
+
+  test("[T3-REQ-003] Sachschaden nicht gedeckt mit abgewandelten Werten: 5000 € KVA, Betrag muss 0 € sein", () => {
+    // Weitere abgewandelte Musterakte, um zu prüfen, dass nicht die Spezialform gegeben ist
+    const claim: Claim = {
+      claimId: "test-req-003-004",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        damageType: "Sachschaden",
+        costEstimate: 5000.0,
+        damagedItem: "Küche",
+        description: "Küche durch Wasserschaden beschädigt",
+      },
+      stage2: {
+        coverageDecision: "nicht gedeckt",
+        reasoning: "Eigenschaden nicht versichert",
+        deductible: 100.0,
+      },
+    };
+
+    const result = run(claim);
+
+    assert.strictEqual(result.stage3?.assessedAmount, 0);
+    assert(result.stage3?.calculation?.includes("keine Bewertung mangels Deckung"));
+  });
+});
