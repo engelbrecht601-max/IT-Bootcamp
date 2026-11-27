@@ -59,7 +59,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben Schaden SCH-2026-00103 mit coverageDecision "nicht gedeckt"; Wenn die Regulierung prüft; Dann ist settlementDecision "Ablehnung".
   2. Gegeben Schaden SCH-2026-00103 mit Ablehnung; Wenn die Regulierung die Akte bearbeitet; Dann ist stage4.rejectionLetter gespeichert und enthält die Schadennummer, die Begründung aus stage2.reasoning (in Kundensprache) und einen Hinweis auf das Widerspruchsrecht (mindestens einen Monat).
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Das zweite Kriterium fehlt: Es wird kein Ablehnungsschreiben erstellt (weder Schadennummer noch Begründung aus der Deckungsprüfung noch Widerspruchshinweis von mindestens einem Monat); die Ablehnung schreibt nur die Entscheidung und den Vermerk 'Nicht gedeckt', und es gibt dafür auch keinen Test.

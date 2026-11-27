@@ -38,9 +38,14 @@ export function run(claim: Claim): Claim {
   // T4-REQ-003: Reject non-covered cases
   if (isNichtGedeckt) {
     const now = new Date().toISOString();
+    const reasoning = stage2?.reasoning || "nicht versichert";
+
+    // T4-REQ-003: Create rejection letter with claim number, reasoning, and appeal notice
+    const rejectionLetter = `Ihre Schadenmeldung ${claim.claimId} kann leider nicht gedeckt werden. Grund: ${reasoning}. Sie haben das Recht, innerhalb von mindestens einem Monat Widerspruch gegen diese Entscheidung einzulegen.`;
 
     claim.stage4 = {
       settlementDecision: "Ablehnung",
+      rejectionLetter: rejectionLetter,
       completedAt: now,
     };
 
