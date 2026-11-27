@@ -135,7 +135,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Der Test für den roten Punkt ist zu schwach: Er akzeptiert auch jede letzte Spalte, die nur rot eingefärbt ist (das gilt für alle Zeilen). Ersetzt man den Punkt durch Text, bleiben alle 5 Tests grün (Gegenprobe gemacht, danach zurückgesetzt). Die Umsetzung selbst verhält sich mit abgewandelten Akten richtig.
+- **Verifiziert:** nein, 2026-11-27: Der Test für den roten Punkt ist weiterhin zu schwach: Ersetzt man den Punkt in der letzten Spalte durch das Wort 'abgelehnt' (nur rot eingefärbt), bleiben alle 7 Tests grün. Kriterium 3 verlangt einen roten Punkt (Test akzeptiert jede rote Markierung, packages/ui/src/table.test.ts, Test 4/5/7).
 
 ## Offene Fragen an die Fachperson
 
