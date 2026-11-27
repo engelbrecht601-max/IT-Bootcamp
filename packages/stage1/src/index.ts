@@ -125,6 +125,49 @@ export function run(claim: Claim): Claim {
     return undefined;
   };
 
+  // T1-REQ-002: Verspätete Meldung markieren
+  const calculateIsOverdue = (incidentDateStr: string, receivedAtUTC: string): boolean => {
+    // Parse incident date (ISO format: YYYY-MM-DD)
+    const [incYear, incMonth, incDay] = incidentDateStr.split('-').map(Number);
+
+    // Calculate deadline: 6 months after incident date
+    let deadlineYear = incYear;
+    let deadlineMonth = incMonth + 6;
+    let deadlineDay = incDay;
+
+    if (deadlineMonth > 12) {
+      deadlineYear += Math.floor((deadlineMonth - 1) / 12);
+      deadlineMonth = ((deadlineMonth - 1) % 12) + 1;
+    }
+
+    // Handle month-end cases: if month has fewer days, use last day of month
+    const daysInMonth = new Date(deadlineYear, deadlineMonth, 0).getDate();
+    if (deadlineDay > daysInMonth) {
+      deadlineDay = daysInMonth;
+    }
+
+    // Convert UTC received time to German time (Europe/Berlin)
+    const receivedDate = new Date(receivedAtUTC);
+    const formatter = new Intl.DateTimeFormat('de-DE', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      timeZone: 'Europe/Berlin',
+    });
+
+    const parts = formatter.formatToParts(receivedDate);
+    const germanYear = Number(parts.find(p => p.type === 'year')?.value);
+    const germanMonth = Number(parts.find(p => p.type === 'month')?.value);
+    const germanDay = Number(parts.find(p => p.type === 'day')?.value);
+
+    // Compare: if reported date > deadline, it's overdue
+    if (germanYear > deadlineYear) return true;
+    if (germanYear === deadlineYear && germanMonth > deadlineMonth) return true;
+    if (germanYear === deadlineYear && germanMonth === deadlineMonth && germanDay > deadlineDay) return true;
+
+    return false;
+  };
+
   // Baue stage1 Block
   const claimedAmount = answers.claimedAmount ? parseAmount(answers.claimedAmount) : undefined;
   const costEstimate = answers.costEstimate ? parseAmount(answers.costEstimate) : undefined;
@@ -137,13 +180,16 @@ export function run(claim: Claim): Claim {
       }
     : undefined;
 
+  const reportedAt = claim.report?.receivedAt ?? now;
+  const isOverdue = calculateIsOverdue(incidentDate, reportedAt);
+
   return {
     ...claim,
     stage1: {
       completedAt: now,
       policyNumber: normalizePolicyNumber(answers.policyNumber),
       incidentDate,
-      reportedAt: claim.report?.receivedAt ?? now,
+      reportedAt,
       damageType,
       description: answers.description,
       claimant: {
@@ -156,6 +202,8 @@ export function run(claim: Claim): Claim {
       ...(answers.injury && { injury: answers.injury }),
       // T1-REQ-001 (Kriterium 1): Pflichtangaben und Schadensart sind bis hierher geprüft
       isComplete: true,
+      // T1-REQ-002: Verspätete Meldung markieren
+      isOverdue,
     },
     trace: [
       ...claim.trace,
