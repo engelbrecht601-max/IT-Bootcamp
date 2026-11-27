@@ -638,3 +638,229 @@ test("[T5-REQ-006] Vorgangsliste zeigt Stage 1 mit Bezeichnung bei abweichender 
   assert.match(html, /1|Aufnahme|Stage/i);
 });
 
+test("[T5-REQ-007] Abgeschlossener Vorgang zeigt 'Abgeschlossen' statt 'Stage 5'", async () => {
+  // T5-REQ-007 Criterion 1: Given a completed case from fixtures/4-ende/standardfall.json.
+  // When I call the case list, then I see "Abgeschlossen" instead of "Stage 5".
+  const completedCase: Claim = {
+    claimId: "SCH-2026-00101",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-03T08:12:00Z",
+      currentStage: 4,
+      testCase: "Standardfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-03T08:40:00Z",
+        action: "erfasst",
+        note: "Meldung vollständig, Kostenvoranschlag der Werkstatt liegt vor.",
+      },
+      {
+        stage: 2,
+        at: "2026-11-04T10:15:00Z",
+        action: "geprüft",
+        note: "Deckung bestätigt, Selbstbehalt 250 €.",
+      },
+      {
+        stage: 3,
+        at: "2026-11-06T13:40:00Z",
+        action: "bewertet",
+        note: "Fahrzeugreparatur ohne Abzug, Selbstbehalt abgezogen.",
+      },
+      {
+        stage: 4,
+        at: "2026-11-07T09:05:00Z",
+        action: "reguliert",
+        note: "Zahlung an den Anspruchsteller angewiesen.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-03T08:12:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "gh 4711023",
+        incidentDate: "1.11.2026",
+        description:
+          "Bei Sturm hat sich ein Dachziegel von unserem Mehrfamilienhaus gelöst und ist auf das geparkte Auto des Nachbarn gefallen. Die Motorhaube ist eingedellt, die Windschutzscheibe gesprungen.",
+        claimantName: "Jonas Albers",
+        claimantContact: "jonas.albers@example.org",
+        claimedAmount: "2.340 €",
+        costEstimate: "2.340,00 € (Kostenvoranschlag Autohaus Brandt)",
+        damagedItem: "Auto, Baujahr 2021",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-03T08:40:00Z",
+      policyNumber: "GH-4711023",
+      incidentDate: "2026-11-01",
+      reportedAt: "2026-11-03T08:12:00Z",
+      damageType: "Sachschaden",
+      description:
+        "Bei Sturm hat sich ein Dachziegel von unserem Mehrfamilienhaus gelöst und ist auf das geparkte Auto des Nachbarn gefallen. Die Motorhaube ist eingedellt, die Windschutzscheibe gesprungen.",
+      claimant: {
+        name: "Jonas Albers",
+        contact: "jonas.albers@example.org",
+      },
+      claimedAmount: 2340.0,
+      costEstimate: 2340.0,
+      damagedItem: {
+        kind: "Fahrzeug",
+        ageYears: 5,
+        label: "Auto",
+      },
+    },
+    stage2: {
+      completedAt: "2026-11-04T10:15:00Z",
+      coverageDecision: "gedeckt",
+      reasoning:
+        "Vertrag bestand am Schadentag. Ein vom Gebäude herabfallender Dachziegel ist ein typischer Gebäudehaftpflichtschaden gegenüber Dritten.",
+      deductible: 250.0,
+    },
+    stage3: {
+      completedAt: "2026-11-06T13:40:00Z",
+      assessedAmount: 2090.0,
+      calculation: "2.340,00 € KVA − 250,00 € SB = 2.090,00 €",
+      provisional: false,
+    },
+    stage4: {
+      completedAt: "2026-11-07T09:05:00Z",
+      settlementDecision: "Zahlung",
+      payoutAmount: 2090.0,
+    },
+  };
+
+  const html = run(completedCase);
+
+  // Check that the HTML contains "Abgeschlossen"
+  assert.match(html, /Abgeschlossen/);
+
+  // Check that the HTML does NOT contain "Stage 5"
+  assert(!html.includes("Stage 5"), "HTML must not contain 'Stage 5' for completed case");
+
+  // Check that the HTML does NOT contain the status message indicating Stage 5
+  assert(
+    !html.includes("Standardworkflow fortsetzbar: Stage 5"),
+    "Status message must not indicate Stage 5 for completed case"
+  );
+
+  // Check that the claim ID is still present
+  assert.match(html, /SCH-2026-00101/);
+});
+
+test("[T5-REQ-007] Abgeschlossener Vorgang mit abweichenden Daten zeigt 'Abgeschlossen'", async () => {
+  // Modified copy of the completed case with different values:
+  // - Different claim number (SCH-2026-00200 instead of SCH-2026-00101)
+  // - Different claimant name (Maria Rossi instead of Jonas Albers)
+  // - Different damage type (Personenschaden instead of Sachschaden)
+  // This verifies that the "Abgeschlossen" label is not hardcoded but depends on the case being complete.
+  const modifiedCompletedCase: Claim = {
+    claimId: "SCH-2026-00200",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-10-15T09:00:00Z",
+      currentStage: 4,
+      testCase: "Standardfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-10-15T09:30:00Z",
+        action: "erfasst",
+        note: "Schaden erfasst.",
+      },
+      {
+        stage: 2,
+        at: "2026-10-16T10:00:00Z",
+        action: "geprüft",
+        note: "Deckungsprüfung abgeschlossen.",
+      },
+      {
+        stage: 3,
+        at: "2026-10-17T14:30:00Z",
+        action: "bewertet",
+        note: "Schadensumme bewertet.",
+      },
+      {
+        stage: 4,
+        at: "2026-10-18T15:00:00Z",
+        action: "reguliert",
+        note: "Zahlung angewiesen.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-10-15T09:00:00Z",
+      channel: "Telefon",
+      answers: {
+        policyNumber: "gh 4711050",
+        incidentDate: "14.10.2026",
+        description: "Verkehrsunfall mit Fußgänger.",
+        claimantName: "Maria Rossi",
+        claimantContact: "maria.rossi@example.org",
+        claimedAmount: "15.000 €",
+        costEstimate: "15.000,00 €",
+        damagedItem: "Fußgänger",
+      },
+    },
+    stage1: {
+      completedAt: "2026-10-15T09:30:00Z",
+      policyNumber: "GH-4711050",
+      incidentDate: "2026-10-14",
+      reportedAt: "2026-10-15T09:00:00Z",
+      damageType: "Personenschaden",
+      description: "Verkehrsunfall mit Fußgänger.",
+      claimant: {
+        name: "Maria Rossi",
+        contact: "maria.rossi@example.org",
+      },
+      claimedAmount: 15000.0,
+      costEstimate: 15000.0,
+      damagedItem: {
+        kind: "Fußgänger",
+        ageYears: 0,
+        label: "Person",
+      },
+    },
+    stage2: {
+      completedAt: "2026-10-16T10:00:00Z",
+      coverageDecision: "gedeckt",
+      reasoning: "Versicherungsschutz aktiv, Schaden gedeckt.",
+      deductible: 500.0,
+    },
+    stage3: {
+      completedAt: "2026-10-17T14:30:00Z",
+      assessedAmount: 14500.0,
+      calculation: "15.000,00 € − 500,00 € SB = 14.500,00 €",
+      provisional: false,
+    },
+    stage4: {
+      completedAt: "2026-10-18T15:00:00Z",
+      settlementDecision: "Zahlung",
+      payoutAmount: 14500.0,
+    },
+  };
+
+  const html = run(modifiedCompletedCase);
+
+  // Check that the HTML contains "Abgeschlossen"
+  assert.match(html, /Abgeschlossen/);
+
+  // Check that the modified claim ID is present
+  assert.match(html, /SCH-2026-00200/);
+
+  // Check that the modified claimant name is present
+  assert.match(html, /Maria Rossi/);
+
+  // Check that the modified damage type is present
+  assert.match(html, /Personenschaden/);
+
+  // Check that "Stage 5" is NOT in the HTML
+  assert(!html.includes("Stage 5"), "HTML must not contain 'Stage 5' for completed case");
+
+  // Check that the status does NOT show "Standardworkflow fortsetzbar: Stage 5"
+  assert(
+    !html.includes("Standardworkflow fortsetzbar: Stage 5"),
+    "Status message must not indicate Stage 5"
+  );
+});
+

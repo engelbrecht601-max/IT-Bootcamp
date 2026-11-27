@@ -76,18 +76,26 @@ function formatDateTimeToGerman(dateString: string): { date: string; time: strin
  */
 export function run(claim: Claim): string {
   // T5-REQ-001: Display claim list with claim number, claimant, damage type, stage, and status message
+  // T5-REQ-007: Show "Abgeschlossen" for completed cases (currentStage === 4 and stage4 settlement decided)
   let statusMessage = `Standardworkflow fortsetzbar: Stage ${claim.meta.currentStage + 1}`;
   let rowStyle = '';
+  let isCompleted = claim.meta.currentStage === 4 && claim.stage4?.settlementDecision;
 
   // Check if claim is rejected (coverage not approved)
   if (claim.error?.code === 'KEINE_DECKUNG' || claim.stage2?.coverageDecision === 'nicht gedeckt') {
     statusMessage = claim.error?.message || `abgelehnt: ${claim.stage2?.reasoning || 'Keine Deckung'}`;
     rowStyle = 'background-color: red; color: white;';
+    isCompleted = false;
   }
   // Check if claim has an error (aborted)
   else if (claim.error) {
     statusMessage = `Abgebrochen: ${claim.error.message}`;
     rowStyle = 'background-color: yellow;';
+    isCompleted = false;
+  }
+  // T5-REQ-007: Set status message for completed cases
+  else if (isCompleted) {
+    statusMessage = 'Abgeschlossen';
   }
 
   // T5-REQ-002: Format dates for detail view
@@ -181,9 +189,9 @@ export function run(claim: Claim): string {
               <td>${escapeHtml(claim.claimId)}</td>
               <td>${escapeHtml(claim.stage1?.claimant?.name || 'N/A')}</td>
               <td>${escapeHtml(claim.stage1?.damageType || 'N/A')}</td>
-              <td>${claim.meta.currentStage}</td>
+              <td>${isCompleted ? 'Abgeschlossen' : claim.meta.currentStage}</td>
               <td>${escapeHtml(statusMessage)}</td>
-              <td><button onclick="document.getElementById('detail-section').classList.toggle('visible')">Details</button> Stage ${claim.meta.currentStage}: ${escapeHtml(stageLabel)}</td>
+              <td><button onclick="document.getElementById('detail-section').classList.toggle('visible')">Details</button> ${isCompleted ? 'Abgeschlossen' : `Stage ${claim.meta.currentStage}: ${escapeHtml(stageLabel)}`}</td>
             </tr>
           </tbody>
         </table>
