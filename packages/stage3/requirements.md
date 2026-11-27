@@ -114,9 +114,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben ein Sachschaden mit Kostenvoranschlag 5.500 €, ein Gutachterbericht zeigt Reparaturkosten von 5.200 €, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 4.950 € (5.200 € − 250 €) und die Quelle ist „Gutachterbericht" dokumentiert.
   2. Gegeben ein Sachschaden mit Gutachterbericht, der einen Totalschaden mit Zeitwert 18.000 € feststellt, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 17.750 € (18.000 € − 250 €) und ist dokumentiert als „Totalschaden".
   3. Gegeben ein Sachschaden mit Gutachterbericht zeigt Reparaturkosten von 7.000 € und Wertminderung 500 €, Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann ist die Schadenhöhe 7.250 € (7.000 € + 500 € − 250 €) und ist dokumentiert als „mit Wertminderung".
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
