@@ -18,6 +18,13 @@ export interface Report {
   answers: Record<string, string>;
 }
 
+export interface Stage2 {
+  completedAt: string;
+  coverageDecision: "gedeckt" | "nicht gedeckt" | "unter Vorbehalt";
+  deductible?: number;
+  reasoning: string;
+}
+
 export interface Claim {
   claimId: string;
   meta: {
@@ -30,7 +37,7 @@ export interface Claim {
   error?: { stage: StageNumber; code: string; message: string };
   report?: Report;
   stage1?: Record<string, unknown>;
-  stage2?: Record<string, unknown>;
+  stage2?: Stage2;
   stage3?: Record<string, unknown>;
   stage4?: Record<string, unknown>;
 }

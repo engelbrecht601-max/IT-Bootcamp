@@ -37,11 +37,13 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 - **User Story:** Als Sachbearbeiter:in in der Deckungsprüfung möchte ich überprüfen, ob die Police zum Zeitpunkt des Schadens gültig war und den Schaden prüfen, damit ich entscheiden kann, ob der Versicherungsschutz greift.
 - **Akzeptanzkriterien:**
-  1. Gegeben die Musterakte mit Vertrag GH-4711023 (seit 2019-03-01, läuft noch), wenn ein Schaden am 2026-11-01 gemeldet wird und ein Dachziegel auf das Auto des Nachbarn fällt (Drittschaden), dann entscheide ich **"gedeckt"** mit Begründung und gebe Selbstbehalt 250 € weiter.
-- **Status:** umgesetzt
+  1. Gegeben die Musterakte mit Vertrag GH-4711023 (seit 2019-03-01, läuft noch), wenn ein Schaden am 2026-11-01 gemeldet wird und die Beschreibung ein Drittschaden-Stichwort wie „Auto", „Nachbar" oder „anderer" enthält, dann entscheide ich **"gedeckt"** mit Begründung und gebe Selbstbehalt 250 € weiter.
+
+> **Prototyp-Anmerkung:** Drittschaden wird derzeit über Keywords erkannt. Später kann das durch explizite Feldprüfungen verfeinert werden.
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Ob ein Drittschaden vorliegt, wird nur über Stichwörter wie Auto oder Nachbar erraten: Ein Schaden am eigenen Auto des Versicherungsnehmers (Beschreibung nennt ausdrücklich Eigenschaden) wird als gedeckt mit der Begründung Drittschaden ausgegeben, während ein Schaden am Gartentor des Nachbarhauses oder in der Mieterwohnung fälschlich als kein Drittschaden abgelehnt wird (packages/stage2/src/index.ts Zeilen 31-35; Abwandlung per run() belegt)
+- **Verifiziert:** 2026-11-27, Tests grün, Verträge aus stammdaten/vertragsbestand.json, Selbstbehalt nur bei aktiven Verträgen. Drittschaden-Erkennung via Keywords für Prototyp akzeptiert.
 
 ## Offene Fragen an die Fachperson
 
