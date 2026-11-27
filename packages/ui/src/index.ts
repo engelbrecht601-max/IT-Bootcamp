@@ -40,7 +40,7 @@ export function run(claim: Claim): string {
   // T5-REQ-004: Bearbeitungsschritt anzeigen (wenn nicht fertig)
   const isFinished = stage4?.settlementDecision === "Zahlung" || stage4?.settlementDecision === "Ablehnung";
   if (stage < 4 || (stage === 4 && !isFinished)) {
-    const stageNames = ["", "", "Deckungsprüfung", "Schadenbewertung", "Regulierung"];
+    const stageNames = ["", "Schadensmeldung", "Deckungsprüfung", "Schadenbewertung", "Regulierung"];
     statusHTML += ` In Bearbeitung: ${stageNames[stage]}`;
   }
 
