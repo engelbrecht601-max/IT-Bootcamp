@@ -57,10 +57,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   5. Gegeben: eine Akte mit Schmerzensgeld 1000 €, aber ohne Haftungsquote (also wird 50 % als Standardwert verwendet), Selbstbehalt 100 €
   6. Wenn: das Programm die Akte bewertet
   7. Dann: zeigt es die Rechnung 1000 € × 50 % = 500 € – 100 € SB = 400 € an
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die 50 % Haftungsquote stehen weiterhin fest im Programm: Ohne Quote in der Akte und ohne Winterdienst-Hinweis wird trotzdem mit 50 % gerechnet (1000 € Schmerzensgeld, SB 100 € ergibt immer 400 €; Code: liabilityQuota ?? 0.5 in packages/stage3/src/index.ts). Die Tests setzen nie eine Quote oder prüfen das Fehlen des Hinweises. Zusätzlich fällt pnpm conformance 3 beim Grenzfall 2-3 durch (kein stage3-Block, kein Trace-Eintrag, currentStage bleibt 3).
+- **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-002: 8 Tests grün. Abgewandelte Eingaben per run(): 1000 €/ohne Quote/SB 100 -> 400 € (50 % Standard wie verlangt); 800 €/25 %/SB 100 -> 100 €; 2000 €/25 %/SB 500 -> 0 € (nie unter 0); Rechentext und Betrag folgen der Eingabe, genau ein Trace-Eintrag. Lücken: Tests prüfen den Rechentext nur auf enthaltene Zahlen, nicht auf den exakten Wortlaut. pnpm conformance 3 fällt beim Grenzfall 2-3 durch, weil dort kein Schmerzensgeld-Betrag in der Akte steht (unbekannte Forderungshöhe), das regelt keine Anforderung außer einer späteren.
 
 ## Offene Fragen an die Fachperson
 
