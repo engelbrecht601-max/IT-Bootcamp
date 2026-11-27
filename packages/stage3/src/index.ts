@@ -13,6 +13,17 @@ export function run(claim: Claim): Claim {
   const { stage1, stage2 } = claim;
   const now = new Date().toISOString();
 
+  // T3-REQ-003: Ablehnungsgründe prüfen
+  if (stage1?.damageType === "Sachschaden" && !stage1.costEstimate) {
+    return {
+      ...claim,
+      error: {
+        message: "Kostenvoranschlag fehlt, beim Anspruchsteller nachfordern",
+        at: now,
+      },
+    };
+  }
+
   // T3-REQ-001: Selbstbehalt von Kostenvoranschlag abziehen
   if (stage1?.costEstimate && stage2?.coverageDecision === "gedeckt") {
     const costEstimate = stage1.costEstimate;
@@ -86,7 +97,7 @@ export function run(claim: Claim): Claim {
       stage3: {
         completedAt: now,
         assessedAmount: 0,
-        calculation: "Keine Bewertung mangels Deckung.",
+        calculation: "keine Bewertung mangels Deckung",
         provisional: false,
       },
       trace: [

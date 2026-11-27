@@ -68,9 +68,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben: Sachschaden ohne Kostenvoranschlag. Wenn ich die Akte bewerte, dann gebe ich sie zurück mit „Kostenvoranschlag fehlt, beim Anspruchsteller nachfordern".
   2. Gegeben: Sachschaden mit Kostenvoranschlag, aber coverageDecision „nicht gedeckt". Wenn ich die Akte bewerte, dann zeige ich Betrag 0 € und „keine Bewertung mangels Deckung".
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
