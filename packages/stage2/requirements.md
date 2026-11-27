@@ -49,11 +49,13 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 - **User Story:** Als Sachbearbeiter:in möchte ich eine Spätmeldung erkennen, damit ich die Deckung unter Vorbehalt kennzeichne und die Bewertung das Risiko prüft.
 - **Akzeptanzkriterien:**
-  1. Gegeben der Schaden war am 2025-12-19, Vertrag GH-4711587 (seit 2021-01-15, läuft noch), wenn die Meldung erst am 2026-11-04 ankommt (rund elf Monate später), dann entscheide ich **"unter Vorbehalt"** mit Begründung zur Obliegenheitsverletzung und gebe Selbstbehalt 250 € und einen Hinweis zum Winterdienst weiter.
+  1. Gegeben der Schaden war am 2025-12-19, Vertrag GH-4711587 (seit 2021-01-15, läuft noch), wenn die Meldung erst am 2026-11-04 ankommt (rund elf Monate später), dann entscheide ich **"unter Vorbehalt"** mit Begründung zur Obliegenheitsverletzung und gebe Selbstbehalt 250 € und den Hinweis „Winterdienst war per Mietvertrag an die Mieter im Erdgeschoss übertragen." weiter. Der Hinweis nennt die Tatsache, nicht eine Prüfaufgabe.
+
+> **Auslegung:** Die Fachperson sagt, der Hinweis betrifft die Haftung und nicht die Deckung, und überlässt den Wortlaut der Gruppe. Wir nennen deshalb die Tatsache, wörtlich wie in der Musterakte der Übergabe an die Bewertung: „Winterdienst war per Mietvertrag an die Mieter im Erdgeschoss übertragen." Die Bewertung erkennt die Haftungsquote nur an dieser Aussage, nicht an „Winterdienst-Obliegenheit zu prüfen."
 - **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts packages/stage2/src/coverage.test.ts
-- **Verifiziert:** 2026-11-27, Tests grün (2 von 2). Mit abgewandelten Akten gegengeprüft: anderes Meldedatum (3 Monate, 11 Monate) ändert Begründung und Entscheidung; Meldung innerhalb von zwei Monaten bleibt gedeckt; Glatteis/gestürzt, vereister Gehweg und Schneelast liefern den Winterdienst-Hinweis, Nachbar-Autoschaden ohne Winterbezug nicht. Selbstbehalt kommt aus dem Vertragsbestand. Der frühere Blocker (Glatteis nicht erkannt) ließ sich nicht nachstellen. conformance 2 grün. Lücken: Winter-Erkennung per Stichwörter (für Prototyp akzeptiert); Schwelle 60 Tage fest; Test 2 prüft Hinweis nur bedingt.
+- **Verifiziert:** 2026-11-27, Tests grün (3). Musterakte (Grenzfall 1-2): unter Vorbehalt, 250 EUR, Hinweis wörtlich. Abgewandelt: Akte sagt Winterdienst selbst gemacht -> kein Übertragungs-Hinweis (nur 'zu prüfen'); rechtzeitige Meldung -> gedeckt; anderer Vertrag/Dauer ändert Ergebnis. Der frühere Blocker (fester Hinweis) ist behoben. conformance 2 grün. Lücke: Übertragungs-Erkennung nur über Wortlaut-Muster; ohne Übertragung steht ein Prüfauftrag als Hinweis, was außerhalb des Kriteriums liegt.
 
 ### T2-REQ-003: Eigenschaden ablehnen
 

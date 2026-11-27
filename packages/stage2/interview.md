@@ -57,3 +57,10 @@ Mit welchem Fall wollt ihr anfangen, einem klaren Standardfall oder einem Grenzf
 Ich entscheide in der Deckungsprüfung nur, ob für den gemeldeten Schaden Versicherungsschutz besteht. Die Höhe des Schadens bewerte ich nicht. Das Ergebnis ist gedeckt, nicht gedeckt oder gedeckt unter Vorbehalt. Eine Ablehnung muss ich immer begründen.
 
 Wollt ihr wissen, woran ich einen Eigenschaden erkenne, oder wie ich die Prüfung insgesamt angehe?
+
+
+**Gruppe:** Was genau schreiben Sie der Bewertung als Hinweis, wenn der Winterdienst per Mietvertrag an die Mieter übertragen war?
+
+**Fachperson:** Der Winterdienst per Mietvertrag ändert an meiner Deckungsentscheidung nichts. Der Schaden bleibt gedeckt, so wie er sonst auch zu beurteilen wäre. Ich gebe der Bewertung aber einen Hinweis mit, dass der Winterdienst an die Mieter übertragen war. Das kann die Haftung des Eigentümers mindern, und das muss die Bewertung bei der Höhe berücksichtigen.
+
+Den genauen Wortlaut legt ihr selbst fest. Mir ist wichtig, dass die Bewertung den Hinweis bekommt und versteht, dass er die Haftung betrifft und nicht die Deckung.

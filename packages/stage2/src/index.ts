@@ -36,9 +36,11 @@ function hasOwnOccupiedPropertyDamage(description: string): boolean {
          desc.includes("eigen nutz");
 }
 
-function isThirdPartyDamage(description: string): boolean {
+function isThirdPartyDamage(description: string, damageType?: string): boolean {
   // T2-REQ-001: Prüfe, ob es ein Drittschaden ist (nicht Eigenschaden des Versicherungsnehmers)
-  const keywords = ["nachbar", "passant", "fahrzeug", "auto", "dritter", "anderer"];
+  // Ein verletzter Mensch ist nie der Eigenschaden des Versicherungsnehmers
+  if (damageType === "Personenschaden") return true;
+  const keywords = ["nachbar", "passant", "fahrzeug", "auto", "dritter", "anderer", "zusteller", "besucher", "fußgänger"];
   return keywords.some(keyword => description.toLowerCase().includes(keyword));
 }
 
@@ -107,7 +109,7 @@ export function run(claim: Claim): Claim {
     // T2-REQ-003: Eigenschaden ablehnen (prüfen vor Spätmeldung, da Eigenschäden immer abgelehnt werden)
     reasoning = "Der Schaden ist ein Eigenschaden an einer vom Eigentümer selbst genutzten Wohnung und daher nicht in der Gebäudehaftpflicht gedeckt.";
     coverageDecision = "nicht gedeckt";
-  } else if (!isThirdPartyDamage(description)) {
+  } else if (!isThirdPartyDamage(description, claim.stage1?.damageType as string | undefined)) {
     reasoning = "Der Schaden ist kein Drittschaden und daher nicht in der Gebäudehaftpflicht gedeckt.";
     coverageDecision = "nicht gedeckt";
   } else if (isLateReport(incidentDate, reportedDate)) {
@@ -120,7 +122,14 @@ export function run(claim: Claim): Claim {
     coverageDecision = "unter Vorbehalt";
     // Hinweis zur Bewertung
     if (isWinterServiceCase(description)) {
-      hints.push("Winterdienst-Obliegenheit zu prüfen.");
+      // Hinweis nennt die Tatsache (Wortlaut wie in der Musterakte), die die Bewertung für die Haftungsquote braucht
+      // Die Übertragung wird nur genannt, wenn die Akte sie selbst beschreibt
+      const transfer = /winterdienst[^.]*mietvertrag[^.]*?an die mieter( im erdgeschoss)?[^.]*übertragen/i.exec(description);
+      hints.push(
+        transfer
+          ? `Winterdienst war per Mietvertrag an die Mieter${transfer[1] ? " im Erdgeschoss" : ""} übertragen.`
+          : "Winterdienst-Obliegenheit zu prüfen."
+      );
     }
   } else {
     reasoning = "Vertrag aktiv, Drittschaden, rechtzeitig gemeldet. Deckung bewilligt.";
