@@ -539,3 +539,165 @@ test("[T5-REQ-009] Tabelle mit mehreren Vorgängen, korrekte Punkte-Zuordnung", 
     "Normal case SCH-2026-00153 should not have a red dot in last column"
   );
 });
+
+test("[T5-REQ-009] Strikte Prüfung: Normale Zeile hat KEIN rotes Styling in letzter Spalte", async () => {
+  // Strengthens criterion 2: Explicitly verify last column is empty or has NO styling at all
+  // This catches if implementation incorrectly colors entire last column red
+  const normalClaim: Claim = {
+    claimId: "SCH-2026-00456",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-04T10:00:00Z",
+      currentStage: 2,
+      testCase: "Standardfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-04T10:15:00Z",
+        action: "erfasst",
+        note: "Erfasst",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-04T10:00:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "gh 4711456",
+        incidentDate: "4.11.2026",
+        description: "Normaler Fall",
+        claimantName: "Max Musterman",
+        claimantContact: "max@example.org",
+        claimedAmount: "5.000 €",
+        costEstimate: "5.000 €",
+        damagedItem: "Fenster",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-04T10:15:00Z",
+      policyNumber: "GH-4711456",
+      incidentDate: "2026-11-04",
+      reportedAt: "2026-11-04T10:00:00Z",
+      damageType: "Sachschaden",
+      description: "Normaler Fall",
+      claimant: { name: "Max Musterman", contact: "max@example.org" },
+      claimedAmount: 5000.0,
+      costEstimate: 5000.0,
+      damagedItem: { kind: "Fenster", ageYears: 1, label: "Fenster" },
+    },
+    stage2: {
+      completedAt: "2026-11-04T10:30:00Z",
+      coverageDecision: "gedeckt",
+      reasoning: "Versicherungsfall",
+      deductible: 250.0,
+    },
+  };
+
+  const html = run(normalClaim);
+
+  const rowMatch = html.match(/<tr[^>]*>[\s\S]*?SCH-2026-00456[\s\S]*?<\/tr>/);
+  assert(rowMatch, "Row with SCH-2026-00456 must exist");
+
+  const rowContent = rowMatch[0];
+  const cells = rowContent.match(/<td[^>]*>[\s\S]*?<\/td>/g) || [];
+  const lastCell = cells[cells.length - 1] || "";
+
+  // Verify last cell is empty or only contains whitespace (no dot, no red styling)
+  assert(
+    !lastCell.includes("●") && !lastCell.includes("●"),
+    "Normal case last column must not contain a red dot"
+  );
+
+  // Explicitly verify no red color styling in the last cell
+  assert(
+    !lastCell.includes("color: red") &&
+    !lastCell.includes("color:red"),
+    "Normal case last column must not have red color styling"
+  );
+
+  // Verify cell is essentially empty or whitespace-only
+  const cellContent = lastCell.replace(/<\/?[^>]+(>|$)/g, '').trim();
+  assert(
+    cellContent === "",
+    `Normal case last column must be empty, but found: "${cellContent}"`
+  );
+});
+
+test("[T5-REQ-009] Mit geänderter Akte: Daten kommen aus Input, nicht hardcoded", async () => {
+  // Uses modified claim data to ensure rejection indicator is based on actual rejection status
+  // Criterion 3 with different claimant and damage type to avoid hardcoding
+  const modifiedRejectedCase: Claim = {
+    claimId: "SCH-2026-00999",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-06T11:00:00Z",
+      currentStage: 2,
+      testCase: "Ablehnungskandidat",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-06T11:30:00Z",
+        action: "erfasst",
+        note: "Erfasst",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-06T11:00:00Z",
+      channel: "Brief",
+      answers: {
+        policyNumber: "GH-4719999",
+        incidentDate: "5.11.2026",
+        description: "Verkehrsunfall",
+        claimantName: "Nachbarhaus GmbH",
+        claimantContact: "kontakt@nachbarhaus.org",
+        claimedAmount: "15.000 €",
+        costEstimate: "15.000 €",
+        damagedItem: "Fassade",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-06T11:30:00Z",
+      policyNumber: "GH-4719999",
+      incidentDate: "2026-11-05",
+      reportedAt: "2026-11-06T11:00:00Z",
+      damageType: "Verkehrsunfall",
+      description: "Auto fuhr gegen Fassade",
+      claimant: { name: "Nachbarhaus GmbH", contact: "kontakt@nachbarhaus.org" },
+      claimedAmount: 15000.0,
+      costEstimate: 15000.0,
+      damagedItem: { kind: "Fassade", ageYears: 20, label: "Fassade" },
+    },
+    stage2: {
+      completedAt: "2026-11-06T12:00:00Z",
+      coverageDecision: "nicht gedeckt",
+      reasoning: "Betriebshaftpflicht zuständig, nicht Privatversicherung",
+      deductible: 250.0,
+    },
+    error: {
+      stage: 2,
+      code: "KEINE_DECKUNG",
+      message: "Betriebshaftpflicht zuständig",
+    },
+  };
+
+  const html = run(modifiedRejectedCase);
+
+  // Verify the modified data appears in the table
+  assert.match(html, /SCH-2026-00999/, "Modified claim ID must appear");
+  assert.match(html, /Nachbarhaus GmbH/, "Modified claimant name must appear");
+  assert.match(html, /Verkehrsunfall/, "Modified damage type must appear");
+
+  // Verify rejection indicator is present
+  const rowMatch = html.match(/<tr[^>]*>[\s\S]*?SCH-2026-00999[\s\S]*?<\/tr>/);
+  assert(rowMatch, "Row with modified claim must exist");
+
+  const rowContent = rowMatch[0];
+  const cells = rowContent.match(/<td[^>]*>[\s\S]*?<\/td>/g) || [];
+  const lastCell = cells[cells.length - 1] || "";
+
+  assert(
+    lastCell.includes("●") || lastCell.match(/color:\s*red/),
+    "Modified rejected case must have red indicator in last column"
+  );
+});
