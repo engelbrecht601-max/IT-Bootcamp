@@ -318,4 +318,60 @@ describe("[T3-REQ-002] Schmerzensgeld mit Quote und Selbstbehalt abrechnen", () 
     // 2000 * 0.25 = 500, 500 - 500 = 0
     assert.strictEqual(result.stage3?.assessedAmount, 0);
   });
+
+  test("[T3-REQ-002] mit modifizierter Musterakte: 2500 € Schmerzensgeld, 40% Quote, 200 € SB ergibt 800 €", () => {
+    const claim: Claim = {
+      claimId: "test-013",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        injury: "Verbrühung",
+        painAndSuffering: 2500,
+      },
+      stage2: {
+        coverageDecision: "unter Vorbehalt",
+        deductible: 200,
+        liabilityQuota: 0.4,
+      },
+    };
+
+    const result = run(claim);
+
+    // 2500 * 0.4 = 1000, 1000 - 200 = 800
+    assert.strictEqual(result.stage3?.assessedAmount, 800);
+    assert(result.stage3?.calculation);
+    assert(result.stage3?.calculation?.includes("40"));
+  });
+
+  test("[T3-REQ-002] ohne Haftungsquote: 1000 € Schmerzensgeld, keine Quote, 100 € SB ergibt 900 €", () => {
+    const claim: Claim = {
+      claimId: "test-014",
+      meta: {
+        contractVersion: "1.0",
+        currentStage: 2,
+        createdAt: "2026-01-01T00:00:00Z",
+      },
+      trace: [],
+      stage1: {
+        injury: "Handgelenk gebrochen",
+        painAndSuffering: 1000,
+      },
+      stage2: {
+        coverageDecision: "gedeckt",
+        deductible: 100,
+      },
+    };
+
+    const result = run(claim);
+
+    // 1000 * 100% = 1000, 1000 - 100 = 900
+    assert.strictEqual(result.stage3?.assessedAmount, 900);
+    assert(result.stage3?.calculation);
+    assert(result.stage3?.calculation?.includes("1000"));
+    assert(result.stage3?.calculation?.includes("100"));
+  });
 });

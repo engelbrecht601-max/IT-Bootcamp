@@ -57,7 +57,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   5. Gegeben: eine Akte mit Schmerzensgeld 1000 €, aber ohne Haftungsquote, Selbstbehalt 100 €
   6. Wenn: das Programm die Akte bewertet
   7. Dann: zeigt es die Rechnung 1000 € × 100 % = 1000 € – 100 € SB = 900 € an
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T3-REQ-002: 8 Tests grün. Abgewandelte Eingaben per run(): 1000 €/ohne Quote/SB 100 -> 400 € (50 % Standard wie verlangt); 800 €/25 %/SB 100 -> 100 €; 2000 €/25 %/SB 500 -> 0 € (nie unter 0); Rechentext und Betrag folgen der Eingabe, genau ein Trace-Eintrag. Lücken: Tests prüfen den Rechentext nur auf enthaltene Zahlen, nicht auf den exakten Wortlaut. pnpm conformance 3 fällt beim Grenzfall 2-3 durch, weil dort kein Schmerzensgeld-Betrag in der Akte steht (unbekannte Forderungshöhe), das regelt keine Anforderung außer einer späteren.
