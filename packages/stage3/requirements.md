@@ -38,9 +38,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich die Schadenhöhe durch Subtraktion des Selbstbehalts vom Kostenvoranschlag berechnen, damit der ersatzfähige Betrag korrekt ermittelt wird.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Schaden mit Kostenvoranschlag 2.340 €, Deckungszusage „gedeckt" und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann wird der Versicherungsanteil mit 2.090 € berechnet und die Berechnung „2.340,00 € KVA − 250,00 € SB = 2.090,00 €" aufgezeichnet.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage3/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
