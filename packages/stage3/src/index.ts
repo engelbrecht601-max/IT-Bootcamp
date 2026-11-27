@@ -30,6 +30,7 @@ export function run(claim: Claim): Claim {
   const lossOfEarnings = claim.stage1?.lossOfEarnings as
     | { amount: number; proofProvided: boolean }
     | undefined;
+  const submittedDocuments = claim.stage1?.submittedDocuments as string[] | undefined;
   const deductible = claim.stage2?.deductible as number | undefined;
   const coverageDecision = claim.stage2?.coverageDecision as string | undefined;
 
@@ -43,6 +44,8 @@ export function run(claim: Claim): Claim {
         calculation: "Keine Bewertung mangels Deckung.",
         completedAt: new Date().toISOString(),
         provisional: false,
+        // T3-REQ-006: Beweissicherung dokumentieren
+        ...(submittedDocuments && { submittedDocuments }),
       },
       trace: [
         ...claim.trace,
@@ -75,6 +78,8 @@ export function run(claim: Claim): Claim {
         calculation,
         completedAt: new Date().toISOString(),
         provisional: false,
+        // T3-REQ-006: Beweissicherung dokumentieren
+        ...(submittedDocuments && { submittedDocuments }),
       },
       trace: [
         ...claim.trace,
@@ -123,6 +128,8 @@ export function run(claim: Claim): Claim {
           calculation,
           completedAt: new Date().toISOString(),
           provisional,
+          // T3-REQ-006: Beweissicherung dokumentieren
+          ...(submittedDocuments && { submittedDocuments }),
         },
         trace: [
           ...claim.trace,
@@ -143,6 +150,11 @@ export function run(claim: Claim): Claim {
 
   return {
     ...claim,
+    stage3: {
+      ...claim.stage3,
+      // T3-REQ-006: Beweissicherung dokumentieren
+      ...(submittedDocuments && { submittedDocuments }),
+    },
     error: {
       stage: 3,
       code: "UNSUPPORTED_DAMAGE_TYPE",
