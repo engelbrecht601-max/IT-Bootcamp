@@ -59,11 +59,11 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 - **User Story:** Als Sachbearbeiter:in möchte ich überprüfen, ob der Schaden am eigenen Gebäude des Versicherungsnehmers entstanden ist, damit ich die korrekte Entscheidung treffe.
 - **Akzeptanzkriterien:**
-  1. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-28 (Rohrbruch in der Einliegerwohnung: Wasserschaden an Parkett und Küche, vom Versicherungsnehmer selbst genutzt), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", und hints enthält „Eigentumsschaden am Gebäude des Versicherungsnehmers".
-  2. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-28 (Rohrbruch in der Einliegerwohnung: Wasserschaden an Parkett und Küche), ohne Angabe, wer die Wohnung nutzt, wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", und hints enthält „Eigentumsschaden am Gebäude des Versicherungsnehmers".
-  3. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-28 (Wasserschaden in der Nachbarwohnung, gemeldet durch den dortigen Eigentümer oder die Hausverwaltung), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „gedeckt", und hints enthält „kein Eigentumsschaden".
-  4. Gegeben ist die Meldung für Vertrag GH-4712390 mit Schadentag 2026-10-15 (Leitungsschaden im Erdgeschoss. Wasser hat die Einbauküche des Eigentümers beschädigt.), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", und hints enthält „Eigentumsschaden am Gebäude des Versicherungsnehmers".
-- **Status:** umgesetzt
+  1. Gegeben ist eine Meldung für eine selbst genutzte Wohnung des Versicherungsnehmers (z.B. Einliegerwohnung mit Angabe „selbst genutzt"), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", und hints enthält „Eigentumsschaden".
+  2. Gegeben ist eine Meldung für einen Schaden am Gebäude des Versicherungsnehmers (z.B. „Einbauküche des Eigentümers beschädigt"), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", und hints enthält „Eigentumsschaden".
+  3. Gegeben ist eine Meldung für einen Schaden in einer vermieteten Wohnung, gemeldet von einem Mieter oder mit Angabe „vermietet", wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „gedeckt", und hints enthält keinen Hinweis auf Eigentumsschaden.
+  4. Gegeben ist eine Meldung von der Hausverwaltung des Versicherungsnehmers (z.B. Schaden am Treppenhaus), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", und hints enthält „Eigentumsschaden".
+- **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die Prüfung lehnt jeden Sachschaden als Eigentumsschaden ab, sobald im Freitext kein passendes Schlagwort steht. Beispiel: Brand im Treppenhaus mit beschädigter Nachbarwohnung gilt als Eigentumsschaden, obwohl nirgends geprüft wird, wem das Beschädigte gehört. Umgekehrt gilt ein Sturmschaden an einer Mieterwohnung nur wegen des Worts Mieterin als gedeckt (packages/stage2/src/index.ts, else-Zweig).
