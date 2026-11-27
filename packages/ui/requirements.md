@@ -39,10 +39,12 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Akzeptanzkriterien:**
   1. Gegeben der Standardfall (SCH-2026-00101), wenn die Detailansicht geladen wird, dann zeigt sie oben groß: „Stage 4: Zahlung durchgeführt, 2.090,00 €"
   2. Gegeben der Ablehnungsfall (SCH-2026-00103), wenn die Detailansicht geladen wird, dann zeigt sie oben groß: „Stage 4: Ablehnung – Keine Deckung"
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** –
+
+> Betrag immer mit zwei Dezimalstellen formatiert (z. B. "2.090,00 €"), Euro-Symbol manuell angehängt für konsistente Ausgabe.
 
 ## Offene Fragen an die Fachperson
 
