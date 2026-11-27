@@ -63,7 +63,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** 2026-11-27, Tests grün (2/2). Abgewandelte Akten per run(): gedeckter Vorgang ohne Rot; abgelehnter mit anderem Grund zeigt roten Kasten mit genau diesem Grund aus der Akte; Grund kommt aus der Akte, nichts fest eingetragen. conformance 5 ohne Auffälligkeit. Lücken ohne Blocker: roter Kasten erscheint nur, wenn Schaden- oder Meldedatum vorhanden sind (sonst nur rote Listenzeile mit Grund); roter Bereich ist der Ablehnungskasten, nicht die Überschrift Details.
+- **Verifiziert:** nein, 2026-11-27: Die rote Ablehnungsanzeige in der Detailansicht erscheint nur, wenn die Akte ein Schaden- oder Meldedatum hat; ohne Datum fehlt sie komplett (nur die rote Listenzeile bleibt). Der Test prüft nur, ob irgendwo 'red' vorkommt, und bleibt auch grün, wenn die Detailansicht gar nicht rot wäre, weil die Listenzeile schon rot ist. Zudem ist nicht der Vorgangskopf rot, sondern nur ein Kasten im Detailbereich.
 
 ## Offene Fragen an die Fachperson
 
