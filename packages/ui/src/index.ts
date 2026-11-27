@@ -183,7 +183,7 @@ export function run(claim: Claim): string {
             padding: 20px;
             margin-bottom: 20px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            ${claim.stage2?.coverageDecision === 'nicht gedeckt' ? 'border-left: 5px solid red;' : ''}
+            ${rowStyle}
           }
           .card-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px; }
           .card-title { font-size: 18px; font-weight: bold; }
@@ -210,90 +210,29 @@ export function run(claim: Claim): string {
           }
           button:hover { background-color: #0052a3; }
 
-          /* Modal styles */
-          .modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0,0,0,0.5);
-          }
-          .modal.show { display: block; }
-          .modal-content {
-            background-color: white;
-            margin: 10% auto;
-            padding: 30px;
-            border-radius: 8px;
-            width: 80%;
-            max-width: 600px;
-            max-height: 80vh;
-            overflow-y: auto;
-          }
-          .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-          .modal-header h2 { margin: 0; }
-          .close-btn {
-            font-size: 28px;
-            font-weight: bold;
-            cursor: pointer;
-            background: none;
-            border: none;
-            color: #aaa;
-            padding: 0;
-            width: 30px;
-            height: 30px;
-          }
-          .close-btn:hover { color: #000; }
-          .modal-body { margin-bottom: 20px; }
-          .modal-footer { text-align: right; }
+          #detail-section { display: none; }
+          #detail-section.visible { display: block; }
+          #detail-section { background-color: white; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin-top: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         </style>
       </head>
       <body>
         <h1>Vorgangsliste</h1>
 
-        <div class="card">
-          ${rejectionBanner}
-          <div class="card-header">
-            <div class="card-title">${escapeHtml(claim.claimId)}</div>
-            <div class="card-status">${escapeHtml(statusMessage)}</div>
-          </div>
+        <table>
+          <tr style="${rowStyle}">
+            <td><strong>${escapeHtml(claim.claimId)}</strong></td>
+            <td>${escapeHtml(claim.stage1?.claimant?.name || 'N/A')}</td>
+            <td>${escapeHtml(claim.stage1?.damageType || 'N/A')}</td>
+            <td>${isCompleted ? 'Abgeschlossen' : claim.meta.currentStage}</td>
+            <td>Stage ${claim.meta.currentStage}: ${escapeHtml(stageLabel)}</td>
+            <td>${escapeHtml(statusMessage)}</td>
+            <td><button onclick="document.getElementById('detail-section').classList.toggle('visible')">Details</button></td>
+          </tr>
+        </table>
 
-          <div class="card-content">
-            <div class="card-row">
-              <span class="card-label">Anspruchsteller:</span>
-              <span class="card-value">${escapeHtml(claim.stage1?.claimant?.name || 'N/A')}</span>
-            </div>
-            <div class="card-row">
-              <span class="card-label">Schadensart:</span>
-              <span class="card-value">${escapeHtml(claim.stage1?.damageType || 'N/A')}</span>
-            </div>
-            <div class="card-row">
-              <span class="card-label">Stage:</span>
-              <span class="card-value">${isCompleted ? 'Abgeschlossen' : claim.meta.currentStage} ${!isCompleted ? `(${escapeHtml(stageLabel)})` : ''}</span>
-            </div>
-          </div>
-
-          <div class="card-footer">
-            <button onclick="document.getElementById('detail-modal').classList.add('show')">Details</button>
-          </div>
-        </div>
-
-        <!-- Modal for details -->
-        <div id="detail-modal" class="modal">
-          <div class="modal-content">
-            <div class="modal-header">
-              <h2>Details</h2>
-              <button class="close-btn" onclick="document.getElementById('detail-modal').classList.remove('show')">&times;</button>
-            </div>
-            <div class="modal-body">
-              ${detailSection}
-            </div>
-            <div class="modal-footer">
-              <button onclick="document.getElementById('detail-modal').classList.remove('show')">Schließen</button>
-            </div>
-          </div>
+        <!-- Detail section -->
+        <div id="detail-section">
+          ${detailSection}
         </div>
       </body>
     </html>
