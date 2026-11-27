@@ -6,3 +6,11 @@
 
 Bei einer Ablehnung brauche ich zusätzlich die Schadennummer und die Begründung aus der Deckungsprüfung, weil beides ins Schreiben an den Versicherungsnehmer kommt. Außerdem muss klar sein, wer das Geld bekommt.
 
+**Gruppe:** Nach welchen konkreten Regeln wird entschieden, ob ein Schaden vollständig oder teilweise bewilligt, abgelehnt oder zur erneuten Bewertung zurückgeschickt wird, und wie wird die Auszahlungshöhe berechnet?
+
+**Fachperson:** Ich zahle nur, wenn drei Dinge zusammenpassen. Die Deckung ist "gedeckt" oder "unter Vorbehalt", die Bewertung ist abgeschlossen und nicht vorläufig, und der Betrag liegt über 0 €. Passt etwas davon nicht, gibt es keine Zahlung. Ist die Bewertung nur vorläufig, schicke ich den Vorgang zur Bewertung zurück.
+
+Die Auszahlungshöhe berechne ich nicht selbst. Ich zahle genau den Betrag, den die Bewertung festgelegt hat, und kontrolliere ihn nur. Stimmt er nicht, geht der Vorgang ebenfalls zurück.
+
+Ob ein Schaden voll oder nur teilweise anerkannt wird, entscheidet die Bewertung. Dazu fragt ihr am besten die Kollegin oder den Kollegen dort.
+
