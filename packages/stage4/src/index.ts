@@ -13,6 +13,7 @@ export function run(claim: Claim): Claim {
   // T4-REQ-001: Freigabe zur Zahlung
   // T4-REQ-002: Zahlung mit Deckung unter Vorbehalt
   // T4-REQ-003: Ablehnung bei fehlender Deckung oder Betrag 0
+  // T4-REQ-004: Freigabegrenze bei 10.000 €
   const updated = { ...claim };
   const now = new Date().toISOString();
 
@@ -65,8 +66,17 @@ export function run(claim: Claim): Claim {
 
   // T4-REQ-001, T4-REQ-002: Document payee for settlement
   updated.stage4.payee = (updated.stage1?.claimant?.contact as string | undefined) || "";
-  updated.stage4.settlementDecision = "Zahlung";
-  updated.stage4.payoutAmount = amount;
+
+  // T4-REQ-004: Check amount threshold for release authority
+  if (amount > 10000) {
+    // Amount exceeds threshold: requires second approval
+    updated.stage4.settlementDecision = "in Freigabe";
+  } else {
+    // Amount within threshold: direct payment authorization
+    updated.stage4.settlementDecision = "Zahlung";
+    updated.stage4.payoutAmount = amount;
+  }
+
   updated.stage4.completedAt = now;
 
   updated.trace.push({
