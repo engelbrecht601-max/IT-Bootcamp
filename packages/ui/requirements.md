@@ -33,7 +33,17 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 
 ## Anforderungen
 
-<!-- Hier die Anforderungen nach der Vorlage eintragen. -->
+### T5-REQ-001: Vorgangsliste mit Statusmeldung anzeigen
+
+- **User Story:** Als Sachbearbeiter:in möchte ich eine Übersicht aller Vorgänge mit Schadennummer, Anspruchsteller, Schadensart, Stage und Statusmeldung direkt in der Liste sehen, damit ich auf einen Blick erfasse, wo jeder Vorgang steht.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Vorgang SCH-2026-00101, Anspruchsteller Jonas Albers, Schadensart Sachschaden, Stage 2 (Deckungsprüfung), ohne Fehler. Wenn ich die Liste aufrufe, dann sehe ich in der Listenzeile Schadennummer, Anspruchsteller, Schadensart, Stage und die Meldung „Standardworkflow fortsetzbar: Stage 3".
+  2. Gegeben ein Vorgang wurde abgebrochen. Wenn ich die Liste aufrufe, dann ist die Listenzeile gelb hinterlegt und die Statusmeldung zeigt den Grund für den Abbruch.
+  3. Gegeben ein Vorgang wurde abgelehnt. Wenn ich die Liste aufrufe, dann ist die Listenzeile rot hinterlegt und die Statusmeldung zeigt den Grund für die Ablehnung.
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/ui/src/index.ts
+- **Verifiziert:** 2026-11-27, Tests grün (5/5). Mit abgewandelten Akten aus fixtures/ geprüft: Name, Schadensart, Schadennummer und Stage kommen aus der Akte, Meldung zählt Stage+1 mit; Ablehnungskandidat (Deckung 'nicht gedeckt') wird rot mit echter Begründung, Fehler mit anderem Code gelb mit Fehlertext. conformance 5 ohne Beanstandung. Lücken ohne Blocker: Tests prüfen Farbe/Stage nur lose (Regex); Ablehnung per Fehlercode ist auf KEINE_DECKUNG festgelegt, andere Fehlercodes gelten als Abbruch; Stage wird als Zahl ohne Bezeichnung gezeigt; Texte werden nicht HTML-maskiert; ohne Fehlertext erscheint 'undefined'.
 
 ## Offene Fragen an die Fachperson
 
