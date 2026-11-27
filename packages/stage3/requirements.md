@@ -89,7 +89,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich die von der Aufnahme eingereichten Beweise und Unterlagen dokumentieren, damit ich nachvollziehen kann, welche Unterlagen der Bewertung zugrunde liegen.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Sachschaden mit Kostenvoranschlag 2.340 €, eingereichte Unterlagen (Kaufbeleg, Fotos), Deckung gedeckt und Selbstbehalt 250 €, wenn die Bewertung durchgeführt wird, dann enthält die Akte eine Liste der eingereichten Unterlagen (Kaufbeleg, Fotos) und die Schadenhöhe ist 2.090 €.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
