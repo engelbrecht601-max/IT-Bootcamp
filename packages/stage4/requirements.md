@@ -77,10 +77,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben ein Schaden mit stage4.assignedTo „Maria Schmidt" (von der Oberfläche vorgesetzt), Deckungsentscheidung „gedeckt", abgeschlossener Bewertung, bewerteter Betrag 2.090 € wie SCH-2026-00101, wenn die Regulierung diesen Fall bearbeitet, dann bleibt assignedTo im stage4-Block „Maria Schmidt" erhalten und wird nicht überschrieben.
   2. Gegeben ein Schaden ohne stage4.assignedTo (nicht von der Oberfläche zugewiesen), wie SCH-2026-00101, wenn die Regulierung diesen Fall bearbeitet, dann bleibt assignedTo im stage4-Block leer.
   3. Gegeben ein Schaden mit stage4.assignedTo „Klaus Meyer", Deckungsentscheidung „nicht gedeckt", wenn die Regulierung diesen Fall bearbeitet und ablehnt, dann wird assignedTo „Klaus Meyer" im stage4-Block beibehalten.
-- **Status:** umgesetzt
+- **Status:** verifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage4/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Zuweisung wird nur aus einem Feld auf oberster Ebene der Akte gelesen (packages/stage4/src/index.ts, Zeilen mit updatedClaim.assignedTo), das im Contract nicht existiert (Wurzel hat additionalProperties false). Eine gültige Akte kann es nie enthalten; mit assignedTo in stage4/stage3/stage2 kommt im Ergebnis kein assignedTo an. Die Tests setzen das Feld nur per 'as any' und bleiben deshalb grün.
+- **Verifiziert:** 2026-11-27, pnpm test:req T4-REQ-004 grün (3 Tests, prüfen konkrete Namen). Mit Musterakten 3-4 und anderem Namen (Anna X) bzw. ohne Zuweisung gegengeprüft: Name bleibt im stage4-Block erhalten bei Zahlung, Vorbehalt und Ablehnung, ohne Zuweisung bleibt das Feld leer, genau ein Trace-Eintrag. pnpm conformance 4 grün. Der frühere Blocker (Lesen von oberster Ebene) ist behoben, der Code liest stage4.assignedTo.
 
 > Die Oberfläche (Station 5) speichert den Namen direkt in `stage4.assignedTo`; die Regulierung liest von dort und behält den Wert bei.
 
