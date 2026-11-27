@@ -50,9 +50,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich eine Spätmeldung erkennen, damit ich die Deckung unter Vorbehalt kennzeichne und die Bewertung das Risiko prüft.
 - **Akzeptanzkriterien:**
   1. Gegeben der Schaden war am 2025-12-19, Vertrag GH-4711587 (seit 2021-01-15, läuft noch), wenn die Meldung erst am 2026-11-04 ankommt (rund elf Monate später), dann entscheide ich **"unter Vorbehalt"** mit Begründung zur Obliegenheitsverletzung und gebe Selbstbehalt 250 € und einen Hinweis zum Winterdienst weiter.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage2/src/index.ts packages/stage2/src/claim.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson

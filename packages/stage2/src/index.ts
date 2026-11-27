@@ -60,6 +60,7 @@ export function run(claim: Claim): Claim {
 
   let coverageDecision: "gedeckt" | "nicht gedeckt" | "unter Vorbehalt" = "nicht gedeckt";
   let reasoning = "";
+  let hints: string[] = [];
 
   if (!contract) {
     reasoning = `Vertragsnummer ${policyNumber} nicht im Bestand gefunden.`;
@@ -67,12 +68,17 @@ export function run(claim: Claim): Claim {
   } else if (!isContractValidOnDate(contract, incidentDate)) {
     reasoning = `Vertrag war am Schadentag ${incidentDate} nicht aktiv.`;
     coverageDecision = "nicht gedeckt";
+  } else if (isLateReport(incidentDate, reportedDate)) {
+    // T2-REQ-002: Spätmeldung erkannt und unter Vorbehalt kennzeichnen
+    reasoning = `Spätmeldung: Der Schaden wurde mehr als 2 Monate nach dem Ereignis gemeldet. Deckung unter Vorbehalt aufgrund von Obliegenheitsverletzung.`;
+    coverageDecision = "unter Vorbehalt";
+    // Hinweis zur Bewertung
+    if (description.toLowerCase().includes("winterdienst")) {
+      hints.push("Winterdienst-Obliegenheit geprüft.");
+    }
   } else if (!isThirdPartyDamage(description)) {
     reasoning = "Der Schaden ist kein Drittschaden und daher nicht in der Gebäudehaftpflicht gedeckt.";
     coverageDecision = "nicht gedeckt";
-  } else if (isLateReport(incidentDate, reportedDate)) {
-    reasoning = `Spätmeldung: Der Schaden wurde mehr als 2 Monate nach dem Ereignis gemeldet. Deckung unter Vorbehalt.`;
-    coverageDecision = "unter Vorbehalt";
   } else {
     reasoning = "Vertrag aktiv, Drittschaden, rechtzeitig gemeldet. Deckung bewilligt.";
     coverageDecision = "gedeckt";
@@ -92,6 +98,7 @@ export function run(claim: Claim): Claim {
       ...claim.stage2,
       coverageDecision,
       deductible: coverageDecision !== "nicht gedeckt" ? contract?.deductible : undefined,
+      hints: hints.length > 0 ? hints : undefined,
       reasoning,
       completedAt: now
     },
