@@ -10,5 +10,24 @@ export type { Claim } from "./claim.js";
  * Übergabe an: Endzustand der Akte (UI, Task 5).
  */
 export function run(claim: Claim): Claim {
-  throw new Error(`Stage 4 ist noch nicht implementiert (${claim.claimId}).`);
+  // T4-REQ-001: Create settlement block with payment decision and payout amount
+  const now = new Date().toISOString();
+
+  const updatedClaim = structuredClone(claim);
+
+  updatedClaim.stage4 = {
+    settlementDecision: "Zahlung",
+    payoutAmount: updatedClaim.stage3?.assessedAmount ?? 0,
+    completedAt: now,
+  };
+
+  // T4-REQ-001: Add trace entry for settlement completion
+  updatedClaim.trace.push({
+    stage: 4,
+    action: "reguliert",
+    at: now,
+    note: `Zahlung in Höhe von ${updatedClaim.stage4.payoutAmount} € freigegeben.`,
+  });
+
+  return updatedClaim;
 }
