@@ -23,8 +23,8 @@ test("[T5-REQ-001] Standardfall zeigt Stage und Zahlungsbetrag", () => {
 test("[T5-REQ-001] Ablehnungsfall zeigt Stage und Ablehnungsgrund", () => {
   const html = run(ablehnungskandidat);
   assert(
-    html.includes("Stage 4") && html.includes("Ablehnung") && html.includes("Keine Deckung"),
-    `Expected HTML to contain "Stage 4", "Ablehnung", and "Keine Deckung", but got: ${html}`
+    html.includes("Stage 4") && html.includes("Abgelehnt") && html.includes("Keine Deckung"),
+    `Expected HTML to contain "Stage 4", "Abgelehnt", and "Keine Deckung", but got: ${html}`
   );
 });
 
@@ -48,5 +48,56 @@ test("[T5-REQ-002] Abgewandelte Kopie mit anderem Betrag zeigt auch unter Vorbeh
   assert(
     html.includes("unter Vorbehalt"),
     `Expected HTML to contain "unter Vorbehalt" with modified amount, but got: ${html}`
+  );
+});
+
+test("[T5-REQ-003] Ablehnungsfall zeigt das Wort Abgelehnt in roter Farbe", () => {
+  const html = run(ablehnungskandidat);
+  // Check that the word "Abgelehnt" appears in a span with red color
+  assert(
+    html.includes('color: red;') && html.includes('Abgelehnt'),
+    `Expected HTML to contain "Abgelehnt" with "color: red;" style, but got: ${html}`
+  );
+  // Further verification: the red span should contain exactly "Abgelehnt"
+  const redSpanMatch = html.match(/<span style="color: red;">Abgelehnt/);
+  assert(
+    redSpanMatch,
+    `Expected HTML to contain <span style="color: red;">Abgelehnt, but got: ${html}`
+  );
+});
+
+test("[T5-REQ-003] Standardfall zeigt nicht Abgelehnt", () => {
+  const html = run(standardfall);
+  assert(
+    !html.includes("Abgelehnt"),
+    `Expected HTML to NOT contain "Abgelehnt" in standard case, but got: ${html}`
+  );
+});
+
+test("[T5-REQ-003] Abgewandelte Kopie mit Ablehnung zeigt Abgelehnt rot an", () => {
+  // Create a modified claim with a rejection settlement decision but different amount
+  const modifiedClaim: Claim = {
+    ...standardfall,
+    stage4: {
+      ...standardfall.stage4,
+      settlementDecision: "Ablehnung",
+      payoutAmount: undefined
+    },
+    stage2: {
+      ...standardfall.stage2,
+      coverageDecision: "nicht gedeckt"
+    }
+  };
+  const html = run(modifiedClaim);
+  // Check that "Abgelehnt" appears with red color
+  assert(
+    html.includes('color: red;') && html.includes('Abgelehnt'),
+    `Expected modified claim with rejection to show "Abgelehnt" in red, but got: ${html}`
+  );
+  // Verify it has the correct span structure
+  const redSpanMatch = html.match(/<span style="color: red;">Abgelehnt/);
+  assert(
+    redSpanMatch,
+    `Expected HTML to contain <span style="color: red;">Abgelehnt, but got: ${html}`
   );
 });

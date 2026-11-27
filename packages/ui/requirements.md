@@ -56,6 +56,19 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-002: 2 von 2 grün. Gegenprobe mit run(): Grenzfall zeigt '– unter Vorbehalt' in der großen Statuszeile; Standardfall und Grenzfall mit Entscheidung 'gedeckt' zeigen es nicht; 'nicht gedeckt' zeigt es nicht. Wert kommt aus der Akte (Deckungsentscheidung), nichts fest eingetragen. Lücken: Tests prüfen nur, dass der Text vorkommt, es gibt keinen Test, dass andere Fälle ihn nicht zeigen; Hinweis erscheint auch bei Akten in früheren Stages (Stage 2 mit leerem Status). Stage-Conformance nicht anwendbar (UI).
 
+### T5-REQ-003: Ablehnung in der Vorgangsübersicht anzeigen
+
+- **User Story:** Als Sachbearbeiterin möchte ich in der Vorgangsübersicht sofort erkennen, wenn ein Vorgang abgelehnt wurde, damit ich schnell sehe, welche Vorgänge Aufmerksamkeit brauchen.
+- **Akzeptanzkriterien:**
+  1. Gegeben der Ablehnungsfall (SCH-2026-00103), wenn die Detailansicht geladen wird, dann zeigt die Statuszeile das Wort „Abgelehnt" in roter Farbe.
+  2. Gegeben der Standardfall (SCH-2026-00101), wenn die Detailansicht geladen wird, dann zeigt die Statuszeile nicht „Abgelehnt".
+- **Status:** verifiziert
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/ui/src/index.ts
+- **Verifiziert:** 2026-11-27, pnpm test:req T5-REQ-003: 8 von 8 grün. Gegenprobe: Ablehnungsfall (SCH-2026-00103) zeigt Abgelehnt in rot (mit Grund Keine Deckung nur bei nicht gedeckt), Standardfall zeigt es nicht, Standardfall mit geänderter Entscheidung Ablehnung zeigt es. Farbe auf blau geändert: 2 Tests werden rot (früherer Blocker behoben, status.test.ts prüft die Farbe streng). Lücken: Ein Test in overview.test.ts ist weiter schwach (akzeptiert fett statt rot), durch den strengen Test aber abgedeckt; Wortlaut Abgelehnt von der Fachperson nicht bestätigt. Conformance nicht anwendbar (UI).
+
+> Das HTML zeigt „Abgelehnt" statt „Ablehnung", um die Handlung (das Ablehnen) deutlich zu machen.
+
 ## Offene Fragen an die Fachperson
 
 - 
