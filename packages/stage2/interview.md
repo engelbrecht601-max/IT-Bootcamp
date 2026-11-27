@@ -21,3 +21,9 @@ Zu Ihrer zweiten Frage: Ja, Sie sollen mich fragen, und ich zähle nicht von mir
 Ich prüfe zuerst, ob für den Schaden Versicherungsschutz besteht. Dann prüfe ich, ob es überhaupt ein Schaden ist, den diese Versicherung abdeckt. Am Ende steht eine Entscheidung, und jede Ablehnung muss ich begründen.
 
 Wollt ihr eher wissen, was ich zum Vertrag prüfe, oder was ich aus dem Hergang herauslese?
+
+**Gruppe:** Was prüfst du im Vertrag?
+
+**Fachperson:** Im Vertrag prüfe ich zuerst, ob er am Tag des Schadens bestanden hat. Ohne Vertrag an diesem Tag gibt es keinen Versicherungsschutz. Die Vertragsdaten hole ich mir aus dem Bestand.
+
+Danach schaue ich noch auf weitere Punkte, die für die Deckung wichtig sind. Wollt ihr zuerst wissen, wie ich die Laufzeit beurteile, oder was passiert, wenn ich den Vertrag gar nicht finde?
