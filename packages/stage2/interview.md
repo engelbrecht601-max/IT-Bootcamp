@@ -27,3 +27,11 @@ Wollt ihr eher wissen, was ich zum Vertrag prüfe, oder was ich aus dem Hergang 
 **Fachperson:** Im Vertrag prüfe ich zuerst, ob er am Tag des Schadens bestanden hat. Ohne Vertrag an diesem Tag gibt es keinen Versicherungsschutz. Die Vertragsdaten hole ich mir aus dem Bestand.
 
 Danach schaue ich noch auf weitere Punkte, die für die Deckung wichtig sind. Wollt ihr zuerst wissen, wie ich die Laufzeit beurteile, oder was passiert, wenn ich den Vertrag gar nicht finde?
+
+**Gruppe:** Was passiert, wenn du den Vertrag nicht findest? Und wie beurteilst du die Laufzeit?
+
+**Fachperson:** Wenn ich die Vertragsnummer im Bestand nicht finde, kann ich die Prüfung nicht abschließen. Ich entscheide dann weder "gedeckt" noch "nicht gedeckt". Der Vorgang bekommt den Code POLICE_UNBEKANNT, und jemand muss die Nummer klären.
+
+Bei der Laufzeit zählt nur, ob der Vertrag am Schadentag bestand. Erster und letzter Vertragstag sind gedeckt.
+
+Ein Beispiel: Der Vertrag von Frau Hoffmann lief vom 01.01.2015 bis 31.12.2023. Ein Schaden am 31.12.2023 ist gedeckt, einer am 01.01.2024 nicht. Das lehne ich dann mit einer Begründung ab, die ein Kunde versteht.
