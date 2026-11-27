@@ -43,7 +43,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** 2026-11-27, Tests grün (2/2). Abgewandelte Akten: Vertrag GH-4700001 (abgelaufen) und unbekannte Nummer ergeben 'nicht gedeckt' ohne Selbstbehalt; GH-4711587 ergibt gedeckt mit 250 aus den Stammdaten; Entscheidung und Selbstbehalt kommen aus Stammdaten, nichts fest im Code. Conformance Stage 2 grün, genau ein Trace-Eintrag. Lücken: Schadentag wird nicht gegen Vertragsbeginn geprüft (laut Auslegung nur 'heute aktiv', nicht Teil dieser Anforderung); Test für abgelaufenen Vertrag prüft nur 'nicht gleich gedeckt'.
 
-> Ein Schaden ist nur gedeckt, wenn der Versicherungsvertrag heute noch aktiv ist (nicht nur zum Zeitpunkt des Schadens). Das heißt, ein abgelaufener Vertrag – auch wenn der Schaden während der Laufzeit gemeldet wurde – wird nicht mehr abgesichert.
+> Der Vertrag muss am Schadentag bestehen, nicht heute. Erster und letzter Vertragstag zählen noch mit; ein inzwischen beendeter Vertrag deckt Schäden aus seiner Laufzeit weiterhin. (Interview vom 2026-11-27)
 
 ### T2-REQ-002: Spätmeldung über sechs Monate
 
@@ -54,6 +54,22 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** 2026-11-27, pnpm test:req T2-REQ-002 grün (3 Tests). Abgewandelte Akten: Schaden 19.12.2025/Meldung 04.11.2026 und Schaden 01.04.2026/Meldung 31.10.2026 ergeben unter Vorbehalt mit Spätmeldungs-Hinweis; Meldung 30.09.2026 ergibt gedeckt ohne Hinweis; unbekannter Vertrag bleibt nicht gedeckt. Der frühere Blocker (Grenzbereich) ist behoben. conformance 2 grün. Lücken: Tests prüfen den Grenzbereich um genau sechs Monate nicht; eine Meldung mit Uhrzeit am selben Kalendertag nach sechs Monaten gilt als spät. Das Kriterium nennt nur den Fall mit 11 Monaten.
+
+### T2-REQ-003: Eigenschaden nicht gedeckt
+
+- **User Story:** Als Sachbearbeiter:in möchte ich erkennen, ob ein Schaden ein Eigenschaden des Versicherungsnehmers ist, damit ich ihn als „nicht gedeckt" ablehne und trotzdem den Selbstbehalt mitgebe.
+- **Akzeptanzkriterien:**
+  1. Gegeben ist die Musterakte 1-2/ablehnungskandidat (GH-4712390) mit Anspruchsteller „Hausverwaltung Kramer & Söhne GbR", wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", der Selbstbehalt beträgt 250 € und hints enthält eine Begründung in Kundensprache.
+  2. Gegeben ist dieselbe Akte mit Anspruchsteller „Jonas Albers" und dem Hergang „vom Eigentümer selbst genutzte Einliegerwohnung", wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt".
+  3. Gegeben ist dieselbe Akte mit Schadensart „Personenschaden", wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung weiterhin „nicht gedeckt".
+  4. Gegeben ist der Standardfall 1-2/standardfall (GH-4711023, Anspruchsteller „Jonas Albers"), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „gedeckt".
+  5. Gegeben ist der Standardfall mit Anspruchsteller „Hausverwaltung Müller", wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung ebenfalls „gedeckt".
+- **Status:** verifiziert
+
+> Ein Eigenschaden liegt vor, wenn der Anspruchsteller der Versicherungsnehmer oder seine Hausverwaltung laut Vertragsbestand ist (voller Name; Groß-/Kleinschreibung und Leerzeichen egal), oder wenn im Hergang „selbst genutzt" oder „selbst bewohnt" steht und nicht „vermietet". Die Schadensart (Sach- oder Personenschaden) spielt keine Rolle. Bei Eigenschaden lautet die Entscheidung „nicht gedeckt", der Selbstbehalt wird trotzdem mitgegeben. (Interview vom 2026-11-27)
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** packages/stage2/src/index.ts
+- **Verifiziert:** 2026-11-27, Tests grün (5/5). Gegengeprüft mit abgewandelten Akten: Hausverwaltung aus Vertrag, Versicherungsnehmer (andere Schreibweise), 'selbst genutzt'/'selbst bewohnt' lösen nicht gedeckt mit Selbstbehalt 250 und Begründung aus; Albers ohne Merkmal, Müller, 'vermietet' bleiben gedeckt; Personenschaden ändert nichts. Namen kommen aus dem Vertragsbestand. Conformance Stage 2 grün. Lücke: nur Hinweis auf reasoning fehlt (spätere Anforderung).
 
 ## Offene Fragen an die Fachperson
 
