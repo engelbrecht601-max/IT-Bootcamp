@@ -1028,3 +1028,314 @@ test("[T3-REQ-007] Gegeben Sachschaden mit anderer Höhe 7.800 € Kostenvoransc
     "Bewertung sollte als provisional gekennzeichnet sein für Schäden über 5.000 €"
   );
 });
+
+// T3-REQ-008: Gutachterbericht erfassen und bewerten
+const req008RepairInput: Claim = {
+  claimId: "SCH-2026-00109",
+  meta: {
+    contractVersion: "1.1.0",
+    createdAt: "2026-11-06T08:00:00Z",
+    currentStage: 3,
+    testCase: "Standardfall",
+  },
+  trace: [
+    {
+      stage: 1,
+      at: "2026-11-06T08:30:00Z",
+      action: "erfasst",
+      note: "Sachschaden mit Gutachterbericht erfasst.",
+    },
+    {
+      stage: 2,
+      at: "2026-11-06T09:00:00Z",
+      action: "geprüft",
+      note: "Deckung geprüft: gedeckt, Selbstbehalt 250 €.",
+    },
+  ],
+  report: {
+    receivedAt: "2026-11-06T08:00:00Z",
+    channel: "Brief",
+    answers: {
+      policyNumber: "GH4711567",
+      incidentDate: "6.11.2026",
+      description: "Fahrzeugschaden nach Parkplatzunfall, Gutachterbericht liegt vor.",
+      claimantName: "Anna Mueller",
+      claimantContact: "anna.mueller@example.org",
+      claimedAmount: "5.500 €",
+      costEstimate: "5.500,00 €",
+      damagedItem: "Auto",
+    },
+  },
+  stage1: {
+    completedAt: "2026-11-06T08:30:00Z",
+    policyNumber: "GH-4711567",
+    incidentDate: "2026-11-06",
+    reportedAt: "2026-11-06T08:00:00Z",
+    damageType: "Sachschaden",
+    description: "Fahrzeugschaden nach Parkplatzunfall, Gutachterbericht liegt vor.",
+    claimant: {
+      name: "Anna Mueller",
+      contact: "anna.mueller@example.org",
+    },
+    claimedAmount: 5500.0,
+    costEstimate: 5500.0,
+    damagedItem: {
+      kind: "Fahrzeug",
+      ageYears: 5,
+      label: "Auto",
+    },
+  },
+  stage2: {
+    completedAt: "2026-11-06T09:00:00Z",
+    coverageDecision: "gedeckt",
+    reasoning:
+      "Vertrag bestand am Schadentag. Parkplatzunfall ist typischer Haftpflichtfall.",
+    deductible: 250.0,
+  },
+  stage3: {
+    expertAssessment: {
+      repairCosts: 5200.0,
+    },
+  } as Record<string, unknown>,
+};
+
+test("[T3-REQ-008] Gegeben Sachschaden mit Gutachterbericht zeigt Reparaturkosten von 5.200 €, Deckung gedeckt und Selbstbehalt 250 €, wenn bewertet, dann ist die Schadenhöhe 4.950 €", () => {
+  const result = run(req008RepairInput);
+
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    4950.0,
+    "Schadenhöhe sollte 4.950 € betragen (5.200 € − 250 €)"
+  );
+});
+
+test("[T3-REQ-008] Gegeben Sachschaden mit Gutachterbericht Reparaturkosten 5.200 €, wenn bewertet, dann ist die Quelle \"Gutachterbericht\" dokumentiert", () => {
+  const result = run(req008RepairInput);
+
+  assert.ok(
+    result.stage3?.calculation,
+    "Berechnung sollte dokumentiert sein"
+  );
+  assert.match(
+    result.stage3?.calculation ?? "",
+    /[Gg]utachter|5\.200/,
+    "Berechnung sollte Gutachterbericht-Bezug und Reparaturkosten enthalten"
+  );
+});
+
+// Test for second criterion: Totalschaden
+const req008TotalLossInput: Claim = {
+  claimId: "SCH-2026-00110",
+  meta: {
+    contractVersion: "1.1.0",
+    createdAt: "2026-11-06T10:00:00Z",
+    currentStage: 3,
+    testCase: "Grenzfall",
+  },
+  trace: [
+    {
+      stage: 1,
+      at: "2026-11-06T10:30:00Z",
+      action: "erfasst",
+      note: "Totalschadensfall mit Gutachterbericht erfasst.",
+    },
+    {
+      stage: 2,
+      at: "2026-11-06T11:00:00Z",
+      action: "geprüft",
+      note: "Deckung geprüft: gedeckt, Selbstbehalt 250 €.",
+    },
+  ],
+  report: {
+    receivedAt: "2026-11-06T10:00:00Z",
+    channel: "Brief",
+    answers: {
+      policyNumber: "GH4711567",
+      incidentDate: "6.11.2026",
+      description: "Fahrzeugschaden nach Unfall, Totalschaden",
+      claimantName: "Marcus Wagner",
+      claimantContact: "marcus.wagner@example.org",
+      claimedAmount: "18.000 €",
+      damagedItem: "Auto",
+    },
+  },
+  stage1: {
+    completedAt: "2026-11-06T10:30:00Z",
+    policyNumber: "GH-4711567",
+    incidentDate: "2026-11-06",
+    reportedAt: "2026-11-06T10:00:00Z",
+    damageType: "Sachschaden",
+    description: "Fahrzeugschaden nach Unfall, Totalschaden",
+    claimant: {
+      name: "Marcus Wagner",
+      contact: "marcus.wagner@example.org",
+    },
+    claimedAmount: 18000.0,
+    damagedItem: {
+      kind: "Fahrzeug",
+      ageYears: 7,
+      label: "Auto",
+    },
+  },
+  stage2: {
+    completedAt: "2026-11-06T11:00:00Z",
+    coverageDecision: "gedeckt",
+    reasoning:
+      "Vertrag bestand am Schadentag. Verkehrsunfall ist typischer Haftpflichtfall.",
+    deductible: 250.0,
+  },
+  stage3: {
+    expertAssessment: {
+      isTotalLoss: true,
+      repairCosts: 18000.0,
+    },
+  } as Record<string, unknown>,
+};
+
+test("[T3-REQ-008] Gegeben Sachschaden mit Gutachterbericht Totalschaden mit Zeitwert 18.000 €, Deckung gedeckt und Selbstbehalt 250 €, wenn bewertet, dann ist die Schadenhöhe 17.750 €", () => {
+  const result = run(req008TotalLossInput);
+
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    17750.0,
+    "Schadenhöhe sollte 17.750 € betragen (18.000 € − 250 €)"
+  );
+});
+
+test("[T3-REQ-008] Gegeben Sachschaden mit Totalschaden, wenn bewertet, dann ist die Bewertung dokumentiert als \"Totalschaden\"", () => {
+  const result = run(req008TotalLossInput);
+
+  assert.ok(
+    result.stage3?.calculation,
+    "Berechnung sollte dokumentiert sein"
+  );
+  assert.match(
+    result.stage3?.calculation ?? "",
+    /[Tt]otalschaden|18\.000/,
+    "Berechnung sollte Totalschaden-Bezeichnung und Betrag enthalten"
+  );
+});
+
+// Test for third criterion: Wertminderung
+const req008DevaluationInput: Claim = {
+  claimId: "SCH-2026-00111",
+  meta: {
+    contractVersion: "1.1.0",
+    createdAt: "2026-11-06T12:00:00Z",
+    currentStage: 3,
+    testCase: "Standardfall",
+  },
+  trace: [
+    {
+      stage: 1,
+      at: "2026-11-06T12:30:00Z",
+      action: "erfasst",
+      note: "Sachschaden mit Reparatur und Wertminderung erfasst.",
+    },
+    {
+      stage: 2,
+      at: "2026-11-06T13:00:00Z",
+      action: "geprüft",
+      note: "Deckung geprüft: gedeckt, Selbstbehalt 250 €.",
+    },
+  ],
+  report: {
+    receivedAt: "2026-11-06T12:00:00Z",
+    channel: "Brief",
+    answers: {
+      policyNumber: "GH4711567",
+      incidentDate: "6.11.2026",
+      description: "Fahrzeugschaden mit Reparatur und Wertminderung",
+      claimantName: "Sandra Klein",
+      claimantContact: "sandra.klein@example.org",
+      claimedAmount: "7.500 €",
+      costEstimate: "7.500,00 €",
+      damagedItem: "Auto",
+    },
+  },
+  stage1: {
+    completedAt: "2026-11-06T12:30:00Z",
+    policyNumber: "GH-4711567",
+    incidentDate: "2026-11-06",
+    reportedAt: "2026-11-06T12:00:00Z",
+    damageType: "Sachschaden",
+    description: "Fahrzeugschaden mit Reparatur und Wertminderung",
+    claimant: {
+      name: "Sandra Klein",
+      contact: "sandra.klein@example.org",
+    },
+    claimedAmount: 7500.0,
+    costEstimate: 7500.0,
+    damagedItem: {
+      kind: "Fahrzeug",
+      ageYears: 4,
+      label: "Auto",
+    },
+  },
+  stage2: {
+    completedAt: "2026-11-06T13:00:00Z",
+    coverageDecision: "gedeckt",
+    reasoning:
+      "Vertrag bestand am Schadentag. Verkehrsunfall ist typischer Haftpflichtfall.",
+    deductible: 250.0,
+  },
+  stage3: {
+    expertAssessment: {
+      repairCosts: 7000.0,
+      devaluation: 500.0,
+    },
+  } as Record<string, unknown>,
+};
+
+test("[T3-REQ-008] Gegeben Sachschaden mit Gutachterbericht zeigt Reparaturkosten von 7.000 € und Wertminderung 500 €, Deckung gedeckt und Selbstbehalt 250 €, wenn bewertet, dann ist die Schadenhöhe 7.250 €", () => {
+  const result = run(req008DevaluationInput);
+
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    7250.0,
+    "Schadenhöhe sollte 7.250 € betragen (7.000 € + 500 € − 250 €)"
+  );
+});
+
+test("[T3-REQ-008] Gegeben Sachschaden mit Reparaturkosten und Wertminderung, wenn bewertet, dann ist die Bewertung dokumentiert als \"mit Wertminderung\"", () => {
+  const result = run(req008DevaluationInput);
+
+  assert.ok(
+    result.stage3?.calculation,
+    "Berechnung sollte dokumentiert sein"
+  );
+  assert.match(
+    result.stage3?.calculation ?? "",
+    /[Ww]ertminderung|500|7\.000/,
+    "Berechnung sollte Wertminderung-Bezeichnung und Beträge enthalten"
+  );
+});
+
+test("[T3-REQ-008] Gegeben Sachschaden mit Gutachterbericht mit abgewandelten Werten (Reparatur 4.000 €, Wertminderung 300 €), Selbstbehalt 150 €, wenn bewertet, dann ist die Schadenhöhe korrekt berechnet", () => {
+  const alternativeDevaluationInput: Claim = {
+    ...req008DevaluationInput,
+    stage1: {
+      ...req008DevaluationInput.stage1!,
+      costEstimate: 4300.0,
+      claimedAmount: 4300.0,
+    },
+    stage2: {
+      ...req008DevaluationInput.stage2!,
+      deductible: 150.0,
+    },
+    stage3: {
+      expertAssessment: {
+        repairCosts: 4000.0,
+        devaluation: 300.0,
+      },
+    } as Record<string, unknown>,
+  };
+
+  const result = run(alternativeDevaluationInput);
+
+  assert.strictEqual(
+    result.stage3?.assessedAmount,
+    4150.0,
+    "Schadenhöhe sollte 4.150 € betragen (4.000 € + 300 € − 150 €)"
+  );
+});
