@@ -289,15 +289,17 @@ test("[T4-REQ-003] Gegeben nicht gedeckter Fall, dann enthält Ablehnungsschreib
   // Verify rejectionLetter exists
   assert(result.stage4.rejectionLetter, "rejectionLetter should be created for rejection");
 
+  const rejectionLetter = result.stage4.rejectionLetter as string;
+
   // Verify rejectionLetter contains the claim ID
   assert(
-    result.stage4.rejectionLetter.includes(claim.claimId),
+    rejectionLetter.includes(claim.claimId),
     `rejectionLetter should contain the claim ID ${claim.claimId}`
   );
 
   // Verify rejectionLetter contains the claim ID in the expected format
   assert(
-    result.stage4.rejectionLetter.includes("SCH-2026-00103"),
+    rejectionLetter.includes("SCH-2026-00103"),
     "rejectionLetter should contain the specific claim ID SCH-2026-00103"
   );
 });
@@ -314,10 +316,12 @@ test("[T4-REQ-003] Gegeben nicht gedeckter Fall, dann enthält Ablehnungsschreib
   // Verify rejectionLetter exists
   assert(result.stage4.rejectionLetter, "rejectionLetter should be created for rejection");
 
+  const rejectionLetter = result.stage4.rejectionLetter as string;
+
   // Verify rejectionLetter contains the reasoning
-  const reasoning = claim.stage2?.reasoning || "";
+  const reasoning = (claim.stage2?.reasoning as string) || "";
   assert(
-    result.stage4.rejectionLetter.includes(reasoning),
+    rejectionLetter.includes(reasoning),
     `rejectionLetter should contain the reasoning from stage2: "${reasoning}"`
   );
 });
@@ -334,8 +338,10 @@ test("[T4-REQ-003] Gegeben nicht gedeckter Fall, dann enthält Ablehnungsschreib
   // Verify rejectionLetter exists
   assert(result.stage4.rejectionLetter, "rejectionLetter should be created for rejection");
 
+  const rejectionLetter = result.stage4.rejectionLetter as string;
+
   // Verify rejectionLetter contains notice about right of appeal
-  const letterLower = result.stage4.rejectionLetter.toLowerCase();
+  const letterLower = rejectionLetter.toLowerCase();
   const hasMonthNotice = letterLower.includes("monat") || letterLower.includes("month");
   assert(hasMonthNotice, "rejectionLetter should contain notice about right of appeal with time period (at least one month)");
 
@@ -363,9 +369,14 @@ test("[T4-REQ-003] Gegeben nicht gedeckter Fall mit anderer Begründung, dann wi
   // Verify stage4 block was added
   assert(result.stage4, "stage4 block should exist");
 
+  // Verify rejectionLetter exists
+  assert(result.stage4.rejectionLetter, "rejectionLetter should be created for rejection");
+
+  const rejectionLetter = result.stage4.rejectionLetter as string;
+
   // Verify rejectionLetter contains the modified reasoning
   assert(
-    result.stage4.rejectionLetter.includes(modifiedReasoning),
+    rejectionLetter.includes(modifiedReasoning),
     `rejectionLetter should contain the modified reasoning: "${modifiedReasoning}"`
   );
 });
