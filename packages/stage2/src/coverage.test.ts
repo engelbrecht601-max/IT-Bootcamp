@@ -379,3 +379,115 @@ test("[T2-REQ-001] Schadentag vor Vertragsbeginn, dann nicht gedeckt", () => {
     "coverageDecision muss 'nicht gedeckt' sein für Schadentag vor Vertragsbeginn (Vertrag GH-4711587 begann 2021-01-15, Schaden 2021-01-10)"
   );
 });
+
+test("[T2-REQ-001] Personenschaden, dann nicht gedeckt", () => {
+  const claim: Claim = {
+    claimId: "SCH-2026-00207",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-05T10:30:00Z",
+      currentStage: 2,
+      testCase: "Ablehnungskandidat",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-05T11:00:00Z",
+        action: "erfasst",
+        note: "Personenschaden ist kein Drittschaden.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-05T10:30:00Z",
+      channel: "Brief",
+      answers: {
+        policyNumber: "GH-4711023",
+        incidentDate: "03.11.2026",
+        description: "Nachbar auf der Baustelle verletzt.",
+        claimantName: "Anwalt Nachbar",
+        claimantContact: "anwalt@example.org",
+        injury: "Schädel-Hirn-Trauma",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-05T11:00:00Z",
+      policyNumber: "GH-4711023",
+      incidentDate: "2026-11-03",
+      reportedAt: "2026-11-05T10:30:00Z",
+      damageType: "Personenschaden",
+      description: "Nachbar auf der Baustelle verletzt.",
+      claimant: {
+        name: "Anwalt Nachbar",
+        contact: "anwalt@example.org",
+      },
+      injury: "Schädel-Hirn-Trauma",
+    },
+  };
+
+  const result = run(claim);
+
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "nicht gedeckt",
+    "coverageDecision muss 'nicht gedeckt' sein für Personenschaden (kein versicherter Drittschaden)"
+  );
+});
+
+test("[T2-REQ-001] Meldung genau nach 180 Tagen, dann gedeckt", () => {
+  const claim: Claim = {
+    claimId: "SCH-2026-00208",
+    meta: {
+      contractVersion: "1.1.0",
+      createdAt: "2026-11-23T10:30:00Z",
+      currentStage: 2,
+      testCase: "Grenzfall",
+    },
+    trace: [
+      {
+        stage: 1,
+        at: "2026-11-23T11:00:00Z",
+        action: "erfasst",
+        note: "Grenzfall: Meldung genau am 180. Tag.",
+      },
+    ],
+    report: {
+      receivedAt: "2026-11-23T10:30:00Z",
+      channel: "Formular",
+      answers: {
+        policyNumber: "GH-4711023",
+        incidentDate: "27.05.2026",
+        description: "Auto des Nachbarn beschädigt.",
+        claimantName: "Max Müller",
+        claimantContact: "max.mueller@example.org",
+        claimedAmount: "2500 €",
+        damagedItem: "Auto",
+      },
+    },
+    stage1: {
+      completedAt: "2026-11-23T11:00:00Z",
+      policyNumber: "GH-4711023",
+      incidentDate: "2026-05-27",
+      reportedAt: "2026-11-23T10:30:00Z",
+      damageType: "Sachschaden",
+      description: "Auto des Nachbarn beschädigt.",
+      claimant: {
+        name: "Max Müller",
+        contact: "max.mueller@example.org",
+      },
+      claimedAmount: 2500.0,
+      damagedItem: {
+        kind: "Fahrzeug",
+        ageYears: 4,
+        label: "Auto",
+      },
+    },
+  };
+
+  const result = run(claim);
+
+  assert.strictEqual(
+    result.stage2?.coverageDecision,
+    "gedeckt",
+    "coverageDecision muss 'gedeckt' sein für Meldung genau innerhalb der 180-Tage-Frist (27.05.2026 bis 23.11.2026 = 180 Tage)"
+  );
+});
