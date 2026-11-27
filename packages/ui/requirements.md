@@ -64,7 +64,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/ui/src/index.ts
-- **Verifiziert:** –
+- **Verifiziert:** nein, 2026-11-27: Der Grund wird weder groß noch hervorgehoben dargestellt (normaler Text, keine Größe oder Gestaltung, kein Test dafür); außerdem erscheint er als Ablehnungsgrund auch bei einer gedeckten Akte ohne Ablehnung.
 
 ## Offene Fragen an die Fachperson
 
