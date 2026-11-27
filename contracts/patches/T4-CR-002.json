@@ -1,0 +1,23 @@
+{
+  "id": "T4-CR-002",
+  "task": 4,
+  "requirementId": "T4-REQ-003",
+  "rationale": "Speichert den Ablehnungsgrund für die Nachvollziehbarkeit",
+  "fragment": {
+    "properties": {
+      "stage4": {
+        "properties": {
+          "rejectionReason": {
+            "description": "Begründung für die Ablehnung in Kundensprache",
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "requestedAt": "2026-11-27T13:06:15.401Z",
+  "status": "freigegeben",
+  "approvedAt": "2026-11-27T13:06:15.401Z",
+  "approvedBy": "auto",
+  "decisionNote": "additive Änderung im eigenen Block"
+}
