@@ -79,12 +79,13 @@ export function run(claim: Claim): Claim {
         afterDeckel = Math.min(afterHaftung, claimedAmount);
         const finalAmount = Math.max(0, afterDeckel - deductible);
         stage3.assessedAmount = finalAmount;
-        calculation = `${formatCurrency(entry.amount)} € Schmerzensgeld (${entry.label}) × ${Math.round(quote * 100)} % Haftungsquote = ${formatCurrency(afterHaftung)} € → gedeckelt auf Forderung ${formatCurrency(claimedAmount)} € − ${formatCurrency(deductible)} € SB = ${formatCurrency(finalAmount)} €`;
+        const cappedText = afterHaftung > claimedAmount ? ` → gedeckelt auf Forderung ${formatCurrency(claimedAmount)} €` : '';
+        calculation = `${formatCurrency(entry.amount)} € Schmerzensgeld × ${Math.round(quote * 100)} % Haftungsquote = ${formatCurrency(afterHaftung)} €${cappedText} − ${formatCurrency(deductible)} € SB = ${formatCurrency(finalAmount)} €`;
       } else {
         // T3-REQ-002: Ohne Forderungs-Deckel
         const finalAmount = Math.max(0, afterDeckel - deductible);
         stage3.assessedAmount = finalAmount;
-        calculation = `${formatCurrency(entry.amount)} € Schmerzensgeld (${entry.label}) × ${Math.round(quote * 100)} % Haftungsquote = ${formatCurrency(afterHaftung)} € − ${formatCurrency(deductible)} € SB = ${formatCurrency(finalAmount)} €`;
+        calculation = `${formatCurrency(entry.amount)} € Schmerzensgeld × ${Math.round(quote * 100)} % Haftungsquote = ${formatCurrency(afterHaftung)} € − ${formatCurrency(deductible)} € SB = ${formatCurrency(finalAmount)} €`;
       }
 
       stage3.calculation = calculation;
