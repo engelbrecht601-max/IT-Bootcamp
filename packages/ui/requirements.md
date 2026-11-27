@@ -108,9 +108,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in möchte ich sehen, wenn ein Vorgang abgeschlossen ist, statt Stage 5 zu sehen, damit ich weiß, dass der Fall fertig bearbeitet ist.
 - **Akzeptanzkriterien:**
   1. Gegeben ein abgeschlossener Vorgang aus `fixtures/4-ende/standardfall.json`. Wenn ich die Vorgangsliste aufrufe, dann sehe ich „Abgeschlossen" statt „Stage 5".
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
