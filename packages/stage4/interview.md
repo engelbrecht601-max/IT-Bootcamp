@@ -9,3 +9,11 @@ Was wollt ihr genauer wissen? Wann ich zahle, wann ich ablehne oder was bei hohe
 **Gruppe:** Muss ich als Regulierer bewerten ob wir den schaden übernehmen oder bestimmt man schon bei der schadenbewertung ob die versicherung den schaden deckt und wie viel davon?
 
 **Fachperson:** Nein, das bewerte ich nicht. Ob der Schaden gedeckt ist, steht schon aus der Deckungsprüfung fest, und wie hoch der Betrag ist, legt die Schadenbewertung fest. Bei mir kommt beides fertig an. Ich kontrolliere nur, ob es zusammenpasst: Deckung bestätigt, Bewertung abgeschlossen, Betrag größer als null. Wenn etwas nicht stimmt, rechne ich nicht selbst nach, sondern gebe den Vorgang an die Bewertung zurück.
+
+**Gruppe:** Wann lässt du eine Schadensübernahme nicht durch?
+
+**Fachperson:** Ich lasse nichts durch, wenn eine der drei Bedingungen nicht stimmt. Die Deckung muss „gedeckt" oder „unter Vorbehalt" sein, die Bewertung muss abgeschlossen und nicht vorläufig sein, und der Betrag muss größer als 0 € sein.
+
+Ist die Bewertung nur vorläufig, gebe ich den Vorgang an die Bewertung zurück. Ist der Schaden gedeckt, aber nach Abzug des Selbstbehalts bleiben 0 €, schließe ich mit einer Ablehnung ab. Dann geht ein Schreiben an den Versicherungsnehmer raus. Ohne Schreiben gibt es bei mir keine Ablehnung.
+
+Bei Beträgen über 10.000 € zahle ich nicht allein. Dann geht der Vorgang zur Zweitfreigabe, und bis dahin ist er weder bezahlt noch abgelehnt.
