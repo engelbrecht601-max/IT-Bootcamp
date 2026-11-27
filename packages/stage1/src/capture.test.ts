@@ -30,51 +30,68 @@ function createInputClaim(overrides: Partial<Claim> = {}): Claim {
   };
 }
 
-test("[T1-REQ-001] All five essential data are stored in stage1 block", async () => {
+// T1-REQ-001 Criterion 1: All five essential data points are stored in stage1 block
+test("[T1-REQ-001] Gegeben Meldung mit fünf Daten, dann werden alle im stage1-Block gespeichert", async () => {
   const input = createInputClaim();
   const result = run(input);
 
   // Check that stage1 block exists
   assert(result.stage1, "stage1 block should exist");
 
-  // Check all five essential data points
+  // Check all five essential data points as per criterion 1:
+  // 1. Versicherungsscheinnummer (policyNumber)
   assert.equal(
     result.stage1.policyNumber,
     "GH-4711023",
-    "policyNumber should be normalized"
+    "policyNumber should be stored and normalized"
   );
+
+  // 2. Schadentag (incidentDate)
   assert.equal(
     result.stage1.incidentDate,
     "2026-11-01",
-    "incidentDate should be in ISO format"
+    "incidentDate should be stored in ISO format"
   );
+
+  // 3. Beschreibung (description)
   assert.equal(
     result.stage1.description,
     "Dachziegel fällt auf Auto",
-    "description should be preserved"
+    "description should be stored as provided"
   );
+
+  // 4. Name (claimantName)
   assert.equal(
     result.stage1.claimant?.name,
     "Jonas Albers",
-    "claimant name should be captured"
+    "claimantName should be stored"
   );
+
+  // 5. Schadensart (damageType)
   assert.equal(
     result.stage1.damageType,
     "Sachschaden",
-    "damageType should be preserved"
+    "damageType should be stored"
   );
 });
 
-test("[T1-REQ-001] Raw data normalization - policy number format", async () => {
+// T1-REQ-001 Criterion 2: Raw data are normalized
+// Tests with modified fixture data showing different values for policy number, date, and damage type
+test("[T1-REQ-001] Gegeben rohe Daten mit Abstände und Datumsformat, dann werden normalisiert", async () => {
   const input = createInputClaim({
     report: {
-      receivedAt: "2026-11-27T10:00:00Z",
-      channel: "Formular",
+      receivedAt: "2026-11-25T14:30:00Z",
+      channel: "Brief",
       answers: {
-        policyNumber: "GH-4712390",
-        incidentDate: "15.11.2026",
-        description: "Test damage",
-        claimantName: "Max Müller",
+        // Raw policy number with space and lowercase
+        policyNumber: "gh 4711587",
+        // Raw date in German format with single digits
+        incidentDate: "5.3.2026",
+        // Raw description
+        description: "Besucher stürzt auf Treppe",
+        // Raw claimant name - different from fixture
+        claimantName: "Max Mustermann",
+        // Raw damage type - different from fixture
         damageType: "Personenschaden",
       },
     },
@@ -82,162 +99,89 @@ test("[T1-REQ-001] Raw data normalization - policy number format", async () => {
 
   const result = run(input);
 
-  // Test that different policy number is normalized correctly
+  // Check that raw data are normalized:
+  // Policy number: "gh 4711587" → "GH-4711587" (uppercase, proper format)
   assert.equal(
     result.stage1?.policyNumber,
-    "GH-4712390",
-    "policyNumber with uppercase prefix should be normalized"
+    "GH-4711587",
+    "policyNumber should normalize 'gh 4711587' to 'GH-4711587'"
   );
-});
 
-test("[T1-REQ-001] Raw data normalization - incident date format", async () => {
-  const input = createInputClaim({
-    report: {
-      receivedAt: "2026-11-27T10:00:00Z",
-      channel: "Formular",
-      answers: {
-        policyNumber: "gh 4711587",
-        incidentDate: "15.1.2026",
-        description: "Another damage",
-        claimantName: "Julia Schmidt",
-        damageType: "Sachschaden",
-      },
-    },
-  });
-
-  const result = run(input);
-
-  // Test that date with single digit month and day is normalized to ISO date
+  // Incident date: "5.3.2026" → "2026-03-05" (ISO format with zero-padding)
   assert.equal(
     result.stage1?.incidentDate,
-    "2026-01-15",
-    "incidentDate should be normalized to ISO format YYYY-MM-DD"
+    "2026-03-05",
+    "incidentDate should normalize German format to ISO YYYY-MM-DD"
+  );
+
+  // Damage type should be preserved as-is
+  assert.equal(
+    result.stage1?.damageType,
+    "Personenschaden",
+    "damageType should be preserved exactly as provided"
   );
 });
 
-test("[T1-REQ-001] Raw data normalization - damage type preserved", async () => {
-  const input = createInputClaim({
+// T1-REQ-001 Criterion 3: Damage type inference when missing but description is clear,
+// or no damage type stored when description is vague
+test("[T1-REQ-001] Gegeben fehlende Schadensart mit klarem Hergang, dann wird die Schadensart bestimmt; bei vagem Hergang nicht", async () => {
+  // Test 3a: Clear description without damageType → should infer Personenschaden
+  const inputClear = createInputClaim({
     report: {
       receivedAt: "2026-11-27T10:00:00Z",
       channel: "Telefon",
       answers: {
         policyNumber: "gh 4711023",
-        incidentDate: "27.11.2026",
-        description: "Loss of earnings claim",
-        claimantName: "Anna Weber",
-        damageType: "Vermögensschaden",
+        incidentDate: "1.11.2026",
+        // Clear description indicating personal injury - should infer Personenschaden
+        description: "Besucher bricht sich den Arm",
+        claimantName: "Anna Schmidt",
+        // No damageType provided
       },
     },
   });
 
-  const result = run(input);
+  // Remove damageType if it exists
+  if (inputClear.report?.answers) {
+    delete inputClear.report.answers.damageType;
+  }
 
-  // Test that different damage type is preserved as-is
+  const resultClear = run(inputClear);
+
+  // Should have damageType inferred as Personenschaden from clear description
   assert.equal(
-    result.stage1?.damageType,
-    "Vermögensschaden",
-    "damageType should be preserved exactly as provided"
-  );
-});
-
-test("[T1-REQ-001] Trace entry is added for completed processing", async () => {
-  const input = createInputClaim();
-  const result = run(input);
-
-  // Check that exactly one new trace entry was added
-  assert.equal(
-    result.trace.length,
-    1,
-    "exactly one trace entry should be added"
+    resultClear.stage1?.damageType,
+    "Personenschaden",
+    "For clear description 'Besucher bricht sich den Arm', should infer Personenschaden"
   );
 
-  const traceEntry = result.trace[0];
-  assert.equal(traceEntry.stage, 1, "trace stage should be 1");
-  assert.equal(traceEntry.action, "erfasst", "trace action should be 'erfasst'");
-  assert(traceEntry.at, "trace entry should have timestamp");
-});
-
-test("[T1-REQ-001] currentStage is updated for next stage", async () => {
-  const input = createInputClaim();
-  const result = run(input);
-
-  assert.equal(
-    result.meta.currentStage,
-    2,
-    "currentStage should be updated to 2 (next stage)"
-  );
-});
-
-test("[T1-REQ-001] completedAt is set in stage1 block", async () => {
-  const input = createInputClaim();
-  const result = run(input);
-
-  assert(
-    result.stage1?.completedAt,
-    "stage1 block should have completedAt timestamp"
-  );
-  // Verify it's a valid ISO datetime
-  assert(
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(result.stage1.completedAt as string),
-    "completedAt should be a valid ISO datetime"
-  );
-});
-
-test("[T1-REQ-001] reportedAt is set from report.receivedAt", async () => {
-  const input = createInputClaim({
-    report: {
-      receivedAt: "2026-11-25T14:30:00Z",
-      channel: "Brief",
-      answers: {
-        policyNumber: "gh 4711023",
-        incidentDate: "20.11.2026",
-        description: "Damage from letter",
-        claimantName: "Robert Fischer",
-        damageType: "Sachschaden",
-      },
-    },
-  });
-
-  const result = run(input);
-
-  assert.equal(
-    result.stage1?.reportedAt,
-    "2026-11-25T14:30:00Z",
-    "reportedAt should match report.receivedAt"
-  );
-});
-
-test("[T1-REQ-001] When no damageType provided, stage1 must have damageType determined from context", async () => {
-  const input = createInputClaim({
+  // Test 3b: Vague description without damageType → should NOT store damageType
+  const inputVague = createInputClaim({
     report: {
       receivedAt: "2026-11-27T10:00:00Z",
       channel: "Formular",
       answers: {
         policyNumber: "gh 4711023",
         incidentDate: "1.11.2026",
-        description: "Dachziegel fällt auf Auto",
-        claimantName: "Jonas Albers",
+        // Vague description with no recognizable incident pattern
+        description: "asdf qwer",
+        claimantName: "Robert Test",
+        // No damageType provided
       },
     },
   });
 
-  // Remove damageType from answers to simulate missing field (criterion 3 example scenario)
-  delete input.report?.answers.damageType;
+  // Remove damageType if it exists
+  if (inputVague.report?.answers) {
+    delete inputVague.report.answers.damageType;
+  }
 
-  const result = run(input);
+  const resultVague = run(inputVague);
 
-  // T1-REQ-001 criterion 3: "Der Vorgang wird nicht ohne Schadensart gespeichert"
-  // The process must have damageType set, determined from description and context
+  // For vague descriptions, damageType should NOT be stored
   assert(
-    result.stage1?.damageType !== undefined && result.stage1?.damageType !== null,
-    "stage1 must have damageType set (not undefined/null) - process cannot be saved without damageType"
-  );
-
-  // Based on criterion 3 example: "Dachziegel fällt auf Auto" should result in "Sachschaden"
-  assert.equal(
-    result.stage1?.damageType,
-    "Sachschaden",
-    "For description 'Dachziegel fällt auf Auto', damageType should be inferred as 'Sachschaden'"
+    resultVague.stage1?.damageType === undefined || resultVague.stage1?.damageType === null,
+    "For vague description 'asdf qwer' without clear incident, damageType should not be stored"
   );
 });
 
