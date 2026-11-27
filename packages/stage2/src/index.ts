@@ -87,9 +87,14 @@ export function run(claim: Claim): Claim {
 
     // T2-REQ-003: Check for property manager indicators first (highest priority)
     const propertyManagerIndicators = ["hausverwaltung"];
-    const isPropertyManagerClaim = propertyManagerIndicators.some((indicator) =>
+    const isExplicitPropertyManager = propertyManagerIndicators.some((indicator) =>
       lowerDescription.includes(indicator) || lowerClaimantName.includes(indicator)
     );
+    const lowerPropertyManager = (propertyManager || "").toLowerCase();
+    const isPropertyManagerFromContract = propertyManager && lowerPropertyManager.length > 0 &&
+      (lowerClaimantName.includes(propertyManager.split(" ")[0].toLowerCase()) ||
+       lowerDescription.includes(propertyManager.split(" ")[0].toLowerCase()));
+    const isPropertyManagerClaim = isExplicitPropertyManager || isPropertyManagerFromContract;
 
     // T2-REQ-003: Check for rented apartment / tenant indicators (third-party liability)
     const tenantIndicators = ["mieterwohnung", "vermietet", "mieter", "mieterin"];

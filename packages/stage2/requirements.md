@@ -68,7 +68,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 > Schäden, die weder als Mieterwahrnehmung noch als Eigentumsschaden explizit gekennzeichnet sind, werden als gedeckt behandelt. Grund: Gebäudehaftpflicht deckt normalerweise Fremdschäden ab; ohne explizite Kennzeichnung als Eigentumsschaden gilt der konservative Ansatz nicht.
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Prüfung entscheidet nur nach Stichworten im Freitext und widerspricht dem Kriterium: Ein Mieter, der einen Schaden im Treppenhaus meldet, wird als Eigentumsschaden abgelehnt (Kriterium 3: von Mieter gemeldet = gedeckt); wer meldet, wird nicht ausgewertet. Auch 'Heizung des Eigentümers im Keller defekt' bleibt gedeckt, obwohl es ein Schaden am Gebäude des Versicherungsnehmers ist (Kriterium 2).
+- **Verifiziert:** nein, 2026-11-27: Meldet die im Vertrag hinterlegte Hausverwaltung (z. B. Verwaltung Seidel Immobilien zu GH-4711587, Kramer & Söhne GbR zu GH-4712390) einen Treppenhaus-Schaden, bleibt es gedeckt und ohne Hinweis Eigentumsschaden; nur das Wort Hausverwaltung im Text wird erkannt, der Verwalter aus den Vertragsdaten wird nie verglichen (Kriterium 4). Zudem nur feste Stichwortlisten für Eigentümer-Fälle (z. B. selbst bewohnt wird nicht erkannt).
 
 ## Offene Fragen an die Fachperson
 
