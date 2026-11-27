@@ -41,6 +41,19 @@ function isCovered(policyNumber: string): { covered: boolean; deductible?: numbe
   };
 }
 
+// T2-REQ-002: Check if more than 6 months have passed between incident and report
+function isLateReport(incidentDateStr: string, reportedAtStr: string): boolean {
+  const incidentDate = new Date(incidentDateStr);
+  const reportedDate = new Date(reportedAtStr);
+
+  // Calculate months difference
+  const years = reportedDate.getFullYear() - incidentDate.getFullYear();
+  const months = reportedDate.getMonth() - incidentDate.getMonth();
+  const totalMonths = years * 12 + months;
+
+  return totalMonths > 6;
+}
+
 /**
  * Stage 2: Deckungsprüfung.
  * Prüft, ob für den gemeldeten Schaden Versicherungsschutz besteht.
@@ -50,15 +63,27 @@ function isCovered(policyNumber: string): { covered: boolean; deductible?: numbe
  */
 export function run(claim: Claim): Claim {
   const policyNumber = claim.stage1?.policyNumber as string;
+  const incidentDate = claim.stage1?.incidentDate as string;
+  const reportedAt = claim.stage1?.reportedAt as string;
 
   const { covered, deductible } = isCovered(policyNumber);
+
+  // T2-REQ-002: Check for late reporting
+  let coverageDecision = covered ? "gedeckt" : "nicht gedeckt";
+  const hints: string[] = [];
+
+  if (covered && incidentDate && reportedAt && isLateReport(incidentDate, reportedAt)) {
+    coverageDecision = "unter Vorbehalt";
+    hints.push("Spätmeldung: Die Meldung ist über sechs Monate nach dem Schadenereignis eingegangen.");
+  }
 
   const updatedClaim: Claim = {
     ...claim,
     stage2: {
       ...claim.stage2,
-      coverageDecision: covered ? "gedeckt" : "nicht gedeckt",
+      coverageDecision,
       deductible: covered ? deductible : undefined,
+      hints: hints.length > 0 ? hints : undefined,
       completedAt: new Date().toISOString(),
     },
     trace: [
