@@ -66,7 +66,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Ob ein Schaden bei einem Nachbarn liegt, erkennt die Prüfung nur am Wort 'Nachbarwohnung'. Die Meldung 'Wohnung nebenan, der Eigentümer dort meldet Wasserschaden' ergibt 'nicht gedeckt' statt 'gedeckt'. Wer meldet (Eigentümer oder Hausverwaltung), wird nicht geprüft, und die Tests treffen nur das Stichwort.
+- **Verifiziert:** nein, 2026-11-27: Die Prüfung entscheidet nur danach, wer meldet, nicht wo der Schaden liegt: Meldet eine fremde Person einen Schaden in der selbst genutzten Einliegerwohnung oder an der Einbauküche des Eigentümers, ergibt das 'gedeckt' mit 'kein Eigentumsschaden'. Meldet der Versicherungsnehmer selbst einen Schaden in der Nachbarwohnung, ergibt das 'nicht gedeckt'. Die Tests treffen nur die Musternamen.
 
 ## Offene Fragen an die Fachperson
 
