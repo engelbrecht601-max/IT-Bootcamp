@@ -54,7 +54,10 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   2. Wenn: das Programm die Akte bewertet
   3. Dann: zeigt es die Rechnung 500 € × 50 % = 250 € – 250 € SB = 0 € an
   4. Und: der Betrag darf nicht unter 0 € fallen
-- **Status:** umgesetzt
+  5. Gegeben: eine Akte mit Schmerzensgeld 1000 €, aber ohne Haftungsquote (also wird 50 % als Standardwert verwendet), Selbstbehalt 100 €
+  6. Wenn: das Programm die Akte bewertet
+  7. Dann: zeigt es die Rechnung 1000 € × 50 % = 500 € – 100 € SB = 400 € an
+- **Status:** offen
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage3/src/index.ts packages/stage3/src/claim.ts
 - **Verifiziert:** nein, 2026-11-27: Die 50 % Haftungsquote stehen weiterhin fest im Programm: Ohne Quote in der Akte und ohne Winterdienst-Hinweis wird trotzdem mit 50 % gerechnet (1000 € Schmerzensgeld, SB 100 € ergibt immer 400 €; Code: liabilityQuota ?? 0.5 in packages/stage3/src/index.ts). Die Tests setzen nie eine Quote oder prüfen das Fehlen des Hinweises. Zusätzlich fällt pnpm conformance 3 beim Grenzfall 2-3 durch (kein stage3-Block, kein Trace-Eintrag, currentStage bleibt 3).
