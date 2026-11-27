@@ -91,7 +91,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Reguliererin möchte ich einen Vorgang an die Bewertung zurückgeben, wenn diese noch vorläufig ist, damit sie nachbessern kann und wir dann zu einer endgültigen Entscheidung kommen.
 - **Akzeptanzkriterien:**
   1. Gegeben: Bewertung ist noch vorläufig (provisional ist true), Betrag ist 1.500 € vor Selbstbehalt. Wenn: Ich den Vorgang reguliere. Dann: Der Vorgang wird nicht bezahlt und nicht abgelehnt, sondern mit Fehlercode „RUECKGABE_BEWERTUNG" zurückgegeben.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –
