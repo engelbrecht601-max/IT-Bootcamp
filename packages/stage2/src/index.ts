@@ -117,10 +117,8 @@ export function run(claim: Claim): Claim {
       // T2-REQ-003: Damage to tenant's property is third-party liability, covered
       // No property damage hint needed
     } else {
-      // Unclear or ambiguous case: conservative approach, treat as property damage
-      coverageDecision = "nicht gedeckt";
-      finalDeductible = undefined;
-      hints.push("Eigentumsschaden am Gebäude des Versicherungsnehmers");
+      // T2-REQ-003: Unclear or ambiguous case: without explicit property damage markers, treat as covered (third-party liability default)
+      // Gebäudehaftpflicht covers third-party liability; lack of explicit property damage markers is not grounds for denial
     }
   }
   // T2-REQ-002: Check for late reporting

@@ -63,7 +63,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   2. Gegeben ist eine Meldung für einen Schaden am Gebäude des Versicherungsnehmers (z.B. „Einbauküche des Eigentümers beschädigt"), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", und hints enthält „Eigentumsschaden".
   3. Gegeben ist eine Meldung für einen Schaden in einer vermieteten Wohnung, gemeldet von einem Mieter oder mit Angabe „vermietet", wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „gedeckt", und hints enthält keinen Hinweis auf Eigentumsschaden.
   4. Gegeben ist eine Meldung von der Hausverwaltung des Versicherungsnehmers (z.B. Schaden am Treppenhaus), wenn die Deckungsprüfung durchgeführt wird, dann ist die Entscheidung „nicht gedeckt", und hints enthält „Eigentumsschaden".
-- **Status:** umgesetzt
+- **Status:** offen
+
+> Schäden, die weder als Mieterwahrnehmung noch als Eigentumsschaden explizit gekennzeichnet sind, werden als gedeckt behandelt. Grund: Gebäudehaftpflicht deckt normalerweise Fremdschäden ab; ohne explizite Kennzeichnung als Eigentumsschaden gilt der konservative Ansatz nicht.
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die Prüfung stuft jeden Sachschaden ohne passendes Schlagwort im Freitext als Eigentumsschaden ein (else-Zweig in packages/stage2/src/index.ts), ohne zu prüfen, wem das Beschädigte gehört; wer meldet (Mieter, Hausverwaltung) wird nicht ausgewertet, nur Textstichworte. Beleg: Wasserschaden in der Wohnung von Herrn Meier ergibt nicht gedeckt mit Hinweis Eigentumsschaden, Brand im Treppenhaus mit beschädigter Nachbarwohnung ebenso.
