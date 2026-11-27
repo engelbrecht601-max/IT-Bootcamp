@@ -42,7 +42,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** packages/stage2/src/index.ts
-- **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Drittschaden schaut nur auf die Art der Sache, nicht auf den Eigentümer: Der Schaden in der selbst genutzten Einliegerwohnung des Versicherungsnehmers (Musterakte 1-2 Ablehnungskandidat, Einbauküche/Parkett) wird als gedeckt ausgegeben, erwartet ist nicht gedeckt (index.ts isThirdPartyDamage). Zudem wird ein Fenster des Nachbarn (Gebäudeteil) abgelehnt, obwohl die eigene Auslegung Fenster als Drittschaden nennt; Test 9 sichert das ab.
+- **Verifiziert:** nein, 2026-11-27: Die Prüfung auf Drittschaden schaut nur auf die Art der Sache, nicht auf den Eigentümer: Der Wasserschaden in der selbst genutzten Einliegerwohnung des Versicherungsnehmers (Musterakte 1-2 Ablehnungskandidat, Einbauküche/Parkett, GH-4712390) wird als gedeckt Drittschaden ausgegeben, erwartet ist nicht gedeckt (index.ts isThirdPartyDamage). Die Begründung behauptet Drittschaden, ohne Eigentümer zu prüfen. Zudem wird nach der Auslegung ein Eigenschaden nirgends erkannt, die Tests sichern diesen Fall nicht ab.
 
 > **Auslegungsentscheidungen:**
 > - Drittschaden: Die Sache muss fremdes Eigentum sein (z.B. Auto, Fenster oder Einrichtung des Nachbarn). Eigenschäden (Schäden an der Einliegerwohnung des Eigentümers selbst, an Gebäudeteilen des versicherten Hauses) sind nicht gedeckt. Personenschäden sind ausgeschlossen. Fenster des Nachbarn sind Drittschaden, wenn sie fremdes Eigentum sind.
