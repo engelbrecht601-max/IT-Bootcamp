@@ -38,7 +38,7 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **User Story:** Als Sachbearbeiter:in in der Regulierung möchte ich einen Fall mit korrekter Deckung und abgeschlossener Bewertung bis 10.000€ allein freigeben und dabei festhalten, wer das Geld bekommt, damit der Vorgang abgeschlossen ist.
 - **Akzeptanzkriterien:**
   1. Gegeben ein Fall (SCH-2026-00101) mit Deckung "gedeckt", Bewertung abgeschlossen (nicht vorläufig), bewerteter Betrag 2.090€; Wenn die Regulierung den Fall prüft; Dann wird der Fall mit Ergebnis "Zahlung" freigegeben und es ist dokumentiert, dass Jonas Albers das Geld bekommt.
-- **Status:** offen
+- **Status:** spezifiziert
 - **Quelle:** Interview vom 2026-11-27
 - **Umgesetzt in:** –
 - **Verifiziert:** –

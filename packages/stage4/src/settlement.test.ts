@@ -1,0 +1,69 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { run } from "./index.js";
+import type { Claim } from "./claim.js";
+import standardfallFixture from "../../../fixtures/3-4/standardfall.json" assert { type: "json" };
+
+// T4-REQ-001: Freigabe eines Falles bis 10.000€
+test("[T4-REQ-001] Gegeben gedeckter Fall mit abgeschlossener Bewertung, dann wird Zahlung freigegeben", () => {
+  const claim = JSON.parse(JSON.stringify(standardfallFixture)) as Claim;
+
+  const result = run(claim);
+
+  // Verify that stage4 block was added
+  assert(result.stage4, "stage4 block should exist");
+
+  // Verify settlementDecision is "Zahlung"
+  assert.equal(
+    result.stage4.settlementDecision,
+    "Zahlung",
+    "settlementDecision should be 'Zahlung'"
+  );
+
+  // Verify payoutAmount equals the assessed amount
+  assert.equal(
+    result.stage4.payoutAmount,
+    2090.0,
+    "payoutAmount should equal the assessed amount of 2090€"
+  );
+
+  // Verify completedAt is set
+  assert(result.stage4.completedAt, "completedAt should be set");
+
+  // Verify a new trace entry was added
+  const lastTrace = result.trace[result.trace.length - 1];
+  assert.equal(lastTrace.stage, 4, "last trace entry should be from stage 4");
+  assert.equal(lastTrace.action, "reguliert", "trace action should be 'reguliert'");
+
+  // Verify the claimant name from stage1 (Jonas Albers) is accessible
+  assert.equal(
+    result.stage1.claimant.name,
+    "Jonas Albers",
+    "claimant name should be Jonas Albers"
+  );
+});
+
+// Test with modified amount to verify implementation doesn't hardcode values
+test("[T4-REQ-001] Gegeben anderer bewerteter Betrag, dann wird dieser Betrag freigegeben", () => {
+  const claim = JSON.parse(JSON.stringify(standardfallFixture)) as Claim;
+
+  // Modify the assessed amount to verify the implementation uses the actual value
+  if (!claim.stage3) claim.stage3 = {};
+  claim.stage3.assessedAmount = 5500.0;
+  claim.stage3.calculation = "7.000,00 € KVA − 1.500,00 € SB = 5.500,00 €";
+
+  const result = run(claim);
+
+  // Verify payoutAmount matches the modified assessed amount
+  assert.equal(
+    result.stage4.payoutAmount,
+    5500.0,
+    "payoutAmount should equal the modified assessed amount of 5500€"
+  );
+
+  assert.equal(
+    result.stage4.settlementDecision,
+    "Zahlung",
+    "settlementDecision should still be 'Zahlung'"
+  );
+});
