@@ -65,6 +65,16 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
 - **Umgesetzt in:** packages/ui/src/index.ts
 - **Verifiziert:** nein, 2026-11-27: Die rote Ablehnungsanzeige in der Detailansicht erscheint nur, wenn die Akte ein Schaden- oder Meldedatum hat; ohne Datum fehlt sie komplett (nur die rote Listenzeile bleibt). Der Test prüft nur, ob irgendwo 'red' vorkommt, und bleibt auch grün, wenn die Detailansicht gar nicht rot wäre, weil die Listenzeile schon rot ist. Zudem ist nicht der Vorgangskopf rot, sondern nur ein Kasten im Detailbereich.
 
+### T5-REQ-004: Log der Bearbeitungsschritte
+
+- **User Story:** Als Sachbearbeiter:in möchte ich in der Detailansicht die vollständige Bearbeitungshistorie sehen, damit ich nachvollziehe, wie ein Vorgang bearbeitet wurde.
+- **Akzeptanzkriterien:**
+  1. Gegeben ein Vorgang SCH-2026-00101 mit einem Bearbeitungsschritt: Stage 1 am 03.11.2026 um 08:40, Aktion „erfasst", Notiz „Meldung vollständig, Kostenvoranschlag der Werkstatt liegt vor." Wenn ich die Detailansicht aufrufe, dann sehe ich diesen Eintrag mit Stage-Nummer, Datum, Uhrzeit, Aktion und Notiz.
+- **Status:** offen
+- **Quelle:** Interview vom 2026-11-27
+- **Umgesetzt in:** –
+- **Verifiziert:** –
+
 ## Offene Fragen an die Fachperson
 
 - 
