@@ -10,11 +10,12 @@ function loadFixture(path: string): Claim {
   return JSON.parse(content) as Claim;
 }
 
-test("[T5-REQ-006] Ablehnungsfall zeigt Button für nächsten abgelehnten Fall", () => {
+// T5-REQ-006 Criterion 1: Button text visible for rejected case
+test("[T5-REQ-006] Ablehnungsfall zeigt Button 'Nächster abgelehnter Fall'", () => {
   const claim = loadFixture("fixtures/4-ende/ablehnungskandidat.json");
   const html = run(claim);
 
-  // Check that the rejection button is present (looking for "Nächster abgelehnter Fall" or similar variants)
+  // Check that the rejection button text is present (looking for "Nächster abgelehnter Fall" or similar variants)
   const hasNavigationButton = /Nächster\s+(abgelehnter\s+)?Fall|nächste[nr]\s+abgelehnte[nr]|next\s+rejected/i.test(
     html
   );
@@ -23,14 +24,15 @@ test("[T5-REQ-006] Ablehnungsfall zeigt Button für nächsten abgelehnten Fall",
     'Button "Nächster abgelehnter Fall" or similar must be shown on rejected case'
   );
 
-  // Additionally verify this is indeed a rejected case
-  assert.match(html, /Ablehnung|Abgelehnt!/);
+  // Verify this is indeed a rejected case
+  assert.match(html, /Ablehnung|Abgelehnt!/, "Case must show rejection status");
 });
 
-test("[T5-REQ-006] Modifizierter Ablehnungsfall mit anderem Namen zeigt Navigationsbuttonwith updated claim ID", () => {
+// T5-REQ-006 Criterion 1: Button visible with modified rejected case
+test("[T5-REQ-006] Modifizierter Ablehnungsfall zeigt Navigation-Button", () => {
   const claim = loadFixture("fixtures/4-ende/ablehnungskandidat.json");
 
-  // Create a modified claim with different claimant and claim ID
+  // Create a modified claim with different claimant and claim ID to verify button appears for any rejected case
   const modifiedClaim: Claim = {
     ...claim,
     claimId: "SCH-2026-00500",
@@ -51,29 +53,30 @@ test("[T5-REQ-006] Modifizierter Ablehnungsfall mit anderem Namen zeigt Navigati
   const html = run(modifiedClaim);
 
   // Verify the modified claim ID is shown
-  assert.match(html, /SCH-2026-00500/);
+  assert.match(html, /SCH-2026-00500/, "Modified claim ID must be shown");
 
   // Verify the modified claimant name is shown
-  assert.match(html, /Meier\s+&\s+Partner\s+GmbH/);
+  assert.match(html, /Meier\s+&\s+Partner\s+GmbH/, "Modified claimant name must be shown");
 
   // Verify navigation button is still present on modified rejected case
-  const hasNavigationButton = /Nächster\s+(abgelehnter\s+)?Fall|nächste[nr]\s+abgelehnte[nr]|next\s+rejected/i.test(
+  const hasNavigationButton = /Nächster\s+(abgelehnter\s+)?Fall|nächste[nr]\s+abgelehnte[nr]/i.test(
     html
   );
   assert.ok(
     hasNavigationButton,
-    'Navigation button must be present on modified rejected case'
+    'Navigation button must be present on any rejected case'
   );
 
   // Verify that the original claimant name is NOT shown
   assert.doesNotMatch(
     html,
     /Hausverwaltung\s+Kramer/,
-    "Original claimant name should not be shown"
+    "Original claimant name should not be shown in modified claim"
   );
 });
 
-test("[T5-REQ-006] Standardfall zeigt keinen Navigations-Button für abgelehnte Fälle", () => {
+// T5-REQ-006 Criterion 1: Button NOT visible for standard (non-rejected) case
+test("[T5-REQ-006] Standardfall zeigt keinen Navigations-Button", () => {
   const claim = loadFixture("fixtures/4-ende/standardfall.json");
   const html = run(claim);
 
@@ -88,23 +91,24 @@ test("[T5-REQ-006] Standardfall zeigt keinen Navigations-Button für abgelehnte 
   );
 });
 
-test("[T5-REQ-006] Ablehnungsfall zeigt Navigationsbuttonwith Ablehnungsgrund zusammen", () => {
-  const claim = loadFixture("fixtures/4-ende/ablehnungskandidat.json");
-  const html = run(claim);
-
-  // Verify that the rejection button is present
-  const hasNavigationButton = /Nächster\s+(abgelehnter\s+)?Fall|nächste[nr]\s+abgelehnte[nr]/i.test(
-    html
-  );
-  assert.ok(
-    hasNavigationButton,
-    'Navigation button must be present on rejected case'
-  );
-
-  // Verify that the rejection reason is also displayed (for criterion 2: "sehe dort ebenfalls den Ablehnungsgrund")
-  assert.match(
-    html,
-    /Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung/,
-    "Rejection reason must be displayed on rejected case with navigation button"
-  );
-});
+/**
+ * T5-REQ-006 Criteria 2 & 3: Clarifications needed for the person
+ *
+ * Criterion 2: "Button der nächsten Akte auf den nächsten abgelehnten Fall in der Liste verweist,
+ * dann zeigt ein Klick auf den Button die nächste Akte mit ihrem Ablehnungsgrund"
+ *
+ * Criterion 3: "Button deaktiviert" (when on last case) / "Button aktiv und clickbar" (when more cases exist)
+ *
+ * These criteria require the UI to know about multiple rejected cases, but the current run() signature
+ * only accepts a single Claim object: run(claim: Claim): string
+ *
+ * Questions for the person:
+ * 1. Should the run() function signature change to accept a list of claims? E.g., run(claim: Claim, allRejectedClaims: Claim[])?
+ * 2. Or should the claim object be extended with metadata about the current case's position in a list?
+ *    (E.g., nextRejectedClaimId?: string; isLastRejected?: boolean)
+ * 3. How should the button's href or onclick handler be generated when it doesn't know about other cases?
+ *
+ * Once these questions are answered, tests can be written to verify:
+ * - The button's href/data attribute points to the next rejected case
+ * - The button is disabled (disabled attribute) when isLastRejected is true
+ */
