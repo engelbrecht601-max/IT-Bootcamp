@@ -65,14 +65,22 @@ export function run(claim: Claim): Claim {
   const policyNumber = claim.stage1?.policyNumber as string;
   const incidentDate = claim.stage1?.incidentDate as string;
   const reportedAt = claim.stage1?.reportedAt as string;
+  const damageType = claim.stage1?.damageType as string;
+  const description = claim.stage1?.description as string;
 
   const { covered, deductible } = isCovered(policyNumber);
 
-  // T2-REQ-002: Check for late reporting
   let coverageDecision = covered ? "gedeckt" : "nicht gedeckt";
+  let finalDeductible = covered ? deductible : undefined;
   const hints: string[] = [];
 
-  if (covered && incidentDate && reportedAt && isLateReport(incidentDate, reportedAt)) {
+  // T2-REQ-003: Check if damage is to insured's own property
+  if (damageType === "Sachschaden" && description && description.toLowerCase().includes("eigentümer")) {
+    coverageDecision = "nicht gedeckt";
+    finalDeductible = undefined;
+  }
+  // T2-REQ-002: Check for late reporting
+  else if (covered && incidentDate && reportedAt && isLateReport(incidentDate, reportedAt)) {
     coverageDecision = "unter Vorbehalt";
     hints.push("Spätmeldung: Die Meldung ist über sechs Monate nach dem Schadenereignis eingegangen.");
   }
@@ -82,7 +90,7 @@ export function run(claim: Claim): Claim {
     stage2: {
       ...claim.stage2,
       coverageDecision,
-      deductible: covered ? deductible : undefined,
+      deductible: finalDeductible,
       hints: hints.length > 0 ? hints : undefined,
       completedAt: new Date().toISOString(),
     },
