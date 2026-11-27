@@ -78,9 +78,9 @@ Status: `offen` → `spezifiziert` → `umgesetzt` → `verifiziert`, oder `gest
   1. Gegeben eine Meldung mit Personenschaden "Besucher bricht sich den Arm", wenn die Meldung verarbeitet wird, dann wird die Verletzung "Arm gebrochen" im `stage1`-Block erfasst.
   2. Gegeben eine Meldung mit Sachschaden "Dachziegel fällt auf Auto", wenn die Meldung verarbeitet wird, dann bleibt das Verletzungsfeld leer (null).
   3. Gegeben eine Meldung mit "Hausbrand mit 3 Verletzten", wenn die Meldung verarbeitet wird, dann wird "3 Verletzungen" als Stichwort erfasst.
-- **Status:** spezifiziert
+- **Status:** umgesetzt
 - **Quelle:** Interview vom 2026-11-27
-- **Umgesetzt in:** –
+- **Umgesetzt in:** packages/stage1/src/index.ts
 - **Verifiziert:** –
 
 ## Offene Fragen an die Fachperson
