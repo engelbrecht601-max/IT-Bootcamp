@@ -12,9 +12,9 @@ import { currentDesk, deskTitle, readState, updateFlags } from "../lib/desks.mjs
 import { deskStatus, ROOT } from "../lib/session.mjs";
 
 /** Ab hier bittet Claude von sich aus um /clear, sobald der Schritt fertig ist. */
-export const SOFT_LIMIT = 60_000;
+export const SOFT_LIMIT = 75_000;
 /** Ab hier nimmt die Sitzung keine Eingabe mehr an. Liegt unter dem Auto-Compact (siehe scripts/start.mjs). */
-export const HARD_LIMIT = 90_000;
+export const HARD_LIMIT = 100_000;
 
 // Eindeutige Terminal-Befehle. Bewusst eng, damit kein normaler Satz ("Start das Interview") hängen bleibt.
 const TERMINAL = /^\s*((c?pnp?m|pnbm|npm|npx)(\s|$)|git\s+(add|commit|push|pull|status|log|diff|checkout|clone|merge|reset|stash)\b|cd\s*[\/~.])/i;
@@ -35,7 +35,7 @@ export function decide({ prompt, desk, status, contextTokens = 0, group, admin }
   if (/^\/(clear|exit|quit|compact|help|stand)\b/i.test(text)) return {};
   if (/^(clear|exit|quit|compact|weiter|stand)$/i.test(text)) return { block: `Mit Schrägstrich davor: /${text.toLowerCase()}` };
   if (TERMINAL.test(text)) {
-    return { block: `"${text.split(/\s+/).slice(0, 2).join(" ")}" ist ein Terminal-Befehl. Hier sprichst du mit Claude und brauchst keine Befehle. Tippe /weiter, dann sagt dir Claude den nächsten Schritt.` };
+    return { block: `"${text.split(/\s+/).slice(0, 2).join(" ")}" ist ein Terminal-Befehl. Hier sprichst du mit Claude und brauchst keine Befehle. Hat Claude dich darum gebeten, antworte: „Mach das bitte selbst.“ Sonst tippe /weiter.` };
   }
   if (status.flags.mustClear) {
     return { block: "Deine letzte Anforderung ist fertig und gesichert. Tippe jetzt /clear und danach /weiter. Vorher geht es nicht weiter." };
@@ -51,7 +51,7 @@ export function decide({ prompt, desk, status, contextTokens = 0, group, admin }
     lines.push(`[Sitzungsgröße] etwa ${Math.round(contextTokens / 1000)}.000 Token, gemessen. Fragt die Person nach ihrem Verbrauch, nenn diese Zahl und sonst keine; ab ${SOFT_LIMIT / 1000}.000 kommt /clear.`);
   }
   if (contextTokens >= SOFT_LIMIT) {
-    lines.push(`[Kontext] Die Sitzung ist groß (${Math.round(contextTokens / 1000)}k Token). Bring nur noch den laufenden Schritt zu Ende, sichere mit pnpm sync save und bitte die Person dann, /clear und danach /weiter zu tippen.`);
+    lines.push(`[Kontext] Die Sitzung ist groß (${Math.round(contextTokens / 1000)}k Token). Bring den laufenden Schritt zu Ende. Erst wenn kein Subagent mehr arbeitet und der Schritt fertig ist: sichere mit pnpm sync save und bitte die Person, /clear und danach /weiter zu tippen. Nenn dabei keine Zahlen und nicht das Wort Token.`);
   }
   const ids = [...text.matchAll(/T[1-6]-REQ-[0-9]{3}/gi)].map((m) => m[0].toUpperCase());
   const active = status.next.id;

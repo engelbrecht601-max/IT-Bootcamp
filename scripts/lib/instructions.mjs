@@ -5,6 +5,17 @@ import { boundariesFor } from "./desks.mjs";
 import { bonusCards } from "./bonus.mjs";
 import { brandLine, readBrand } from "./brand.mjs";
 import { ROOT } from "./contract.mjs";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+/** Text der requirements.md eines Packages, um schon gebaute Bonus-Themen nicht noch einmal anzubieten. */
+function requirementsText(pkg) {
+  try {
+    return readFileSync(join(ROOT, pkg, "requirements.md"), "utf8");
+  } catch {
+    return "";
+  }
+}
 
 const today = () => new Date().toISOString().slice(0, 10);
 const END = "Danach ist dieser Schritt fertig. Sag der Person in einem Satz, was jetzt da ist, und dass sie /weiter tippt.";
@@ -24,12 +35,17 @@ function akten(task) {
  */
 function wayOut(next, stuck) {
   const why = stuck.blockers >= 2 ? `Die Prüfung hat ${next.id} schon ${stuck.blockers}-mal zurückgegeben.` : `Dieser Schritt ist für ${next.id} zum ${stuck.count}. Mal dran.`;
+  const several = (next.criteria ?? 0) > 1;
+  const optionA = several
+    ? `A) Kleiner schneiden: Zeig der Person die ${next.criteria} Kriterien nummeriert in Alltagssprache und frag, welches EINE bleiben soll. Empfiehl das, an dem es nicht hängt. Die anderen wandern als je eine Zeile nach ideen.md, die Tests dazu löscht du. Dann \`pnpm req set ${next.id} offen\`.`
+    : `A) Einfacher fassen: Es gibt nur ein Kriterium, weglassen geht also nicht. Formuliere es mit der Person enger: ein einziger konkreter Fall mit festen Werten aus der Musterakte statt einer allgemeinen Regel. Sag ihr in einem Satz, was dadurch wegfällt, und notier das in ideen.md. Dann \`pnpm req set ${next.id} offen\`.`;
   return `ZUERST: AUSWEG ANBIETEN. ${why}
-Versuch es nicht einfach noch einmal. Sag der Person in einem Satz, woran es hängt, und biete genau diese drei Wege an (A empfohlen). Warte auf ihre Wahl:
-A) Kleiner schneiden: nur das erste Akzeptanzkriterium bleibt, der Rest wandert als Idee nach ideen.md. Dann \`pnpm req set ${next.id} offen\`, und die Person tippt /weiter.
+Versuch es nicht einfach noch einmal. Sag der Person in einem Satz und ohne Fachwörter, woran es hängt, und biete genau diese vier Wege an (A empfohlen). Warte auf ihre Wahl und wechsle den Weg nicht von dir aus:
+${optionA}
 B) Streichen: \`pnpm req set ${next.id} gestrichen\`. Mit /weiter kommt eine neue, einfachere Anforderung zum selben Fall.
 C) Hilfe: Die Workshop-Leitung sieht in ihrer Übersicht schon, dass es hier hängt. Die Person hebt die Hand.
-Wählt die Person keinen der Wege und will es noch einmal versuchen, gilt die Anweisung darunter.
+D) Noch ein Versuch, so wie es ist: \`pnpm req retry ${next.id}\`, dann gilt die Anweisung darunter.
+Nach A, B oder D beginnt die Zählung neu: Der Ausweg kommt nicht sofort wieder. Nach A oder B sagst du nur noch, was sich geändert hat, und dass die Person /weiter tippt.
 
 `;
 }
@@ -61,7 +77,8 @@ function stepInstructions(next, desk, verified) {
 
    **Fachperson:** <Antwort>
 6. Zeig der Person die Antwort wörtlich. Leite noch keine Anforderung ab. Die Fachperson antwortet ausführlich und nennt oft gleich, was an einer Regel dranhängt: Eine gute Frage reicht meist für eine ganze Anforderung.
-Sobald genug gefragt ist, sagt \`pnpm next\` den nächsten Schritt. Weitere Fragen an die Fachperson gehen auch später jederzeit.`;
+7. Hat die Person damit die fehlenden ${next.missing} Frage(n) gestellt, sag ihr genau das: "Das Interview ist gesichert. Tippe jetzt /clear und danach /weiter, dann schreiben wir deine erste Anforderung auf." Vorher bittest du nach jeder Antwort nur um die nächste Frage.
+Weitere Fragen an die Fachperson gehen auch später jederzeit.`;
 
     case "anforderung": {
       const bonus = next.testCase === "Bonus";
@@ -71,7 +88,7 @@ Musterakten: ${akten(next.task)}.
 1. ${
         bonus
           ? `Zeig der Person diese Themenkarten, jede mit Titel und Frage, und dazu ihre eigenen Ideen aus ${pkg}/ideen.md, falls es die Datei gibt:
-${bonusCards(next.task, verified).map((c) => `   - ${c.title}: ${c.text}`).join("\n")}
+${bonusCards(next.task, verified, 3, requirementsText(pkg)).map((c) => `   - ${c.title}: ${c.text}`).join("\n")}
    Sie wählt eine Karte, eine eigene Idee oder etwas ganz anderes. Sag dazu: Im Bonus gibt es kein Richtig, hier darf eure Gruppe anders aussehen als die anderen. Die Karte nennt nur das Thema; was gilt, fragt die Person die Fachperson (Ablauf wie im Interview), dann sagt sie in ihren Worten, was die Station können soll.`
           : `Frag die Person: "Was soll im ${next.testCase} passieren?" Sie sagt es in ihren Worten.`
       }
@@ -94,7 +111,7 @@ ${END}`;
 2. Braucht die Anforderung ein Feld, das im Contract fehlt (\`pnpm contracts:build\`, dann contracts/claim.schema.json)? Dann leg es selbst an, ohne die Person nach Feldnamen zu fragen:
    echo '{"requirementId":"${next.id}","rationale":"<ein Satz>","fragment":{"properties":{"stage${next.task}":{"properties":{"<feld>":{"description":"<deutsch>","type":"<typ>"}}}}}}' | pnpm contracts:add -
    ${UI_TASKS.includes(next.task) ? "Dieser Task hat keinen eigenen Block. Fehlt eine Angabe: `pnpm wunsch add <Task 1–4> \"<was fehlt und wofür>\"` und ohne das Feld weiterarbeiten." : "Liegt das Feld im Block einer anderen Station, schickt das Skript von selbst einen Wunsch dorthin. Dann ohne das Feld weiterarbeiten."}
-3. Ruf den Subagenten \`test-author\` mit genau der ID ${next.id} im Vordergrund auf (Parameter \`run_in_background: false\`). Schreib die Tests nicht selbst.
+3. Ruf den Subagenten \`test-author\` mit genau der ID ${next.id} im Vordergrund auf (Parameter \`run_in_background: false\`). Schreib die Tests nicht selbst. Gibt es schon Tests mit dieser ID, die nicht mehr zu den Kriterien passen (nach dem Kleinerschneiden), sag ihm, dass er sie ersetzen soll.
 4. \`pnpm test:req ${next.id}\`: Die Tests müssen laufen und rot sein, weil die Umsetzung fehlt. Syntax- und Importfehler lässt du den test-author beheben.
 5. \`pnpm req set ${next.id} spezifiziert\`.
 Sag der Person in zwei Sätzen, welche Fälle jetzt geprüft werden. ${END}`;
@@ -110,6 +127,15 @@ Sag der Person in zwei Sätzen, welche Fälle jetzt geprüft werden. ${END}`;
 ${END}`;
 
     case "pruefen":
+      if (next.blocker) {
+        return `NACHBESSERN: ${next.id} (${pkg}). Die Prüfung hat etwas gefunden: ${next.blocker}
+
+1. Ruf den Prüfer jetzt NICHT noch einmal auf: Am Stand hat sich nichts geändert, er fände dasselbe.
+2. Sag der Person in ein, zwei Sätzen ohne Fachwörter, was nicht stimmt.
+3. Liegt es am Code: Behebe es selbst, \`pnpm test:req ${next.id}\` grün, dann \`pnpm req set ${next.id} umgesetzt\` und erst danach den Subagenten \`verifier\` mit der ID ${next.id} im Vordergrund aufrufen (Parameter \`run_in_background: false\`).
+4. Liegt es an den Tests oder an der Anforderung: Das entscheidet die Person fachlich, nicht du. Frag sie mit A oder B, pass das Kriterium an und \`pnpm req set ${next.id} offen\`. Dann tippt sie /weiter, und die Tests entstehen neu. Die Tests änderst du nie selbst.
+Die Person muss dafür nichts tippen außer ihrer Antwort und /weiter.`;
+      }
       return `PRÜFEN LASSEN: ${next.id} (${pkg}).
 
 1. Ruf den Subagenten \`verifier\` mit genau der ID ${next.id} im Vordergrund auf (Parameter \`run_in_background: false\`). Er kennt den Bauverlauf nicht und versucht, die Umsetzung zu widerlegen. Er trägt sein Ergebnis selbst ein. Prüf nicht selbst.

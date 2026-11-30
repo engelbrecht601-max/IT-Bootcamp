@@ -12,9 +12,9 @@ export const CASES = ["Standardfall", "Grenzfall", "Ablehnungskandidat"];
 export const LEVELS = ["Interview", "Standardfall", "Grenzfall", "Ablehnungsfall", "Übergabe", "Bonus"];
 
 /** Schritte, in denen man sich festfahren kann. Interview und Aufschreiben brauchen von Natur aus mehrere Anläufe. */
-export const LOOP_STEPS = new Set(["tests", "bauen", "pruefen", "sichern"]);
-/** Ab dem wievielten Anlauf desselben Schritts für dieselbe Anforderung der Ausweg angeboten wird. */
-export const STUCK_AFTER = 3;
+export const LOOP_STEPS = new Set(["tests", "bauen", "pruefen"]);
+/** Ab dem wievielten Anlauf desselben Schritts für dieselbe Anforderung der Ausweg angeboten wird. Anläufe sind ein schwaches Zeichen (auch ein /clear mittendrin zählt), Blocker der Prüfung ein starkes. */
+export const STUCK_AFTER = 4;
 /** Zwei Aufrufe desselben Schritts zählen nur dann als zwei Anläufe, wenn so viele Sekunden dazwischenliegen. */
 export const ATTEMPT_GAP_SECONDS = 120;
 /** Ab wie vielen Blockern der Prüfung für dieselbe Anforderung der Ausweg angeboten wird. */
@@ -33,6 +33,18 @@ export function trackAttempt(prev, next, now = new Date().toISOString()) {
   // Wer ungeduldig mehrmals /weiter tippt, während ein Subagent noch arbeitet, hat es nicht mehrmals versucht.
   const quick = prev.lastAt && Date.parse(now) - Date.parse(prev.lastAt) < ATTEMPT_GAP_SECONDS * 1000;
   return { key, count: quick ? prev.count : prev.count + 1, since: prev.since, lastAt: quick ? prev.lastAt : now };
+}
+
+/**
+ * Merker zurücksetzen, sobald sich an einer Anforderung etwas Wesentliches ändert: Die Person hat einen Ausweg
+ * gewählt (Status offen oder gestrichen), will es noch einmal versuchen oder die Prüfung ist bestanden.
+ * Ohne das käme der Ausweg nach jeder Wahl und nach jedem /clear sofort wieder.
+ */
+export function resetStuck(flags = {}, id) {
+  const blockers = { ...(flags.blockers ?? {}) };
+  delete blockers[id];
+  const sameId = flags.attempt?.key?.endsWith(`:${id}`);
+  return { blockers, attempt: sameId ? null : (flags.attempt ?? null), stuck: flags.stuck?.id === id ? null : (flags.stuck ?? null) };
 }
 
 /** true, wenn der vorige Schritt das Interview war und jetzt etwas anderes dran ist: Dann wird der Kontext geleert. */
@@ -102,7 +114,9 @@ export function nextStep({ packages, flags = {}, wishes = [] }) {
       step = "tests";
       hints.push(`${r.id} steht auf spezifiziert, es gibt aber noch keine Tests. Zuerst die Tests.`);
     }
-    return { ...base, step, id: r.id, task: r.task };
+    // Hat die Prüfung einen Blocker notiert, wird erst nachgebessert und nicht einfach noch einmal geprüft.
+    const blocker = step === "pruefen" && /^nein\b/i.test(r.verifiedNote ?? "") ? r.verifiedNote.replace(/^nein,?\s*[0-9-]*:?\s*/i, "") : undefined;
+    return { ...base, step, id: r.id, task: r.task, criteria: r.criteria, ...(blocker ? { blocker } : {}) };
   }
 
   // Nichts in Arbeit: das Package mit dem geringsten Fortschritt ist dran (bei zusammengelegten Stages reihum).

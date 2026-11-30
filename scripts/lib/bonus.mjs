@@ -46,8 +46,10 @@ export const BONUS_CARDS = {
 };
 
 /** Karten eines Tasks, ab der `offset`-ten reihum, damit nicht immer dieselben oben stehen. */
-export function bonusCards(task, offset = 0, count = 3) {
-  const cards = BONUS_CARDS[task] ?? [];
+export function bonusCards(task, offset = 0, count = 3, done = "") {
+  // Karten, deren Titel schon in einer Anforderung vorkommt, sind erledigt und werden nicht noch einmal gezeigt.
+  const seen = done.toLowerCase();
+  const cards = (BONUS_CARDS[task] ?? []).filter((c) => !seen.includes(c.title.toLowerCase().replace(/[!?]/g, "")));
   if (!cards.length) return [];
   return Array.from({ length: Math.min(count, cards.length) }, (_, i) => cards[(offset + i) % cards.length]);
 }

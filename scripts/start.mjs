@@ -194,7 +194,7 @@ function work(desk) {
         BOOTCAMP_DESK: desk.slug,
         ...(group ? { BOOTCAMP_GROUP: group } : {}),
         // Claude fasst etwa 35.000 Token vor dem Fenster zusammen. Bei 140.000 also um 105.000, deutlich nach der
-        // harten Grenze des Hooks (90.000): Vorher kommt /clear, das kostet nichts und verliert nichts.
+        // harten Grenze des Hooks (100.000): Vorher kommt /clear, das kostet nichts und verliert nichts.
         CLAUDE_CODE_AUTO_COMPACT_WINDOW: process.env.CLAUDE_CODE_AUTO_COMPACT_WINDOW || "140000",
         // Keine vorformulierten Eingaben (die Person stellt ihre Fragen selbst) und keine Umfragen mitten im Ablauf.
         CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION: "false",
@@ -216,6 +216,8 @@ function systemPrompt(desk, title) {
     `Du arbeitest mit ${desk.persons.join(" und ")} am Arbeitsplatz "${title}" (${deskPackages(desk).map((p) => `packages/${p}/`).join(", ")}). ` +
     `Die Person ist Fachfrau oder Fachmann für Versicherung und hat noch nie programmiert. ` +
     `Der Ablauf ist fest: Die Person tippt /weiter, du rufst pnpm next auf und führst genau den einen Schritt aus, den es nennt. ` +
+    `Befehle führst du immer selbst aus: Bitte die Person nie, einen Befehl zu tippen, eine Datei zu öffnen, Tests zu ändern oder Code zu schreiben. Sie tippt nur normale Sätze und /weiter, /clear, /stand, /erklaer. ` +
+    `Sprich sie mit "du" an, nie mit "Sie" und nie in der dritten Person. Solange ein Subagent arbeitet, sagst du nur, dass er arbeitet, und forderst zu nichts auf. ` +
     `Halte dich an die Regeln in CLAUDE.md, vor allem an "So sprichst du mit der Person".`
   );
 }

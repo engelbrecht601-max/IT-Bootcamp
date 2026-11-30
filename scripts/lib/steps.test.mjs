@@ -94,7 +94,7 @@ test("spezifiziert ohne Tests: erst die Tests, egal wie der Status dahin kam", (
 });
 
 // ── Festgefahren: Zähler und Ausweg ──────────────────────────────────────────
-import { clearAfterInterview, stuckInfo, trackAttempt, STUCK_AFTER } from "./steps.mjs";
+import { clearAfterInterview, resetStuck, stuckInfo, trackAttempt, STUCK_AFTER } from "./steps.mjs";
 import { BONUS_CARDS, bonusCards } from "./bonus.mjs";
 
 test("trackAttempt zählt denselben Schritt derselben Anforderung hoch und beginnt sonst neu", () => {
@@ -131,7 +131,7 @@ test("instructions stellt den Ausweg vor die Anweisung, wenn es hängt", () => {
   const next = { step: "bauen", id: "T3-REQ-002", task: 3 };
   const plain = instructions(next, {});
   assert.ok(plain.startsWith("UMSETZEN"));
-  const stuck = instructions(next, {}, { stuck: { count: 3, blockers: 0 } });
+  const stuck = instructions(next, {}, { stuck: { count: 4, blockers: 0 } });
   assert.ok(stuck.startsWith("ZUERST: AUSWEG ANBIETEN"));
   assert.match(stuck, /pnpm req set T3-REQ-002 offen/);
   assert.match(stuck, /pnpm req set T3-REQ-002 gestrichen/);
@@ -163,4 +163,49 @@ test("nach dem Interview wird einmal der Kontext geleert, bevor die erste Anford
   assert.equal(clearAfterInterview(undefined, { step: "anforderung", task: 1 }), false);
   assert.match(instructions({ step: "clear", after: "interview" }, {}), /Interview ist gesichert/);
   assert.match(instructions({ step: "clear" }, {}), /letzte Anforderung/);
+});
+
+test("resetStuck: nach der Wahl eines Auswegs beginnt die Zählung für diese Anforderung neu", () => {
+  const flags = { blockers: { "T4-REQ-002": 3, "T4-REQ-004": 1 }, attempt: { key: "pruefen:T4-REQ-002", count: 5 }, stuck: { id: "T4-REQ-002" } };
+  assert.deepEqual(resetStuck(flags, "T4-REQ-002"), { blockers: { "T4-REQ-004": 1 }, attempt: null, stuck: null });
+  const other = resetStuck(flags, "T4-REQ-004");
+  assert.deepEqual(other.attempt, flags.attempt);
+  assert.deepEqual(other.stuck, flags.stuck);
+  assert.equal(stuckInfo({ ...flags, ...resetStuck(flags, "T4-REQ-002") }, { step: "pruefen", id: "T4-REQ-002" }), undefined);
+});
+
+test("festgefahren gilt nie für eine schon geprüfte Anforderung, die nur noch gesichert wird", () => {
+  assert.equal(stuckInfo({ blockers: { "T5-REQ-004": 3 } }, { step: "sichern", id: "T5-REQ-004" }), undefined);
+  assert.equal(trackAttempt(undefined, { step: "sichern", id: "T5-REQ-004" }), undefined);
+});
+
+test("Ausweg: bei einem einzigen Kriterium enger fassen, bei mehreren wählt die Person, welches bleibt", () => {
+  const one = instructions({ step: "pruefen", id: "T4-REQ-002", task: 4, criteria: 1 }, {}, { stuck: { count: 1, blockers: 2 } });
+  assert.match(one, /A\) Einfacher fassen: Es gibt nur ein Kriterium/);
+  assert.doesNotMatch(one, /Kleiner schneiden/);
+  const three = instructions({ step: "pruefen", id: "T4-REQ-002", task: 4, criteria: 3 }, {}, { stuck: { count: 1, blockers: 2 } });
+  assert.match(three, /A\) Kleiner schneiden: Zeig der Person die 3 Kriterien/);
+  assert.match(three, /pnpm req retry T4-REQ-002/);
+});
+
+test("nach einem Blocker wird erst nachgebessert und nicht einfach noch einmal geprüft", () => {
+  const pkgs = [{ task: 3, verified: 1, questions: 3, reqs: [], active: [{ id: "T3-REQ-002", status: "umgesetzt", criteria: 2, verifiedNote: "nein, 2026-11-30: Fußgelenk steht nirgends im Interview" }] }];
+  const next = nextStep({ packages: pkgs });
+  assert.equal(next.step, "pruefen");
+  assert.equal(next.blocker, "Fußgelenk steht nirgends im Interview");
+  assert.equal(next.criteria, 2);
+  const text = instructions(next, {});
+  assert.ok(text.startsWith("NACHBESSERN"));
+  assert.match(text, /Ruf den Prüfer jetzt NICHT noch einmal auf/);
+  const clean = nextStep({ packages: [{ ...pkgs[0], active: [{ id: "T3-REQ-002", status: "umgesetzt", criteria: 2, verifiedNote: "–" }] }] });
+  assert.equal(clean.blocker, undefined);
+  assert.ok(instructions(clean, {}).startsWith("PRÜFEN LASSEN"));
+});
+
+test("Bonus: eine Karte, die schon als Anforderung dasteht, wird nicht noch einmal angeboten", () => {
+  const all = bonusCards(3, 0, 5).map((c) => c.title);
+  assert.ok(all.includes("Mitverschulden"));
+  const rest = bonusCards(3, 0, 5, "### T3-REQ-004: Mitverschulden berücksichtigen").map((c) => c.title);
+  assert.equal(rest.includes("Mitverschulden"), false);
+  assert.equal(rest.length, all.length - 1);
 });

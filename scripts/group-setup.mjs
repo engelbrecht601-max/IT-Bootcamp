@@ -38,6 +38,18 @@ export function settingsFor(group) {
         "Bash(pnpm typecheck)",
         "Bash(pnpm run doctor)",
         "Bash(pnpm conformance *)",
+        "Bash(pnpm probe *)",
+        // Lesen ist überall erlaubt, auch im Gruppenstand und über absolute Pfade. Ohne diese Einträge fragt
+        // Claude Code bei jedem Subagenten nach ("Do you want to proceed?"), und niemand am Tisch weiß, was gemeint ist.
+        "Read(//home/node/workspace/**)",
+        "Read(//home/node/desks/**)",
+        "Bash(ls *)",
+        "Bash(cat *)",
+        "Bash(grep *)",
+        "Bash(head *)",
+        "Bash(tail *)",
+        "Bash(wc *)",
+        "Bash(node --check *)",
         "Bash(git status *)",
         "Bash(git diff *)",
         "Bash(git log *)",
