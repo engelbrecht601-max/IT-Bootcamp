@@ -13,7 +13,7 @@ Zeigt Sachbearbeitenden den Vorgang über alle vier Stages hinweg.
 ## Daten und Vorschau
 
 - Die Musterakten in `fixtures/` zeigen jeden Zustand einer Akte, eine pro Stage-Grenze und Testfall. `akten/eingang/` enthält dieselben Akten nach Zustand sortiert. So entsteht die Oberfläche, bevor die Stages fertig sind.
-- `pnpm vorschau` zeigt im Browser die Startseite aus `overview()` und jede Musterakte, so wie `run()` sie darstellt. Die Vorschau gibt nichts vor: keine Schrift, keine Farben, keine Breite. Wie es aussieht, entscheidet ihr. Solange `overview()` fehlt, steht dort eine schlichte Linkliste. Die Adresse nennt das Skript; neu laden zeigt den aktuellen Stand.
+- `pnpm vorschau` zeigt im Browser die Startseite aus `overview()` und jede Musterakte, so wie `run()` sie darstellt. Die Vorschau gibt nichts vor: keine Schrift, keine Farben, keine Breite. Wie es aussieht, entscheidet ihr. Solange `overview()` fehlt, steht dort eine schlichte Linkliste. Die Detailansicht braucht einen eigenen Link zurück zur Startseite (`../../`), wenn `run()` eine ganze Seite liefert. Die Adresse nennt das Skript; neu laden zeigt den aktuellen Stand.
 - Welche Felder es gibt, steht in `contracts/claim.schema.json` (`pnpm contracts:build`). Die Beschreibungen dort sind deutsch und taugen als Beschriftung.
 - Die Oberfläche hat keinen eigenen Block im Claim. Fehlt eine Angabe: `pnpm wunsch add <Task 1–4> "<was fehlt und wofür>"`. Der Wunsch landet beim Arbeitsplatz, dem der Block gehört.
 

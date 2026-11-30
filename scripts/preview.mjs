@@ -21,8 +21,12 @@ const page = (title, body) =>
   `<body style="font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;line-height:1.5">${body}</body></html>`;
 // Rahmen für alles, was die Gruppe selbst rendert: keine Schrift, keine Breite, keine Farben. So sieht
 // jede Gruppe aus, wie sie es gebaut hat, und nicht wie die Vorschau.
-const frame = (title, body) =>
-  `<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><body>${body}</body></html>`;
+// Liefert die Gruppe schon eine ganze Seite (mit <!doctype> oder <html>), geht sie unverändert durch.
+const isDocument = (html) => /^\s*(<!doctype|<html)/i.test(html);
+const frame = (title, body, own = body) =>
+  isDocument(own)
+    ? own
+    : `<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><body>${body}</body></html>`;
 const NOT_IMPLEMENTED = /noch nicht implementiert/i;
 const render = (...args) => spawnSync(process.execPath, ["--import", "tsx", "scripts/lib/render-child.mjs", ...args], { cwd: ROOT, encoding: "utf8" });
 const notYet = (res) => `<p style="background:#fff3cd;padding:1rem;border-radius:.5rem">Noch nichts zu sehen: ${esc(res.stderr || "unbekannter Fehler")}</p>`;
@@ -38,7 +42,7 @@ const server = createServer((req, res) => {
     if (!existsSync(file)) return send(page("Nicht gefunden", "<p>Diese Akte gibt es nicht.</p>"), 404);
     const out = render("ui", file);
     const back = '<p><a href="../../">← alle Akten</a></p>';
-    return send(out.status === 0 ? frame(`${parts[2]} (${parts[1]})`, back + out.stdout) : page(`${parts[2]} (${parts[1]})`, back + notYet(out)));
+    return send(out.status === 0 ? frame(`${parts[2]} (${parts[1]})`, back + out.stdout, out.stdout) : page(`${parts[2]} (${parts[1]})`, back + notYet(out)));
   }
   if (parts[0] === "formular" && hasIntake) {
     if (req.method === "POST") {
@@ -55,7 +59,7 @@ const server = createServer((req, res) => {
   }
   // Startseite: Hat die Gruppe overview() umgesetzt, kommt die ganze Seite von ihr.
   const own = render("overview");
-  if (own.status === 0) return send(frame("Vorgänge", own.stdout + (hasIntake ? '<p><a href="formular">Meldeformular</a></p>' : "")));
+  if (own.status === 0) return send(frame("Vorgänge", own.stdout + (hasIntake ? '<p><a href="formular">Meldeformular</a></p>' : ""), own.stdout));
   const ownError = NOT_IMPLEMENTED.test(own.stderr ?? "") ? "" : notYet(own);
   const fixtures = loadFixtures(join(ROOT, "fixtures"));
   const rows = fixtures.map((f) => `<li><a href="akte/${f.boundary}/${f.testCase}">${esc(f.testCase)}</a> · Zustand ${esc(f.boundary)}</li>`).join("");
