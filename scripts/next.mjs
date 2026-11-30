@@ -14,7 +14,7 @@ const { next, line, wishes, flags } = deskStatus(desk);
 // Nach dem Interview ist die Sitzung groß: Jede Antwort der Fachperson steht mehrfach im Verlauf.
 // Das Protokoll liegt in interview.md, also wird vor der ersten Anforderung einmal geleert.
 if (clearAfterInterview(flags.lastStep, next)) {
-  updateFlags(desk.slug, { mustClear: true, lastStep: next.step });
+  updateFlags(desk.slug, { mustClear: true, clearReason: "interview", lastStep: next.step });
   console.log(`ARBEITSPLATZ: ${desk.persons.join(" & ")} · ${deskTitle(desk)}`);
   console.log(`\n${instructions({ ...next, step: "clear", after: "interview" }, desk)}`);
   process.exit(0);
@@ -27,4 +27,4 @@ console.log(`STAND: ${line}`);
 for (const h of next.hints) console.log(`HINWEIS: ${h}`);
 for (const w of wishes.answered) console.log(`ANTWORT auf deinen Wunsch ${w.id} (${w.text}): ${w.answer}`);
 markWishesSeen(wishes.answered.map((w) => w.id));
-console.log(`\n${instructions(next, desk, { stuck, verified: flags.published?.length ?? 0 })}`);
+console.log(`\n${instructions(next.step === "clear" && flags.clearReason === "interview" ? { ...next, after: "interview" } : next, desk, { stuck, verified: flags.published?.length ?? 0 })}`);
