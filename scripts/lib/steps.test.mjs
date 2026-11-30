@@ -98,12 +98,18 @@ import { clearAfterInterview, stuckInfo, trackAttempt, STUCK_AFTER } from "./ste
 import { BONUS_CARDS, bonusCards } from "./bonus.mjs";
 
 test("trackAttempt zählt denselben Schritt derselben Anforderung hoch und beginnt sonst neu", () => {
-  const first = trackAttempt(undefined, { step: "bauen", id: "T3-REQ-002" }, "t0");
-  assert.deepEqual(first, { key: "bauen:T3-REQ-002", count: 1, since: "t0" });
-  const second = trackAttempt(first, { step: "bauen", id: "T3-REQ-002" }, "t1");
-  assert.deepEqual(second, { key: "bauen:T3-REQ-002", count: 2, since: "t0" });
-  assert.equal(trackAttempt(second, { step: "pruefen", id: "T3-REQ-002" }, "t2").count, 1);
-  assert.equal(trackAttempt(second, { step: "bauen", id: "T3-REQ-003" }, "t2").count, 1);
+  const [t0, t1, t2] = ["2026-11-30T14:00:00.000Z", "2026-11-30T14:05:00.000Z", "2026-11-30T14:10:00.000Z"];
+  const first = trackAttempt(undefined, { step: "bauen", id: "T3-REQ-002" }, t0);
+  assert.deepEqual(first, { key: "bauen:T3-REQ-002", count: 1, since: t0, lastAt: t0 });
+  const second = trackAttempt(first, { step: "bauen", id: "T3-REQ-002" }, t1);
+  assert.deepEqual(second, { key: "bauen:T3-REQ-002", count: 2, since: t0, lastAt: t1 });
+  assert.equal(trackAttempt(second, { step: "pruefen", id: "T3-REQ-002" }, t2).count, 1);
+  assert.equal(trackAttempt(second, { step: "bauen", id: "T3-REQ-003" }, t2).count, 1);
+  // Ungeduldiges Tippen innerhalb von zwei Minuten zählt nicht als neuer Anlauf.
+  const impatient = trackAttempt(second, { step: "bauen", id: "T3-REQ-002" }, "2026-11-30T14:05:40.000Z");
+  assert.equal(impatient.count, 2);
+  assert.equal(trackAttempt(impatient, { step: "bauen", id: "T3-REQ-002" }, "2026-11-30T14:06:30.000Z").count, 2);
+  assert.equal(trackAttempt(impatient, { step: "bauen", id: "T3-REQ-002" }, "2026-11-30T14:07:01.000Z").count, 3);
 });
 
 test("trackAttempt zählt Interview und Aufschreiben nicht", () => {

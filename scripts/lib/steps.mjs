@@ -15,6 +15,8 @@ export const LEVELS = ["Interview", "Standardfall", "Grenzfall", "Ablehnungsfall
 export const LOOP_STEPS = new Set(["tests", "bauen", "pruefen", "sichern"]);
 /** Ab dem wievielten Anlauf desselben Schritts für dieselbe Anforderung der Ausweg angeboten wird. */
 export const STUCK_AFTER = 3;
+/** Zwei Aufrufe desselben Schritts zählen nur dann als zwei Anläufe, wenn so viele Sekunden dazwischenliegen. */
+export const ATTEMPT_GAP_SECONDS = 120;
 /** Ab wie vielen Blockern der Prüfung für dieselbe Anforderung der Ausweg angeboten wird. */
 export const STUCK_BLOCKERS = 2;
 /** Minuten ohne gesicherten Fortschritt, ab denen ein Arbeitsplatz in der Übersicht auffällt. */
@@ -27,7 +29,10 @@ export const IDLE_WARN_MINUTES = 20;
 export function trackAttempt(prev, next, now = new Date().toISOString()) {
   if (!LOOP_STEPS.has(next.step) || !next.id) return undefined;
   const key = `${next.step}:${next.id}`;
-  return prev?.key === key ? { key, count: prev.count + 1, since: prev.since } : { key, count: 1, since: now };
+  if (prev?.key !== key) return { key, count: 1, since: now, lastAt: now };
+  // Wer ungeduldig mehrmals /weiter tippt, während ein Subagent noch arbeitet, hat es nicht mehrmals versucht.
+  const quick = prev.lastAt && Date.parse(now) - Date.parse(prev.lastAt) < ATTEMPT_GAP_SECONDS * 1000;
+  return { key, count: quick ? prev.count : prev.count + 1, since: prev.since, lastAt: quick ? prev.lastAt : now };
 }
 
 /** true, wenn der vorige Schritt das Interview war und jetzt etwas anderes dran ist: Dann wird der Kontext geleert. */
