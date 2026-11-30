@@ -14,6 +14,7 @@ import { createInterface } from "node:readline";
 import { TASKS } from "./lib/tasks.mjs";
 import { deskPackages, deskTitle, planFor, readState, writeState } from "./lib/desks.mjs";
 import { deskOf, joinDesk, prepareDesk, register, registered, startGroup } from "./lib/lobby.mjs";
+import { PALETTE, TONES, makeBrand } from "./lib/brand.mjs";
 import { identityEnv, ROOT } from "./lib/session.mjs";
 
 // Der Zustand der Gruppe hängt am Repo. Wer das Terminal woanders öffnet oder "start" aus einem anderen
@@ -150,11 +151,32 @@ async function lobby(me) {
       const ok = await ask(`${names.length} Person(en): ${names.join(", ")}. Sind das alle? (j/n) `);
       if (ok === "__started__") return readState();
       if (/^j/i.test(ok ?? "")) {
+        const brand = await askBrand();
+        if (readState().started) return readState();
         say("Aufgaben werden verteilt …");
-        return startGroup({ root: ROOT, group });
+        return startGroup({ root: ROOT, group, brand });
       }
     }
   }
+}
+
+/**
+ * Die Marke der Gruppe: Name, zwei Farben, Ton. Die Person, die "start" getippt hat, fragt den Tisch.
+ * Enter ohne Eingabe nimmt den Vorschlag. Die Oberfläche verwendet die Marke ab der ersten Anforderung.
+ */
+async function askBrand() {
+  say(`\n${bold("Eure Versicherung bekommt ein Gesicht.")} Entscheidet kurz gemeinsam am Tisch, es dauert eine Minute.`);
+  say("Rot, Gelb und Grün fehlen mit Absicht: Die brauchen wir später für den Status eines Vorgangs.\n");
+  const name = await ask("Wie heißt eure Versicherung? ");
+  const colors = PALETTE.map((c, i) => `${i + 1} ${c.name}`).join(" · ");
+  say(`\nFarben: ${colors}`);
+  const color = await ask("Hauptfarbe (Nummer): ");
+  const accent = await ask("Zweite Farbe (Nummer): ");
+  say(`\nTon: ${TONES.map((t, i) => `${i + 1} ${t.name} (${t.hint})`).join(" · ")}`);
+  const tone = await ask("Wie spricht eure Versicherung (Nummer)? ");
+  const brand = makeBrand({ name: name ?? "", color, accent, tone }, group);
+  say(`\n${bold(brand.name)} · ${brand.color.name} und ${brand.accent.name} · Ton: ${brand.tone}`);
+  return brand;
 }
 
 /** Öffnet Claude am Arbeitsplatz. Nach /exit geht es mit Enter wieder hinein; eine nackte Shell sieht niemand. */

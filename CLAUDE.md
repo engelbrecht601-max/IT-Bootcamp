@@ -27,6 +27,7 @@ Jede Person hat genau einen Arbeitsplatz. Wie die Tasks verteilt werden, hängt 
 
 - **Anmelden:** Im Terminal fragt `scripts/start.mjs` nur nach dem Vornamen. Sind alle da, tippt eine Person `start`. Das Setup verteilt die Tasks, legt für jede Person einen eigenen Arbeitsstand an (`~/desks/<name>`, eigener Branch) und die passenden Musterakten bereit (`akten/`), und öffnet Claude.
 - **Eigener Arbeitsstand:** Niemand sieht die halbfertige Arbeit oder die roten Tests einer anderen Person. In den gemeinsamen Stand der Gruppe kommt nur, was geprüft ist.
+- **Marke:** Beim Start legt die Gruppe gemeinsam Name, zwei Farben und Ton ihrer Versicherung fest (`marke.json` an der Wurzel). Oberfläche und Meldeformular verwenden sie ab der ersten Anforderung. Rot, Gelb und Grün gehören dem Status.
 - **Schreiben nur in die eigenen Packages.** Die anderen lesen: ja. Ändern: nie. Ein Hook setzt das durch.
 
 ## Der Ablauf: `/weiter`

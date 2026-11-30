@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Galerie · AI Factory Workshop</title>
+<style>
+  :root { --bg:#f3f6f7; --surface:#fff; --ink:#14212b; --muted:#5b6b78; --line:#c9d4da; --accent:#0b6e7f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f171c; --surface:#16222a; --ink:#e3ebef; --muted:#93a4b0; --line:#2d3d47; --accent:#55b9c9; } }
+  * { box-sizing: border-box; }
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: var(--ink); background: var(--bg); }
+  main { max-width: 110rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+  h1 { font-size: 1.6rem; margin: .25rem 0; }
+  p { margin: 0 0 1rem; color: var(--muted); max-width: 50rem; }
+  a { color: var(--accent); }
+  .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); }
+  figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .6rem .9rem; border-bottom: 1px solid var(--line); font-weight: 600; }
+  figcaption a { font-weight: 400; font-size: .92rem; white-space: nowrap; }
+  /* Jede Oberfläche wird in voller Breite geladen und verkleinert gezeigt, damit man sie nebeneinander vergleichen kann. */
+  .shot { position: relative; height: 0; padding-bottom: 68%; background: #fff; }
+  .shot iframe { position: absolute; top: 0; left: 0; width: 200%; height: 200%; border: 0; transform: scale(.5); transform-origin: 0 0; background: #fff; }
+  .empty { padding: 2rem 1rem; }
+</style>
+</head>
+<body>
+<main>
+  <p style="margin:0"><a href="./">← Startseite</a></p>
+  <h1>Galerie: eine Aufgabe, eure Lösungen</h1>
+  <p>Alle Gruppen hatten dieselben Akten und dieselbe Fachperson. Hier steht die Startseite jeder Oberfläche, so wie die Gruppe sie freigegeben hat. Ein Klick auf „öffnen“ zeigt sie in voller Größe.</p>
+  <div class="grid" id="galerie"></div>
+</main>
+<script>
+  // Gruppen, die gezeigt werden. Standard wie auf der Startseite; für einen anderen Tag: galerie.html?gruppen=1,2,4
+  const wanted = new URLSearchParams(location.search).get("gruppen");
+  const gruppen = wanted ? wanted.split(",").map(Number).filter((n) => n >= 1 && n <= 9) : [1, 2, 3];
+  const host = location.host;
+  document.getElementById("galerie").innerHTML = gruppen.length
+    ? gruppen.map((n) => {
+        const url = `https://app-gruppe${n}.${host}/`;
+        return `<figure><figcaption>Gruppe ${n} <a href="${url}" target="_blank" rel="noopener">öffnen ↗</a></figcaption>` +
+          `<div class="shot"><iframe src="${url}" title="Oberfläche von Gruppe ${n}" loading="lazy"></iframe></div></figure>`;
+      }).join("")
+    : '<p class="empty">Keine Gruppen angegeben.</p>';
+</script>
+</body>
+</html>

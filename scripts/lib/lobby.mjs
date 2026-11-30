@@ -5,6 +5,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { gitIdentity, writeTeam } from "./tasks.mjs";
+import { BRAND_FILE, makeBrand, writeBrand } from "./brand.mjs";
 import { assignDesks, cleanName, desksDir, mainRoot, nameProblem, readState, slug, teamFromDesks, withLock, writeState } from "./desks.mjs";
 
 const same = (a, b) => cleanName(a).toLowerCase() === cleanName(b).toLowerCase();
@@ -64,7 +65,7 @@ export function joinDesk(name, deskSlug, dir) {
  * Startet die Gruppe: Aufteilung berechnen, team.json committen, pro Arbeitsplatz einen Branch und
  * einen Arbeitsstand anlegen. Läuft genau einmal; ein zweiter Aufruf gibt den bestehenden Stand zurück.
  */
-export function startGroup({ root, group = process.env.BOOTCAMP_GROUP, dir, desksRoot = desksDir() } = {}) {
+export function startGroup({ root, group = process.env.BOOTCAMP_GROUP, dir, desksRoot = desksDir(), brand } = {}) {
   const main = mainRoot(root);
   return withLock("state", () => {
     const state = readState(dir);
@@ -77,9 +78,11 @@ export function startGroup({ root, group = process.env.BOOTCAMP_GROUP, dir, desk
     writeTeam(teamFromDesks(desks, group), join(main, "team.json"));
     const id = gitIdentity(group ? `Gruppe ${group}` : "Gruppe", undefined, process.env.DOMAIN || "localhost");
     const ident = { GIT_AUTHOR_NAME: id.name, GIT_AUTHOR_EMAIL: id.email, GIT_COMMITTER_NAME: id.name, GIT_COMMITTER_EMAIL: id.email };
-    git(["add", "--", "team.json"]);
-    if (spawnSync("git", ["diff", "--cached", "--quiet", "--", "team.json"], { cwd: main }).status !== 0) {
-      git(["commit", "--quiet", "--only", "-m", `chore(team): ${desks.length} desks for ${state.lobby.length} people`, "--", "team.json"], ident);
+    // Die Marke der Gruppe gehört in denselben Commit: Jeder Arbeitsstand kennt sie von Anfang an.
+    writeBrand(brand ?? makeBrand({}, group), main);
+    git(["add", "--", "team.json", BRAND_FILE]);
+    if (spawnSync("git", ["diff", "--cached", "--quiet", "--", "team.json", BRAND_FILE], { cwd: main }).status !== 0) {
+      git(["commit", "--quiet", "--only", "-m", `chore(team): ${desks.length} desks for ${state.lobby.length} people`, "--", "team.json", BRAND_FILE], ident);
     }
 
     mkdirSync(desksRoot, { recursive: true });

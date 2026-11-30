@@ -3,6 +3,8 @@
 import { TASKS, UI_TASKS } from "./tasks.mjs";
 import { boundariesFor } from "./desks.mjs";
 import { bonusCards } from "./bonus.mjs";
+import { brandLine, readBrand } from "./brand.mjs";
+import { ROOT } from "./contract.mjs";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const END = "Danach ist dieser Schritt fertig. Sag der Person in einem Satz, was jetzt da ist, und dass sie /weiter tippt.";
@@ -75,7 +77,12 @@ ${bonusCards(next.task, verified).map((c) => `   - ${c.title}: ${c.text}`).join(
       }
 2. Bring es in Form und trag GENAU EINE Anforderung in ${pkg}/requirements.md ein: nächste freie ID, Vorlage aus der Datei, User Story, ein bis drei Akzeptanzkriterien (Gegeben/Wenn/Dann) mit konkreten Werten aus den Musterakten, Status offen, Quelle "Interview vom ${today()}".
 3. Fachliche Regeln kommen nur aus ${pkg}/interview.md. Lies das Protokoll zuerst ganz: Oft steht die Regel schon in einer früheren Antwort. Schick die Person nur dann zur Fachperson zurück, wenn genau für diese eine Anforderung eine Regel fehlt, und dann mit einer einzigen Frage (Ablauf wie im Interview). Was nur für spätere Anforderungen fehlt, kommt als Zeile unter "Offene Fragen an die Fachperson" in ${pkg}/requirements.md. Erfinde nichts.
-4. Zeig der Person die Anforderung in Alltagssprache und hol ihr Okay.
+${
+        UI_TASKS.includes(next.task)
+          ? `   DARSTELLUNG: ${brandLine(readBrand(ROOT))} Bevor du die Anforderung einträgst, stell der Person genau eine Frage dazu, wie es aussehen soll, als A oder B mit je einem Satz, was man dann sieht (zum Beispiel: A eine Tabelle mit einer Zeile je Vorgang, B eine Karte je Vorgang; oder A Spalten je Station, B eine Liste mit Filter). Die beiden Wege müssen zu dieser Anforderung passen und sich deutlich unterscheiden. Ihre Wahl kommt als eigenes Akzeptanzkriterium in die Anforderung. Wie eure Oberfläche aussieht, entscheidet ihr, nicht du: Es gibt keine Standardoptik.
+`
+          : ""
+      }4. Zeig der Person die Anforderung in Alltagssprache und hol ihr Okay.
 5. Weitere Ideen der Person kommen als je eine Zeile nach ${pkg}/ideen.md, nicht als Anforderung. Es ist immer nur eine Anforderung in Arbeit.
 ${END}`;
     }
@@ -96,7 +103,7 @@ Sag der Person in zwei Sätzen, welche Fälle jetzt geprüft werden. ${END}`;
       return `UMSETZEN: ${next.id} (${pkg}), bis die Tests grün sind.
 
 1. Sag der Person in höchstens zwei Sätzen, was du baust. Dann bau es, ohne auf ein Okay zu warten.
-2. Nur in ${pkg}/src/. ${UI_TASKS.includes(next.task) ? "Die Oberfläche liest Akten und schreibt nie in einen Stage-Block. Keine neuen Abhängigkeiten, kein eigener Server: Die Vorschau startet `pnpm vorschau`." : "Die Stage schreibt nur in ihren eigenen Block, hängt genau einen Trace-Eintrag an und löscht nichts."} Kommentar mit der ID an der Stelle, die sie umsetzt: \`// ${next.id}: …\`.
+2. Nur in ${pkg}/src/. ${UI_TASKS.includes(next.task) ? "Die Oberfläche liest Akten und schreibt nie in einen Stage-Block. Keine neuen Abhängigkeiten, kein eigener Server: Die Vorschau startet `pnpm vorschau`. " + brandLine(readBrand(ROOT)) + " Verwende sie in allem, was du baust: Der Name steht sichtbar auf der Seite, die Hauptfarbe trägt Kopf und Überschriften, die zweite Farbe Akzente, der Ton bestimmt die Texte. Rot, Gelb und Grün bleiben dem Status vorbehalten. Nackte Standardtabellen ohne Gestaltung sind keine Lösung." : "Die Stage schreibt nur in ihren eigenen Block, hängt genau einen Trace-Eintrag an und löscht nichts."} Kommentar mit der ID an der Stelle, die sie umsetzt: \`// ${next.id}: …\`.
 3. Die Tests änderst du nicht. Hältst du einen Test für falsch, stopp und sag es der Person in einem Satz: Dann ist die Anforderung unklar.
 4. \`pnpm test:req ${next.id}\` muss grün sein.${next.task <= 4 ? ` Danach \`pnpm conformance ${next.task}\`. Zeigt es ⚠ fehlende Angaben, sag der Person in einem Satz, welche das sind und dass die nächste Station sie vielleicht braucht. Bau sie nicht ungefragt ein: Daraus wird eine eigene Anforderung, wenn die Person das will.` : ""}
 5. \`pnpm req set ${next.id} umgesetzt <geänderte Dateien>\`. Auslegungsentscheidungen kommen als Zitatblock (\`> …\`) unter die Anforderung.

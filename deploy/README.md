@@ -214,6 +214,7 @@ docker compose exec gruppe3 bash -c 'cd ~/workspace && node scripts/start.mjs --
 docker compose down                             # alles stoppen, Volumes bleiben
 ./collect.sh                                    # Gruppen- und Arbeitsplatz-Branches sichern (Bundles in /srv/aifactory/sammlung, Branches im Host-Repo)
 ./collect.sh --push                             # zusätzlich mit deinem Git-Zugang nach GitHub pushen
+./galerie.sh                                    # zum Abschluss: freigegebene Oberfläche jeder Gruppe zeigen, alle nebeneinander unter /galerie.html (./galerie.sh stop beendet)
 ./message.sh alle "Um 12:30 Mittagspause"         # Nachricht an alle Gruppen (oder: 2, 1,3)
 ```
 
