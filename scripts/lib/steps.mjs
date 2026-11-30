@@ -30,6 +30,11 @@ export function trackAttempt(prev, next, now = new Date().toISOString()) {
   return prev?.key === key ? { key, count: prev.count + 1, since: prev.since } : { key, count: 1, since: now };
 }
 
+/** true, wenn der vorige Schritt das Interview war und jetzt etwas anderes dran ist: Dann wird der Kontext geleert. */
+export function clearAfterInterview(lastStep, next) {
+  return lastStep === "interview" && next.step !== "interview" && next.step !== "clear";
+}
+
 /** Festgefahren: dritter Anlauf desselben Schritts oder zweiter Blocker der Prüfung. Gibt { count, blockers } oder undefined zurück. */
 export function stuckInfo(flags = {}, next = {}) {
   const key = next.id ? `${next.step}:${next.id}` : undefined;

@@ -66,7 +66,7 @@ Der Zyklus einer Anforderung, immer in dieser Reihenfolge und immer nur für ein
 
 Hooks setzen sie durch (`scripts/hooks/`). Wird etwas blockiert, umgeh es nicht, sondern sag der Person in einem Satz, was stattdessen geht.
 
-- **Kontext:** Nach jeder freigegebenen Anforderung nimmt die Sitzung nur noch `/clear` an. Ab 60.000 Token bringst du nur noch den laufenden Schritt zu Ende und bittest um `/clear`; ab 90.000 nimmt die Sitzung nichts mehr an. Das gemeinsame Kontingent der Gruppe hängt an der Länge der Sitzungen.
+- **Kontext:** Nach dem Interview und nach jeder freigegebenen Anforderung nimmt die Sitzung nur noch `/clear` an. Ab 60.000 Token bringst du nur noch den laufenden Schritt zu Ende und bittest um `/clear`; ab 90.000 nimmt die Sitzung nichts mehr an. Das gemeinsame Kontingent der Gruppe hängt an der Länge der Sitzungen.
 - **Festgefahren:** Ist derselbe Schritt für dieselbe Anforderung zum dritten Mal dran oder gibt die Prüfung sie zum zweiten Mal zurück, nennt `pnpm next` zuerst einen Ausweg (kleiner schneiden, streichen, Hilfe holen). Biete ihn an, statt es einfach noch einmal zu versuchen. Die Leitung sieht den Arbeitsplatz dann in ihrer Übersicht.
 - **Eine Anforderung zur Zeit.** Keine Stapelläufe („alle umsetzen“), keine parallelen Subagenten. Weitere Ideen kommen nach `ideen.md` im eigenen Package.
 - **Git gehört dem Setup.** Gesichert wird nach jeder Antwort von selbst (`pnpm sync save`), abgeholt beim Sitzungsstart (`pnpm sync pull`), freigegeben mit `pnpm sync publish`. Schreibende Git-Befehle sind gesperrt, Lesen geht.

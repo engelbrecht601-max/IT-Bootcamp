@@ -42,6 +42,9 @@ function stepInstructions(next, desk, verified) {
   const pkg = t ? `packages/${t.pkg}` : undefined;
   switch (next.step) {
     case "clear":
+      if (next.after === "interview") {
+        return `Das Interview ist geschafft, das Protokoll liegt in der Datei. Sag der Person nur das: "Das Interview ist gesichert. Tippe jetzt /clear und danach /weiter, dann schreiben wir deine erste Anforderung auf." Tu sonst nichts.`;
+      }
       return `Die letzte Anforderung ist fertig und gesichert. Sag der Person nur diesen einen Satz: "Tippe jetzt /clear und danach /weiter." Tu sonst nichts.`;
 
     case "interview":

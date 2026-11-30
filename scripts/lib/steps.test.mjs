@@ -94,7 +94,7 @@ test("spezifiziert ohne Tests: erst die Tests, egal wie der Status dahin kam", (
 });
 
 // ── Festgefahren: Zähler und Ausweg ──────────────────────────────────────────
-import { stuckInfo, trackAttempt, STUCK_AFTER } from "./steps.mjs";
+import { clearAfterInterview, stuckInfo, trackAttempt, STUCK_AFTER } from "./steps.mjs";
 import { BONUS_CARDS, bonusCards } from "./bonus.mjs";
 
 test("trackAttempt zählt denselben Schritt derselben Anforderung hoch und beginnt sonst neu", () => {
@@ -148,4 +148,13 @@ test("Interview: Die bauende Sitzung erklärt den Case nicht selbst und nennt di
   assert.match(text, /Erklär den Case nicht selbst/);
   assert.match(text, /\/erklaer/);
   assert.match(text, /nur begrenzt Auskunft/);
+});
+
+test("nach dem Interview wird einmal der Kontext geleert, bevor die erste Anforderung kommt", () => {
+  assert.equal(clearAfterInterview("interview", { step: "anforderung", task: 1 }), true);
+  assert.equal(clearAfterInterview("interview", { step: "interview", task: 2 }), false);
+  assert.equal(clearAfterInterview("anforderung", { step: "tests", id: "T1-REQ-001" }), false);
+  assert.equal(clearAfterInterview(undefined, { step: "anforderung", task: 1 }), false);
+  assert.match(instructions({ step: "clear", after: "interview" }, {}), /Interview ist gesichert/);
+  assert.match(instructions({ step: "clear" }, {}), /letzte Anforderung/);
 });
