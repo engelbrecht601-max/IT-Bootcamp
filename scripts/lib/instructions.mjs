@@ -50,8 +50,16 @@ Nach A, B oder D beginnt die Zählung neu: Der Ausweg kommt nicht sofort wieder.
 `;
 }
 
-export function instructions(next, desk, { stuck, verified = 0 } = {}) {
-  const body = stepInstructions(next, desk, verified);
+export function instructions(next, desk, { stuck, verified = 0, chainGaps = [] } = {}) {
+  let body = stepInstructions(next, desk, verified);
+  // Lücken in der Kette, die an den eigenen Stationen liegen, gehen im Bonus vor.
+  if (next.step === "anforderung" && next.testCase === "Bonus" && chainGaps.length) {
+    body = `ZUERST ANBIETEN, vor den Themenkarten: Bei der Übergabe ist aufgefallen, dass an dieser Station etwas fehlt, das eine spätere Station braucht:
+${chainGaps.map((g) => `   - ${g}`).join("\n")}
+Sag der Person das in Alltagssprache und empfiehl, damit anzufangen. Sie darf trotzdem eine Karte wählen.
+
+${body}`;
+  }
   return stuck && next.id ? wayOut(next, stuck) + body : body;
 }
 
@@ -94,6 +102,8 @@ ${bonusCards(next.task, verified, 3, requirementsText(pkg)).map((c) => `   - ${c
       }
 2. Bring es in Form und trag GENAU EINE Anforderung in ${pkg}/requirements.md ein: nächste freie ID, Vorlage aus der Datei, User Story, ein bis drei Akzeptanzkriterien (Gegeben/Wenn/Dann) mit konkreten Werten aus den Musterakten, Status offen, Quelle "Interview vom ${today()}".
 3. Fachliche Regeln kommen nur aus ${pkg}/interview.md. Lies das Protokoll zuerst ganz: Oft steht die Regel schon in einer früheren Antwort. Schick die Person nur dann zur Fachperson zurück, wenn genau für diese eine Anforderung eine Regel fehlt, und dann mit einer einzigen Frage (Ablauf wie im Interview). Was nur für spätere Anforderungen fehlt, kommt als Zeile unter "Offene Fragen an die Fachperson" in ${pkg}/requirements.md. Erfinde nichts.
+   FUNDSTELLE: Jede Zahl, Frist, Grenze und jede Liste in den Kriterien steht so im Interview-Protokoll oder in der Musterakte. Findest du für eine keine Stelle, kommt sie nicht in die Anforderung: Frag die Person, ob sie die Fachperson fragen will. Beantworte fachliche Nachfragen der Person nicht aus eigenem Wissen.
+   NICHTS STILL WEGLASSEN: Sagt die Person mehr, als in eine Anforderung passt, dann sag ihr ausdrücklich, was du jetzt aufnimmst und was als Idee nach ${pkg}/ideen.md geht (je eine Zeile), und warum.
 ${
         UI_TASKS.includes(next.task)
           ? `   DARSTELLUNG: ${brandLine(readBrand(ROOT))} Bevor du die Anforderung einträgst, stell der Person genau eine Frage dazu, wie es aussehen soll, als A oder B mit je einem Satz, was man dann sieht (zum Beispiel: A eine Tabelle mit einer Zeile je Vorgang, B eine Karte je Vorgang; oder A Spalten je Station, B eine Liste mit Filter). Die beiden Wege müssen zu dieser Anforderung passen und sich deutlich unterscheiden. Ihre Wahl kommt als eigenes Akzeptanzkriterium in die Anforderung. Wie eure Oberfläche aussieht, entscheidet ihr, nicht du: Es gibt keine Standardoptik.
@@ -123,7 +133,8 @@ Sag der Person in zwei Sätzen, welche Fälle jetzt geprüft werden. ${END}`;
 2. Nur in ${pkg}/src/. ${UI_TASKS.includes(next.task) ? "Die Oberfläche liest Akten und schreibt nie in einen Stage-Block. Keine neuen Abhängigkeiten, kein eigener Server: Die Vorschau startet `pnpm vorschau`. " + brandLine(readBrand(ROOT)) + " Verwende sie in allem, was du baust: Der Name steht sichtbar auf der Seite, die Hauptfarbe trägt Kopf und Überschriften, die zweite Farbe Akzente, der Ton bestimmt die Texte. Rot, Gelb und Grün bleiben dem Status vorbehalten. Nackte Standardtabellen ohne Gestaltung sind keine Lösung." : "Die Stage schreibt nur in ihren eigenen Block, hängt genau einen Trace-Eintrag an und löscht nichts."} Kommentar mit der ID an der Stelle, die sie umsetzt: \`// ${next.id}: …\`.
 3. Die Tests änderst du nicht. Hältst du einen Test für falsch, stopp und sag es der Person in einem Satz: Dann ist die Anforderung unklar.
 4. \`pnpm test:req ${next.id}\` muss grün sein.${next.task <= 4 ? ` Danach \`pnpm conformance ${next.task}\`. Zeigt es ⚠ fehlende Angaben, sag der Person in einem Satz, welche das sind und dass die nächste Station sie vielleicht braucht. Bau sie nicht ungefragt ein: Daraus wird eine eigene Anforderung, wenn die Person das will.` : ""}
-5. \`pnpm req set ${next.id} umgesetzt <geänderte Dateien>\`. Auslegungsentscheidungen kommen als Zitatblock (\`> …\`) unter die Anforderung.
+5. \`pnpm req set ${next.id} umgesetzt <geänderte Dateien>\`. Auslegungsentscheidungen kommen als Zitatblock (\`> …\`) unter die Anforderung. Auslegen heißt: eine technische Lücke schließen. Neue fachliche Zahlen, Fristen, Grenzen oder Stichwortlisten sind keine Auslegung. Brauchst du eine, die weder in den Kriterien noch im Interview-Protokoll steht, bau sie nicht ein, sondern frag die Person mit A oder B.
+6. Bau nur, was die Kriterien verlangen. Schreib nichts in die Ausgabe, nur damit ein Test grün wird (versteckte Kommentare, fest eingetragene Werte): Das findet die Prüfung.
 ${END}`;
 
     case "pruefen":
@@ -168,8 +179,8 @@ Sag der Person in einem Satz, was entschieden ist. Sie tippt /weiter.`;
       return `ÜBERGABE PRÜFEN. Das Pflichtprogramm dieses Arbeitsplatzes ist geschafft.
 
 1. \`pnpm uebergabe\`. Das Skript holt den Stand der Gruppe, schickt die Musterakten durch die eigenen Stages und lässt eine Akte durch alle Stationen laufen, die schon fertig sind.
-2. Erklär der Person das Ergebnis in Alltagssprache: Bis wohin kommt die Akte? Wo bricht sie ab, und liegt das an dieser Station oder an einer anderen?
-3. Liegt es an dieser Station: Das ist die nächste Anforderung (Bonus). Liegt es an einer anderen: Die Person sagt es der Kollegin am Tisch.
+2. Erklär der Person das Ergebnis in Alltagssprache und ehrlich: Bis wohin kommt jede der drei Akten? Wo bricht eine ab? Meldet das Skript mit ⚠, dass eine Akte anders ankommt als die Musterakte, dann sag das ausdrücklich, mit dem Betrag oder der Entscheidung, und nenn die mögliche Ursache. Sag nie "alles läuft durch", solange ein ⚠ dasteht.
+3. Liegt die Ursache an dieser Station: Das wird die erste Anforderung im Bonus. Liegt sie an einer anderen: Die Person sagt es der Kollegin am Tisch, mit dem Satz aus der Meldung.
 4. Mach Lust auf den Bonus: Ab jetzt wählt die Person selbst, was ihre Station noch können soll. Es gibt Themenkarten, und hier unterscheiden sich die Gruppen.
 Die Person tippt /weiter für den Bonus.`;
 
