@@ -10,6 +10,12 @@ Zeigt Sachbearbeitenden den Vorgang über alle vier Stages hinweg.
 - Die Startseite ist `overview(entries)` in derselben Datei. Sie bekommt alle Akten auf einmal, jede mit der Adresse ihrer Detailansicht (`href`) und ihrem Zustand in Worten (`state`), und gibt HTML als Text zurück. Alles, was mehrere Vorgänge braucht (Liste, Karten, Filter, Zähler, Logo, eigene Farben), gehört hierhin.
 - Kein Framework, keine neuen Abhängigkeiten, kein eigener Server. HTML und CSS als Text reichen für alles, was hier gebraucht wird.
 
+## Aussehen
+
+- Die Gruppe hat sich beim Start eine Marke gegeben: `marke.json` an der Wurzel (Name der Versicherung, Hauptfarbe, zweite Farbe, Ton). Alles, was hier entsteht, trägt sie: Name sichtbar, Hauptfarbe für Kopf und Überschriften, zweite Farbe für Akzente, Texte im gewählten Ton. Lies die Datei beim Rendern, statt die Werte abzuschreiben.
+- Rot, Gelb und Grün sind dem Status eines Vorgangs vorbehalten.
+- Es gibt keine Standardoptik. Wie etwas dargestellt wird (Tabelle, Karten, Spalten je Station), entscheidet die Person: Vor jeder Anforderung bekommt sie eine Frage A oder B, und ihre Wahl steht als Akzeptanzkriterium in der Anforderung.
+
 ## Daten und Vorschau
 
 - Die Musterakten in `fixtures/` zeigen jeden Zustand einer Akte, eine pro Stage-Grenze und Testfall. `akten/eingang/` enthält dieselben Akten nach Zustand sortiert. So entsteht die Oberfläche, bevor die Stages fertig sind.

@@ -19,7 +19,7 @@ process.stdin.on("end", () => {
       }
       return;
     }
-    if (input.source !== "resume" && input.source !== "compact") updateFlags(desk.slug, { mustClear: false, clearReason: null, contextTokens: 0 });
+    if (input.source !== "resume" && input.source !== "compact") updateFlags(desk.slug, { mustClear: false, clearReason: null, contextTokens: 0, ...(input.source === "clear" ? { lastStep: null } : {}) });
     try {
       pull(desk, ROOT);
     } catch (err) {

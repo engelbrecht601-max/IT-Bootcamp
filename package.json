@@ -31,7 +31,8 @@
     "stand": "node scripts/stand.mjs",
     "akten": "node scripts/akten.mjs",
     "uebergabe": "node --import tsx scripts/uebergabe.mjs",
-    "vorschau": "node scripts/preview.mjs"
+    "vorschau": "node scripts/preview.mjs",
+    "probe": "node --import tsx scripts/probe.mjs"
   },
   "devDependencies": {
     "ajv": "8.17.1",

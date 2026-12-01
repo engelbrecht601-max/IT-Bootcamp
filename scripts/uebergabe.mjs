@@ -13,6 +13,7 @@ import { updateFlags } from "./lib/desks.mjs";
 import { loadFixtures } from "./lib/fixtures.mjs";
 import { claimsAt } from "./akten.mjs";
 import { checkStage, inputsFor } from "./conformance.mjs";
+import { chainDeviation } from "./lib/chain.mjs";
 import { ROOT, die, session } from "./lib/session.mjs";
 import { pull } from "./sync.mjs";
 
@@ -51,18 +52,22 @@ for (const stage of ownStages) {
 }
 
 console.log("\nKETTE: jede Akte durch alle Stationen, so weit die Gruppe schon ist");
+const deviations = [];
 for (const { testCase, claim } of claimsAt("eingang", fixtures)) {
   let current = structuredClone(claim);
   const path = [];
+  let complete = true;
   for (const stage of [1, 2, 3, 4]) {
     try {
       current = await (await load(stage))(structuredClone(current));
     } catch (err) {
+      complete = false;
       path.push(NOT_IMPLEMENTED.test(err?.message ?? "") ? `${TASKS[stage].name} (${owner(stage)}): noch nicht da` : `${TASKS[stage].name} (${owner(stage)}): Fehler "${String(err?.message ?? err).slice(0, 80)}"`);
       break;
     }
     const entry = current?.trace?.at(-1);
     if (!validate(current)) {
+      complete = false;
       path.push(`${TASKS[stage].name} (${owner(stage)}): Ausgabe passt nicht zum Contract (${validate.errors[0].instancePath || "/"} ${validate.errors[0].message})`);
       break;
     }
@@ -73,8 +78,21 @@ for (const { testCase, claim } of claimsAt("eingang", fixtures)) {
     }
   }
   console.log(`  ${testCase}: ${path.join(" → ")}`);
+  // Durchgelaufen heißt nicht richtig angekommen: Vergleich mit der Musterakte am Ende.
+  const expected = fixtures.find((f) => f.boundary === "4-ende" && f.testCase === testCase)?.claim;
+  const dev = expected?.trace?.at(-1)?.action === "abgebrochen" ? undefined : chainDeviation(current, expected);
+  if (dev && (complete || current[`stage${dev.stage}`])) {
+    deviations.push({ testCase, ...dev });
+    console.log(`    ⚠ kommt anders an als die Musterakte: ${dev.text}.`);
+    for (const gap of dev.gaps) console.log(`      Mögliche Ursache: ${gap.text} (${owner(gap.stage)}).`);
+  }
 }
+if (deviations.length) {
+  console.log(`\n⚠ ${deviations.length} von 3 Akten laufen durch, kommen aber nicht beim Ergebnis der Musterakte an. Eine andere Lösung kann richtig sein; fehlt nur eine Angabe, ist es eine Lücke zwischen zwei Stationen.`);
+}
+// Was davon an den eigenen Stationen liegt, wird der erste Vorschlag im Bonus.
+const ownGaps = [...new Set(deviations.flatMap((d) => [...d.gaps.filter((g) => desk.tasks.includes(g.stage)).map((g) => `${d.testCase}: ${g.text}`), ...(desk.tasks.includes(d.stage) && !d.gaps.length ? [`${d.testCase}: ${d.text}`] : [])]))];
 
 // Level 5 gilt nach dem Lauf als erledigt, auch wenn etwas rot ist: Was hier auffällt, ist die erste Bonus-Anforderung.
-updateFlags(desk.slug, { handover: true, handoverOk: ownOk, lastProgressAt: new Date().toISOString() });
+updateFlags(desk.slug, { handover: true, handoverOk: ownOk, chainGaps: ownGaps, lastProgressAt: new Date().toISOString() });
 console.log(ownOk ? "\n✓ Übergabe geprüft. Ab jetzt Bonus." : "\n✗ Die eigenen Stages verletzen die Regeln der Akte (siehe oben). Das ist die erste Bonus-Anforderung.");

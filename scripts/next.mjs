@@ -27,4 +27,4 @@ console.log(`STAND: ${line}`);
 for (const h of next.hints) console.log(`HINWEIS: ${h}`);
 for (const w of wishes.answered) console.log(`ANTWORT auf deinen Wunsch ${w.id} (${w.text}): ${w.answer}`);
 markWishesSeen(wishes.answered.map((w) => w.id));
-console.log(`\n${instructions(next.step === "clear" && flags.clearReason === "interview" ? { ...next, after: "interview" } : next, desk, { stuck, verified: flags.published?.length ?? 0 })}`);
+console.log(`\n${instructions(next.step === "clear" && flags.clearReason === "interview" ? { ...next, after: "interview" } : next, desk, { stuck, verified: flags.published?.length ?? 0, chainGaps: flags.chainGaps ?? [] })}`);

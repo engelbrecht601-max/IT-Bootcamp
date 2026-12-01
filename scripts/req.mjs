@@ -9,11 +9,13 @@
 //   pnpm req blocker <ID> "<Blocker>"      Prüfung hat etwas gefunden; Status bleibt umgesetzt
 //   pnpm req set <ID> gestrichen           Anforderung wird nicht gebaut
 //   pnpm req set <ID> offen                zurück auf Anfang (Kriterien geändert)
+//   pnpm req retry <ID>                    noch ein Versuch ohne Ausweg: Zähler für Anläufe und Blocker neu
 import { spawnSync } from "node:child_process";
 import { TASKS } from "./lib/tasks.mjs";
 import { STATUS, readRequirements, taskOfId, writeField } from "./lib/requirements.mjs";
 import { readFlags, updateFlags } from "./lib/desks.mjs";
 import { ROOT, die, session } from "./lib/session.mjs";
+import { resetStuck } from "./lib/steps.mjs";
 
 const [cmd, id, ...rest] = process.argv.slice(2);
 const { desk, admin } = session();
@@ -51,6 +53,11 @@ try {
       if (files) writeField(ROOT, id, "Umgesetzt in", files);
     }
     writeField(ROOT, id, "Status", status);
+    // Zurück auf Anfang oder gestrichen heißt: Die Person hat einen Ausweg gewählt. Die Zähler beginnen neu.
+    if (desk && (status === "offen" || status === "gestrichen")) {
+      updateFlags(desk.slug, resetStuck(readFlags(desk.slug), id));
+      if (status === "offen") writeField(ROOT, id, "Verifiziert", "–");
+    }
     console.log(`✓ ${id}: ${status}`);
   } else if (cmd === "verified") {
     if (!note) die(`Beobachtung fehlt: pnpm req verified ${id} "<was geprüft wurde>"`, 64);
@@ -59,6 +66,7 @@ try {
     if (res.status !== 0) die(`Die Tests von ${id} sind nicht grün, also nicht verifiziert.\n${tail(res)}`);
     writeField(ROOT, id, "Verifiziert", `${today}, ${note}`);
     writeField(ROOT, id, "Status", "verifiziert");
+    if (desk) updateFlags(desk.slug, resetStuck(readFlags(desk.slug), id));
     console.log(`✓ ${id}: verifiziert`);
   } else if (cmd === "blocker") {
     if (!note) die(`Blocker fehlt: pnpm req blocker ${id} "<Blocker in einem Satz>"`, 64);
@@ -70,8 +78,12 @@ try {
       updateFlags(desk.slug, { blockers });
     }
     console.log(`✓ ${id}: Blocker notiert, Status bleibt ${req.status}`);
+  } else if (cmd === "retry") {
+    // Die Person will es ohne Ausweg noch einmal versuchen: Zähler neu, Status bleibt.
+    if (desk) updateFlags(desk.slug, resetStuck(readFlags(desk.slug), id));
+    console.log(`✓ ${id}: neuer Versuch, der Ausweg kommt erst nach zwei weiteren Blockern wieder`);
   } else {
-    die("Aufruf: pnpm req list | set <ID> <Status> | verified <ID> <Text> | blocker <ID> <Text>", 64);
+    die("Aufruf: pnpm req list | set <ID> <Status> | verified <ID> <Text> | blocker <ID> <Text> | retry <ID>", 64);
   }
 } catch (err) {
   die(err.message);

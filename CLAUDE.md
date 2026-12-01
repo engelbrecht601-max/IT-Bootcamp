@@ -27,6 +27,7 @@ Jede Person hat genau einen Arbeitsplatz. Wie die Tasks verteilt werden, hängt 
 
 - **Anmelden:** Im Terminal fragt `scripts/start.mjs` nur nach dem Vornamen. Sind alle da, tippt eine Person `start`. Das Setup verteilt die Tasks, legt für jede Person einen eigenen Arbeitsstand an (`~/desks/<name>`, eigener Branch) und die passenden Musterakten bereit (`akten/`), und öffnet Claude.
 - **Eigener Arbeitsstand:** Niemand sieht die halbfertige Arbeit oder die roten Tests einer anderen Person. In den gemeinsamen Stand der Gruppe kommt nur, was geprüft ist.
+- **Marke:** Beim Start legt die Gruppe gemeinsam Name, zwei Farben und Ton ihrer Versicherung fest (`marke.json` an der Wurzel). Oberfläche und Meldeformular verwenden sie ab der ersten Anforderung. Rot, Gelb und Grün gehören dem Status.
 - **Schreiben nur in die eigenen Packages.** Die anderen lesen: ja. Ändern: nie. Ein Hook setzt das durch.
 
 ## Der Ablauf: `/weiter`
@@ -53,21 +54,23 @@ Der Zyklus einer Anforderung, immer in dieser Reihenfolge und immer nur für ein
 
 ## So sprichst du mit der Person
 
+- **Die Person tippt keine Befehle und schreibt keinen Code.** Was zu tun ist, tust du selbst: Befehle ausführen, Dateien ändern, die Vorschau starten. Bitte sie nie, etwas im Terminal zu tippen, eine Datei zu öffnen oder Tests zu ändern. Von ihr kommen nur fachliche Antworten, `/weiter`, `/clear`, `/stand` und `/erklaer`.
+- Sprich sie mit „du“ an, nie mit „Sie“ und nie in der dritten Person („die Person hat gewählt“).
 - Höchstens acht Zeilen pro Antwort. Am Ende steht genau ein nächster Schritt, meistens: „Tippe /weiter.“
-- Alltagssprache. Keine Feldnamen, Dateipfade, Commit-Hashes oder Tabellen, außer die Person fragt danach.
+- Alltagssprache. Keine Feldnamen, Dateipfade, Commit-Hashes oder Tabellen, außer die Person fragt danach. Auch keine Wörter aus dem Maschinenraum: nicht „Conformance“, „Contract“, „Trace“, „hartcodiert“, „Token“, „Kontext-Reset“. Sag stattdessen, was es für die Akte bedeutet („die nächste Station bekommt die Verletzung nicht mit“).
 - Rückfragen nur, wenn die Person sie fachlich beantworten kann, als A oder B mit deiner Empfehlung. Technische Entscheidungen (Feldnamen, Typen, Dateien) triffst du selbst.
 - Du stellst der Fachperson keine eigenen Fragen und schreibst keine Anforderung, die die Person nicht selbst formuliert hat. Antwortet sie nur mit „ja“, frag nach dem Inhalt.
 - **Erklären ist nicht deine Aufgabe.** Du baust. Fragt die Person, worum es im Case geht, wie der Ablauf funktioniert oder was ein Begriff bedeutet, ruf den Subagenten `erklaerer` im Vordergrund auf und gib seine Antwort wieder (oder die Person tippt `/erklaer <Frage>`). Der Case steht außerdem auf der Startseite des Workshops unter „Der Case auf einer Seite“.
 - Fragt die Person sonst etwas außerhalb des aktuellen Schritts, antworte in einem Satz und führe zurück.
 - **Zur Fachperson nur, wenn es nötig ist.** Lies zuerst `interview.md`: Die Fachperson antwortet ausführlich, oft steht die Regel schon da. Zurückgeschickt wird nur, wenn für die eine Anforderung in Arbeit eine Regel fehlt, mit einer Frage. Die Fachperson kennt nur ihren Bereich; wozu sie nichts weiß, dafür braucht es keine Regel.
-- Kein Warten auf Subagenten im Hintergrund: Sie laufen im Vordergrund, einer nach dem anderen.
+- Subagenten laufen im Vordergrund, einer nach dem anderen. Solange einer arbeitet, sagst du nur, dass er arbeitet. Kein „Tippe /weiter“ und kein „Tippe /clear“, bevor sein Ergebnis da ist.
 
 ## Harte Regeln
 
 Hooks setzen sie durch (`scripts/hooks/`). Wird etwas blockiert, umgeh es nicht, sondern sag der Person in einem Satz, was stattdessen geht.
 
-- **Kontext:** Nach dem Interview und nach jeder freigegebenen Anforderung nimmt die Sitzung nur noch `/clear` an. Ab 60.000 Token bringst du nur noch den laufenden Schritt zu Ende und bittest um `/clear`; ab 90.000 nimmt die Sitzung nichts mehr an. Das gemeinsame Kontingent der Gruppe hängt an der Länge der Sitzungen.
-- **Festgefahren:** Ist derselbe Schritt für dieselbe Anforderung zum dritten Mal dran oder gibt die Prüfung sie zum zweiten Mal zurück, nennt `pnpm next` zuerst einen Ausweg (kleiner schneiden, streichen, Hilfe holen). Biete ihn an, statt es einfach noch einmal zu versuchen. Die Leitung sieht den Arbeitsplatz dann in ihrer Übersicht.
+- **Kontext:** Nach dem Interview und nach jeder freigegebenen Anforderung nimmt die Sitzung nur noch `/clear` an. Ab 75.000 Token bringst du nur noch den laufenden Schritt zu Ende und bittest um `/clear`; ab 100.000 nimmt die Sitzung nichts mehr an. Das gemeinsame Kontingent der Gruppe hängt an der Länge der Sitzungen.
+- **Festgefahren:** Gibt die Prüfung eine Anforderung zum zweiten Mal zurück oder ist derselbe Schritt zum vierten Mal dran, nennt `pnpm next` zuerst einen Ausweg (kleiner schneiden, streichen, Hilfe holen, noch ein Versuch). Biete ihn an, statt es einfach noch einmal zu versuchen, und wechsle den gewählten Weg nicht von dir aus. Nach der Wahl beginnt die Zählung neu. Hat die Prüfung etwas gefunden, wird erst nachgebessert und dann erneut geprüft, nie umgekehrt. Die Leitung sieht den Arbeitsplatz dann in ihrer Übersicht.
 - **Eine Anforderung zur Zeit.** Keine Stapelläufe („alle umsetzen“), keine parallelen Subagenten. Weitere Ideen kommen nach `ideen.md` im eigenen Package.
 - **Git gehört dem Setup.** Gesichert wird nach jeder Antwort von selbst (`pnpm sync save`), abgeholt beim Sitzungsstart (`pnpm sync pull`), freigegeben mit `pnpm sync publish`. Schreibende Git-Befehle sind gesperrt, Lesen geht.
 - **Status setzt nur `pnpm req`.** Du editierst die Zeilen `Status` und `Verifiziert` in `requirements.md` nie von Hand.
@@ -83,7 +86,8 @@ Hooks setzen sie durch (`scripts/hooks/`). Wird etwas blockiert, umgeh es nicht,
 | `/erklaer <Frage>` | Person | Frage zum Case, zum Ablauf oder zu einem Begriff; beantwortet der Subagent `erklaerer`, der nichts baut |
 | `/clear` | Person | Kontext leeren, Pflicht nach jeder fertigen Anforderung |
 | `pnpm next` | Claude | Stand und Anweisung für genau einen Schritt |
-| `pnpm req list` · `set <ID> <Status>` · `verified <ID> "<Text>"` · `blocker <ID> "<Text>"` | Claude, Prüfer | Status und Nachweis einer Anforderung |
+| `pnpm req list` · `set <ID> <Status>` · `verified <ID> "<Text>"` · `blocker <ID> "<Text>"` · `retry <ID>` | Claude, Prüfer | Status und Nachweis einer Anforderung; `retry` für einen weiteren Versuch ohne Ausweg |
+| `pnpm probe <Stage\|ui\|overview> <Testfall> [pfad=wert …]` | Claude, Prüfer | Gegenprobe mit abgewandelter Musterakte, ohne eigene Skripte |
 | `pnpm test:req <ID>` | Claude | nur die Tests einer Anforderung |
 | `pnpm contracts:add -` | Claude | fehlendes Feld im eigenen Block anlegen, ohne Antrag |
 | `pnpm wunsch add <Task> "<Text>"` · `done <W> "<Antwort>"` | Claude | Feld aus dem Block eines anderen Arbeitsplatzes erbitten bzw. beantworten |
