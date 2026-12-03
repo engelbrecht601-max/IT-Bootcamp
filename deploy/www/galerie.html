@@ -34,7 +34,7 @@
 <script>
   // Gruppen, die gezeigt werden. Standard wie auf der Startseite; für einen anderen Tag: galerie.html?gruppen=1,2,4
   const wanted = new URLSearchParams(location.search).get("gruppen");
-  const gruppen = wanted ? wanted.split(",").map(Number).filter((n) => n >= 1 && n <= 9) : [1, 2, 3];
+  const gruppen = wanted ? wanted.split(",").map(Number).filter((n) => n >= 1 && n <= 9) : [1, 2, 3, 4];
   const host = location.host;
   document.getElementById("galerie").innerHTML = gruppen.length
     ? gruppen.map((n) => {
