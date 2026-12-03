@@ -37,6 +37,10 @@
       "name": "Emre Yıldız",
       "contact": "Kanzlei Vogt, kanzlei.vogt@example.org"
     },
-    "injury": "Handgelenk gebrochen"
+    "injury": "Handgelenk gebrochen",
+    "assignedTo": "Sabine Krüger"
+  },
+  "stage2": {
+    "assignedTo": "Dr. Thomas Weber"
   }
 }

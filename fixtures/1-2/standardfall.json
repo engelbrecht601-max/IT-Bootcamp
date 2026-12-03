@@ -39,12 +39,16 @@
       "name": "Jonas Albers",
       "contact": "jonas.albers@example.org"
     },
-    "claimedAmount": 2340.0,
-    "costEstimate": 2340.0,
+    "claimedAmount": 2340,
+    "costEstimate": 2340,
     "damagedItem": {
       "kind": "Fahrzeug",
       "ageYears": 5,
       "label": "Auto"
-    }
+    },
+    "assignedTo": "Sabine Krüger"
+  },
+  "stage2": {
+    "assignedTo": "Dr. Thomas Weber"
   }
 }

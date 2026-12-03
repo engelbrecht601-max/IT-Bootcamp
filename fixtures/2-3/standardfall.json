@@ -45,18 +45,23 @@
       "name": "Jonas Albers",
       "contact": "jonas.albers@example.org"
     },
-    "claimedAmount": 2340.0,
-    "costEstimate": 2340.0,
+    "claimedAmount": 2340,
+    "costEstimate": 2340,
     "damagedItem": {
       "kind": "Fahrzeug",
       "ageYears": 5,
       "label": "Auto"
-    }
+    },
+    "assignedTo": "Sabine Krüger"
   },
   "stage2": {
     "completedAt": "2026-11-04T10:15:00Z",
     "coverageDecision": "gedeckt",
     "reasoning": "Vertrag bestand am Schadentag. Ein vom Gebäude herabfallender Dachziegel ist ein typischer Gebäudehaftpflichtschaden gegenüber Dritten.",
-    "deductible": 250.0
+    "deductible": 250,
+    "assignedTo": "Dr. Thomas Weber"
+  },
+  "stage3": {
+    "assignedTo": "Ayşe Demir"
   }
 }

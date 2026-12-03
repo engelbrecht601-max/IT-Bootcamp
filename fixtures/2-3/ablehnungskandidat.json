@@ -45,18 +45,23 @@
       "name": "Hausverwaltung Kramer & Söhne GbR",
       "contact": "info@kramer-soehne.example.org"
     },
-    "claimedAmount": 8900.0,
-    "costEstimate": 8900.0,
+    "claimedAmount": 8900,
+    "costEstimate": 8900,
     "damagedItem": {
       "kind": "Einrichtungsgegenstand",
       "ageYears": 7,
       "label": "Einbauküche und Parkett"
-    }
+    },
+    "assignedTo": "Sabine Krüger"
   },
   "stage2": {
     "completedAt": "2026-11-05T14:45:00Z",
     "coverageDecision": "nicht gedeckt",
     "reasoning": "Der Schaden betrifft die vom Versicherungsnehmer selbst genutzte Wohnung. Die Gebäudehaftpflicht deckt nur Schäden Dritter; zuständig ist die Wohngebäudeversicherung.",
-    "deductible": 250.0
+    "deductible": 250,
+    "assignedTo": "Dr. Thomas Weber"
+  },
+  "stage3": {
+    "assignedTo": "Ayşe Demir"
   }
 }

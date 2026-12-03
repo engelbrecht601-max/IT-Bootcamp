@@ -39,12 +39,16 @@
       "name": "Hausverwaltung Kramer & Söhne GbR",
       "contact": "info@kramer-soehne.example.org"
     },
-    "claimedAmount": 8900.0,
-    "costEstimate": 8900.0,
+    "claimedAmount": 8900,
+    "costEstimate": 8900,
     "damagedItem": {
       "kind": "Einrichtungsgegenstand",
       "ageYears": 7,
       "label": "Einbauküche und Parkett"
-    }
+    },
+    "assignedTo": "Sabine Krüger"
+  },
+  "stage2": {
+    "assignedTo": "Dr. Thomas Weber"
   }
 }

@@ -43,15 +43,20 @@
       "name": "Emre Yıldız",
       "contact": "Kanzlei Vogt, kanzlei.vogt@example.org"
     },
-    "injury": "Handgelenk gebrochen"
+    "injury": "Handgelenk gebrochen",
+    "assignedTo": "Sabine Krüger"
   },
   "stage2": {
     "completedAt": "2026-11-06T16:20:00Z",
     "coverageDecision": "unter Vorbehalt",
     "reasoning": "Der Vertrag bestand am Schadentag, der Schaden ist gedeckt. Gemeldet wurde er aber erst rund elf Monate später; diese Obliegenheitsverletzung halten wir fest.",
-    "deductible": 250.0,
+    "deductible": 250,
     "hints": [
       "Winterdienst war per Mietvertrag an die Mieter im Erdgeschoss übertragen."
-    ]
+    ],
+    "assignedTo": "Dr. Thomas Weber"
+  },
+  "stage3": {
+    "assignedTo": "Ayşe Demir"
   }
 }
