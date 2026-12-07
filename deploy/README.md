@@ -267,3 +267,23 @@ curl -k --resolve gruppe1.localhost:443:127.0.0.1 https://gruppe1.localhost/
 Die Vorschau der Oberfläche (`pnpm vorschau`) läuft pro Arbeitsplatz auf einem eigenen Port (5173 plus
 Nummer des Arbeitsplatzes) und ist über die Portweiterleitung von code-server erreichbar:
 `https://gruppe<N>.<Domain>/proxy/<Port>/`. Die Adresse nennt das Skript beim Start.
+
+## Leitungsterminal für Referenten
+
+Ein eigener Arbeitsplatz im Browser für die Workshop-Leitung: `https://leitung.<DOMAIN>`, Passwort `LEITUNG_PASSWORD` aus `deploy/.env` (`./init-env.sh` erzeugt es). Jedes Terminal fragt einmal nach dem Vornamen, höchstens drei verschiedene Personen (`LEITUNG_MAX`), und öffnet dann Claude Code auf einem starken Modell (`LEITUNG_MODEL`, Standard `opus`). Die Referenten schreiben, was sie wissen oder tun wollen; Claude führt die Skripte aus diesem Ordner aus.
+
+```bash
+cd /srv/aifactory/repo/deploy
+./init-env.sh                                             # legt LEITUNG_PASSWORD und DOCKER_GID an, falls sie fehlen
+docker compose --profile leitung up -d --build leitung    # starten (baut das Image aifactory-leitung)
+docker stop aifactory-leitung-1                           # nach dem Workshop wieder aus
+```
+
+- **Wer das Passwort hat, steuert den ganzen Server.** Der Container bekommt den Docker-Socket, `/srv/aifactory` und den GitHub-Zugang des Hosts (nur lesbar eingebunden). Nur an Workshoptagen laufen lassen, das Passwort nur an die Referenten geben.
+- **Kurzbefehle:** `/status`, `/wer <Name>`, `/links`, `/nachricht`, `/galerie`, `/sichern`, `/tokens`, `/hochfahren`, `/herunterfahren`. Alles andere in eigenen Worten.
+- **Rückfrage:** Befehle, die löschen oder nach GitHub schieben (`docker volume rm`, `docker rm`, `docker compose down`, `git push`, `rm -r`), bestätigt die Person im Terminal. Alles andere läuft ohne Nachfrage.
+- **Protokoll:** Jeder Shell-Befehl steht mit Uhrzeit und Namen in `/srv/aifactory/leitung/log/befehle-<Datum>.log`. Anmeldeliste leeren: `start --neu` im Terminal.
+- **Gemeinsames Limit:** Das Terminal nutzt dasselbe Abo wie die Gruppen. Ein eigenes Token nur für die Leitung: `CLAUDE_CODE_OAUTH_TOKEN_LEITUNG` in `deploy/.env`. Sparsamer: `LEITUNG_MODEL=sonnet`.
+- Anleitung, Kurzbefehle und Rechte liegen in `deploy/leitung/` und werden bei jedem Start des Containers nach `/srv/aifactory/leitung` kopiert, außerhalb des Repos: Dort gelten die Regeln und Hooks der Teilnehmenden nicht.
+
+Zwei Skripte, die auch ohne das Terminal nützlich sind: `./platz.sh [Gruppe] <Name>` zeigt, was an einem Arbeitsplatz los ist (nächster Schritt, Anforderungen, letzte Wortwechsel), `./usage.sh [JJJJ-MM-TT]` den Token-Verbrauch eines Tages. Beide lesen nur.

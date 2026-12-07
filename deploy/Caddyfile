@@ -29,3 +29,8 @@ import gruppe 2
 import gruppe 3
 import gruppe 4
 import gruppe 5
+
+# Leitungsterminal (nur wenn der Container läuft: docker compose --profile leitung up -d leitung)
+leitung.{$DOMAIN} {
+	reverse_proxy leitung:8080
+}
