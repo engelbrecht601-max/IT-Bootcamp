@@ -2,6 +2,7 @@
 # Ein Image für alle Umgebungen:
 #   target "base"       Devcontainer und Codespaces (Node, pnpm, Claude Code, vorgewärmter pnpm-Store)
 #   target "workspace"  Workshop-Server (base plus code-server, klont das Repo beim Start)
+#   target "leitung"    Leitungsterminal (workspace plus Docker-CLI, steuert den ganzen Server)
 # Build-Kontext ist die Repo-Wurzel: docker build -f deploy/Dockerfile --target workspace .
 # Das Repo selbst wird nicht ins Image gebacken, nur die Lockfile für den Store.
 
@@ -41,3 +42,19 @@ USER node
 # 8080 code-server, 5173 UI-Dev-Server, 4000 Mock-Server
 EXPOSE 8080 5173 4000
 ENTRYPOINT ["workspace-entrypoint"]
+
+# Leitungsterminal: derselbe Editor im Browser, aber mit Docker-CLI und ohne Modellsperre. Der Container
+# bekommt den Docker-Socket und /srv/aifactory vom Host (compose.yaml), steuert also den ganzen Server.
+FROM docker:29-cli AS dockercli
+
+FROM workspace AS leitung
+USER root
+COPY --from=dockercli /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=dockercli /usr/local/libexec/docker/cli-plugins/docker-compose /usr/local/libexec/docker/cli-plugins/docker-compose
+RUN apt-get update && apt-get install -y --no-install-recommends jq less procps \
+ && rm -rf /var/lib/apt/lists/*
+COPY deploy/leitung-entrypoint.sh /usr/local/bin/leitung-entrypoint
+COPY deploy/leitung/managed-settings.json /etc/claude-code/managed-settings.json
+USER node
+EXPOSE 8080
+ENTRYPOINT ["leitung-entrypoint"]

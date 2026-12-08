@@ -1,0 +1,14 @@
+{
+  // Öffnet beim Laden des Leitungsterminals im Browser von selbst ein Terminal mit der Anmeldung.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Leitungsterminal",
+      "type": "shell",
+      "command": "export LEITUNG_STARTED=1; node bin/start.mjs; exec bash",
+      "runOptions": { "runOn": "folderOpen" },
+      "presentation": { "reveal": "always", "focus": true, "panel": "dedicated", "showReuseMessage": false, "close": false },
+      "problemMatcher": []
+    }
+  ]
+}

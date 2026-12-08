@@ -115,6 +115,33 @@ services:
       - ${PERSONAS_DIR:-./personas}:/opt/personas:ro
     depends_on: [gruppe1]
 
+  leitung:
+    # Leitungsterminal für die Referenten: startet nur mit `docker compose --profile leitung up -d --build leitung`.
+    # Wer das Passwort hat, steuert den ganzen Server (Docker-Socket und /srv/aifactory sind eingebunden).
+    profiles: [leitung]
+    image: aifactory-leitung:latest
+    build: { context: .., dockerfile: deploy/Dockerfile, target: leitung }
+    restart: unless-stopped
+    networks: [internal]
+    group_add: ["${DOCKER_GID:-988}"]
+    environment:
+      PASSWORD: ${LEITUNG_PASSWORD:-}
+      DOMAIN: ${DOMAIN}
+      TZ: Europe/Berlin
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY_LEITUNG:-${ANTHROPIC_API_KEY:-}}
+      CLAUDE_CODE_OAUTH_TOKEN: ${CLAUDE_CODE_OAUTH_TOKEN_LEITUNG:-${CLAUDE_CODE_OAUTH_TOKEN:-}}
+      # Das Leitungsterminal darf auf einem starken Modell laufen; die Gruppen bleiben bei ANTHROPIC_MODEL.
+      ANTHROPIC_MODEL: ${LEITUNG_MODEL:-opus}
+      LEITUNG_MAX: ${LEITUNG_MAX:-3}
+      AIFACTORY_DIR: ${AIFACTORY_DIR:-/srv/aifactory}
+    volumes:
+      - home_leitung:/home/node
+      # Gleicher Pfad wie auf dem Host, damit docker compose im Container dieselben Dateien einbindet.
+      - ${AIFACTORY_DIR:-/srv/aifactory}:${AIFACTORY_DIR:-/srv/aifactory}
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${LEITUNG_GIT_CREDENTIALS:-/home/leitung/.git-credentials}:/opt/leitung/git-credentials:ro
+      - ${LEITUNG_NOTES_DIR:-/home/leitung/.claude/projects/-srv-aifactory/memory}:/opt/leitung/notizen:ro
+
 networks:
   internal:
 
@@ -126,3 +153,4 @@ volumes:
   home3:
   home4:
   home5:
+  home_leitung:
